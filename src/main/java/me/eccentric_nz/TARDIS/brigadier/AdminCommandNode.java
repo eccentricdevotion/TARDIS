@@ -154,7 +154,7 @@ public class AdminCommandNode {
                                 .executes(ctx -> {
                                     CommandSender executor = ctx.getSource().getSender();
                                     if (!(executor instanceof Player)) {
-                                        ctx.getSource().getSender().sendPlainMessage("Only players can enter TARDISes!");
+                                        ctx.getSource().getSender().sendPlainMessage("Only players can delete TARDISes!");
                                         return Command.SINGLE_SUCCESS;
                                     }
                                     int id = IntegerArgumentType.getInteger(ctx, "id");
@@ -163,7 +163,7 @@ public class AdminCommandNode {
                                 })).then(Commands.literal("abandoned")).executes(ctx -> {
                             CommandSender executor = ctx.getSource().getSender();
                             if (!(executor instanceof Player)) {
-                                ctx.getSource().getSender().sendPlainMessage("Only players can enter TARDISes!");
+                                ctx.getSource().getSender().sendPlainMessage("Only players can delete TARDISes!");
                                 return Command.SINGLE_SUCCESS;
                             }
                             int id = IntegerArgumentType.getInteger(ctx, "id");
