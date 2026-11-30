@@ -202,8 +202,8 @@ public class LazarusLibsDisguises {
                     AgeableWatcher ageableWatcher = (AgeableWatcher) livingWatcher;
                     ageableWatcher.setBaby(isBaby);
                 }
-                // TODO add other zombie variants e.g. DROWNED, FROSTBITE, HUSK
-                case ZOMBIE -> {
+                // TODO add FROSTBITE
+                case ZOMBIE, DROWNED, HUSK -> {
                     ZombieWatcher zombieWatcher = (ZombieWatcher) livingWatcher;
                     zombieWatcher.setBaby(isBaby);
                 }

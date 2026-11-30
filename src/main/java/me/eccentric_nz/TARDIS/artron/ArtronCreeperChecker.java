@@ -72,7 +72,6 @@ public class ArtronCreeperChecker {
                         Creeper c = (Creeper) e;
                         c.setPowered(true);
                         c.setPersistenceRequired(true);
-                        // TODO use c.setPersistenceRequired(true) instead
                     }
                 }
             }
