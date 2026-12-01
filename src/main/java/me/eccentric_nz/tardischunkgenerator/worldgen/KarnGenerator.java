@@ -20,6 +20,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.KarnBiomeProvider;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.BlockSwapPopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.KarnSpaceWreckPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.KarnTanglePopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.RidgePopulator;
 import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
@@ -89,6 +90,7 @@ public class KarnGenerator extends ChunkGenerator {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new BlockSwapPopulator());
         populators.add(new RidgePopulator());
+        populators.add(new KarnTanglePopulator());
         populators.add(new KarnSpaceWreckPopulator(plugin));
         return populators;
     }

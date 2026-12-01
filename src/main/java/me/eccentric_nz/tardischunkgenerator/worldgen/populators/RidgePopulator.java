@@ -1,8 +1,7 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
-import me.eccentric_nz.TARDIS.TARDIS;
-import org.bukkit.generator.BlockPopulator;
 import org.bukkit.Material;
+import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.bukkit.util.noise.SimplexOctaveGenerator;
@@ -26,11 +25,9 @@ public class RidgePopulator extends BlockPopulator {
         // 3D noise for wind-carved tunnels, arches, and overhangs
         SimplexOctaveGenerator archNoise = new SimplexOctaveGenerator(seed + 30, 2);
         archNoise.setScale(0.055);
-
         int startX = chunkX << 4;
         int startZ = chunkZ << 4;
         int maxY = worldInfo.getMaxHeight();
-
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
                 // warp coordinates by up to ±18 blocks for organic S-curves
@@ -39,15 +36,12 @@ public class RidgePopulator extends BlockPopulator {
 
                 double n = ridgeNoise.noise(warpX, warpZ, 0.5, 0.5, true);
                 double ridgeFactor = 1.0 - Math.abs(n);
-
-                double screeThreshold = 0.82; // outer debris zone
+                double screeThreshold = 0.75; // outer debris zone
                 double ridgeThreshold = 0.80; // solid rock ridge zone
-
                 if (ridgeFactor > screeThreshold) {
                     int surfaceY = getSurfaceY(limitedRegion, x, z, maxY);
                     if (surfaceY < 62) continue; // skip underwater
                     if (ridgeFactor <= ridgeThreshold) {
-                        TARDIS.plugin.debug("scattering eroded rock debris");
                         // outer foothill: scatter eroded rock debris on the sand
                         scatterScree(limitedRegion, random, x, surfaceY, z, ridgeFactor, screeThreshold, ridgeThreshold);
                     } else {
@@ -117,12 +111,10 @@ public class RidgePopulator extends BlockPopulator {
         int jitter = random.nextInt(5) == 0 ? 1 : 0;
         int band = Math.floorMod((y + wave + jitter) / 2, 8);
         return switch (band) {
-//            case 0, 1 -> Material.TERRACOTTA;
             case 2 -> Material.ORANGE_TERRACOTTA;
             case 3, 6 -> Material.RED_TERRACOTTA;
             case 4 -> Material.GRANITE;
             case 5 -> Material.BROWN_TERRACOTTA;
-//            case 6 -> Material.RED_TERRACOTTA;
             default -> Material.TERRACOTTA;
         };
     }
