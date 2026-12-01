@@ -67,7 +67,7 @@ public class RidgePopulator extends BlockPopulator {
             // carve wind-eroded arches/tunnels in the middle section of thick ridges
             if (y > surfaceY + 3 && y < endY - 3 && strength > 0.35) {
                 double caveVal = archNoise.noise(x, y * 1.4, z, 0.5, 0.5, true);
-                if (caveVal > 0.52) {
+                if (caveVal > 0.48) {
                     continue; // leave air to form an arch or cave
                 }
             }
