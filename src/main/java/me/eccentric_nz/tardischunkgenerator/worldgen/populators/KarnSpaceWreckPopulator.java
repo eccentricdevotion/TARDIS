@@ -42,12 +42,6 @@ import java.util.Random;
 public class KarnSpaceWreckPopulator extends BlockPopulator {
 
     private final TARDIS plugin;
-    private final WeightedChoice<Material> STONES = new WeightedChoice<Material>()
-            .add(70, Material.STONE)
-            .add(10, Material.ANDESITE)
-            .add(10, Material.DIORITE)
-            .add(10, Material.GRANITE)
-            .add(5, Material.COAL_ORE);
 
     public KarnSpaceWreckPopulator(TARDIS plugin) {
         this.plugin = plugin;
@@ -62,7 +56,8 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
             int zz = z * 16;
             if (limitedRegion.isInRegion(xx, y, zz) && limitedRegion.getBuffer() > 15) {
                 // have we got a 48 x 48 block buffer zone?
-                build(limitedRegion, xx, y, zz, random);
+//                build(limitedRegion, xx, y, zz, random);
+                plugin.debug("Karn -> Populating chunk at " + x + ", " + z);
             }
         }
     }
@@ -74,7 +69,7 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
     }
 
     private void build(LimitedRegion limitedRegion, int startX, int startY, int startZ, Random random) {
-        String path = "schematics/cryo_chamber.tschm";
+        String path = "schematics/dalek_ship.tschm";
         // Get inputStream
         InputStream stream = plugin.getResource(path);
         if (stream != null) {
@@ -112,17 +107,6 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
                                 }
                             }
                             case SPONGE -> { }
-                            case SOUL_SAND -> {
-                                limitedRegion.setType(x, y, z, Material.SPAWNER);
-                                // change to zombie spawner
-                                CreatureSpawner cs = (CreatureSpawner) limitedRegion.getBlockState(x, y, z);
-                                cs.setSpawnedType(EntityType.ZOMBIE);
-                                cs.update();
-                            }
-                            case STONE -> {
-                                Material stone = STONES.next();
-                                limitedRegion.setType(x, y, z, stone);
-                            }
                             default -> limitedRegion.setBlockData(x, y, z, data);
                         }
                     }

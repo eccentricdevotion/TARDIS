@@ -1,5 +1,6 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
+import me.eccentric_nz.TARDIS.TARDIS;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.Material;
 import org.bukkit.generator.LimitedRegion;
@@ -46,7 +47,8 @@ public class RidgePopulator extends BlockPopulator {
                     int surfaceY = getSurfaceY(limitedRegion, x, z, maxY);
                     if (surfaceY < 62) continue; // skip underwater
                     if (ridgeFactor <= ridgeThreshold) {
-                        // outer foothill: scatter eroded rock debris (scree) on the sand
+                        TARDIS.plugin.debug("scattering eroded rock debris");
+                        // outer foothill: scatter eroded rock debris on the sand
                         scatterScree(limitedRegion, random, x, surfaceY, z, ridgeFactor, screeThreshold, ridgeThreshold);
                     } else {
                         // main ridge body
