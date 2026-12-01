@@ -489,6 +489,9 @@ public class TARDIS extends JavaPlugin {
             if (id.equalsIgnoreCase("gallifrey")) {
                 return new GallifreyGenerator(this);
             }
+            if (id.equalsIgnoreCase("karn")) {
+                return new KarnGenerator(this);
+            }
             if (id.equalsIgnoreCase("siluria")) {
                 return new SiluriaGenerator(this);
             }

@@ -21,7 +21,7 @@ public class PlanetArgumentType implements CustomArgumentType<String, String> {
     private static final SimpleCommandExceptionType ERROR_INVALID_PLANET = new SimpleCommandExceptionType(
             MessageComponentSerializer.message().serialize(Component.text("Invalid planet specified!"))
     );
-    private final Set<String> PLANETS = Set.of("gallifrey", "siluria", "skaro", "telos", "rooms");
+    private final Set<String> PLANETS = Set.of("gallifrey", "karn", "siluria", "skaro", "telos", "rooms");
 
     @Override
     public String parse(StringReader reader) {

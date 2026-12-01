@@ -18,11 +18,8 @@ package me.eccentric_nz.tardischunkgenerator.worldgen;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.KarnBiomeProvider;
-import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.SkaroBiomeProvider;
-import me.eccentric_nz.tardischunkgenerator.worldgen.feature.TARDISTree;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.KarnSpaceWreckPopulator;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.SkaroStructurePopulator;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TARDISTreeBlockPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.BlockSwapPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.RidgePopulator;
 import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
@@ -47,7 +44,6 @@ public class KarnGenerator extends ChunkGenerator {
      */
     @Override
     public boolean shouldGenerateNoise() {
-        // custom world generation here
         return true;
     }
 
@@ -77,7 +73,7 @@ public class KarnGenerator extends ChunkGenerator {
     }
 
     /**
-     * Sets the entire world to a RED WASTELANDS  biome
+     * Sets the entire world to a RED WASTELANDS biome
      *
      * @param worldInfo the information about this world
      * @return the Karn biome provider
@@ -90,7 +86,9 @@ public class KarnGenerator extends ChunkGenerator {
     @Override
     public List<BlockPopulator> getDefaultPopulators(World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
-        populators.add(new KarnSpaceWreckPopulator(plugin));
+        populators.add(new BlockSwapPopulator());
+        populators.add(new RidgePopulator());
+//        populators.add(new KarnSpaceWreckPopulator(plugin));
         return populators;
     }
 }

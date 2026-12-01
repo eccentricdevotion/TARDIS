@@ -54,6 +54,9 @@ public class WorldUtility {
         plugin.getMessenger().send(sender, TardisModule.TARDIS, "WORLD_ENABLED", world);
         if (TARDISConstants.isTARDISPlanetExact(world)) {
             switch (world) {
+                case "karn" -> {
+                    plugin.debug("Karn enabled");
+                }
                 case "rooms" -> {
                     plugin.debug("Rooms world enabled, checking transmat location");
                     new RoomsWorld().check(plugin);
@@ -198,7 +201,7 @@ public class WorldUtility {
         plugin.getMessenger().message(player, "Spawn chunk radius -> " + plugin.getPlanetsConfig().getInt("planets." + world.getKey().getKey() + ".spawn_chunk_radius"));
         plugin.getMessenger().message(player, "Time travel -> " + plugin.getPlanetsConfig().getString("planets." + world.getKey().getKey() + ".time_travel"));
     }
-    
+
     public static void rename(TARDIS plugin, CommandSender sender, World world, String newName) {
         String oldName = world.getKey().getKey();
         // remove players from world

@@ -205,6 +205,23 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.telos.icon", "PACKED_ICE");
             planets_config.set("planets.telos.helmic_regulator_order", -1);
         }
+        if (!planets_config.contains("planets.karn")) {
+            // Karn
+            planets_config.set("planets.karn.enabled", false);
+            planets_config.set("planets.karn.resource_pack", "default");
+            planets_config.set("planets.karn.gamemode", "SURVIVAL");
+            planets_config.set("planets.karn.time_travel", true);
+            planets_config.set("planets.karn.world_type", "NORMAL");
+            planets_config.set("planets.karn.environment", "NORMAL");
+            planets_config.set("planets.karn.generator", "TARDIS:karn");
+            planets_config.set("planets.karn.spawn_other_mobs", true);
+            planets_config.set("planets.karn.gamerules.spawn_wandering_traders", false);
+            planets_config.set("planets.karn.gamerules.spawn_patrols", false);
+            planets_config.set("planets.karn.allow_portals", false);
+            planets_config.set("planets.karn.alias", "Karn");
+            planets_config.set("planets.karn.icon", "TERRACOTTA");
+            planets_config.set("planets.karn.helmic_regulator_order", -1);
+        }
         if (!planets_config.contains("planets.rooms")) {
             planets_config.set("planets.rooms.enabled", false);
             planets_config.set("planets.rooms.resource_pack", "default");
