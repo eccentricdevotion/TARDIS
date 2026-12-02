@@ -20,6 +20,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.schematic.SchematicGZip;
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.RidgeMath;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.generator.BlockPopulator;
@@ -37,17 +38,12 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
     // keep a margin from region edges so ships never overlap neighboring regions
     private static final int REGION_MARGIN = 48;
 
-    //    private final List<ShipSchematic> schematics;
     private final ShipSchematic ship;
-
-//    public CrashSitePopulator(List<ShipSchematic> schematics) {
-//        this.schematics = schematics;
-//    }
 
     public KarnSpaceWreckPopulator(TARDIS plugin) {
         this.plugin = plugin;
         BlockData[][][] blocks = loadShip();
-        this.ship = new ShipSchematic(blocks, CrashType.SUBMERGED_VERTICAL);
+        this.ship = new ShipSchematic(blocks);
     }
 
     private BlockData[][][] loadShip() {
@@ -80,12 +76,7 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         return null;
     }
 
-    public enum CrashType {
-        SUBMERGED_VERTICAL, // buried in sand, sticking out vertically
-        EMBEDDED_RIDGE      // sticking horizontally out of a ridge
-    }
-
-    public record ShipSchematic(BlockData[][][] blocks, CrashType type) {
+    public record ShipSchematic(BlockData[][][] blocks) {
         public int sizeY() {
             return blocks.length;
         }
@@ -119,41 +110,41 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
     }
 
     private void tryPasteRegionSlice(WorldInfo worldInfo, LimitedRegion region, int rx, int rz, int chunkMinX, int chunkMinZ, int chunkMaxX, int chunkMaxZ) {
-        // random number generator for this specific 256x256 region
         long regionSeed = worldInfo.getSeed() ^ (rx * 341873128712L) ^ (rz * 132897987541L);
         Random regRand = new Random(regionSeed);
         // 40% chance for a region to contain a crash site
         if (regRand.nextDouble() > 0.40) {
             return;
         }
-//        ShipSchematic ship = schematics.get(regRand.nextInt(schematics.size()));
-        // pick an origin point inside the safe margin of this region
+        boolean submerge = regRand.nextBoolean();
         int originX = (rx * REGION_SIZE) + REGION_MARGIN + regRand.nextInt(REGION_SIZE - REGION_MARGIN * 2);
         int originZ = (rz * REGION_SIZE) + REGION_MARGIN + regRand.nextInt(REGION_SIZE - REGION_MARGIN * 2);
-        // bounding box of the ship in world coordinates
+        // if this is a ridge-embedded ship, search the region mathematically to snap onto a real ridge
+        if (!submerge) {
+            int[] ridgeSpot = findRidgeSpotInRegion(worldInfo.getSeed(), rx, rz, regRand);
+            if (ridgeSpot == null) {
+                return; // No tall ridge exists in this region
+            }
+            originX = ridgeSpot[0] - (ship.sizeX() / 2);
+            originZ = ridgeSpot[1] - (ship.sizeZ() / 2);
+        }
         int shipMaxX = originX + ship.sizeX() - 1;
         int shipMaxZ = originZ + ship.sizeZ() - 1;
-        // fast bounding-box check: If this chunk doesn't intersect the ship, exit immediately!
+        // fast bounding-box check
         if (chunkMaxX < originX || chunkMinX > shipMaxX || chunkMaxZ < originZ || chunkMinZ > shipMaxZ) {
             return;
         }
-        // determine anchor Y coordinate
-        // Note: To keep Y identical across all chunks the ship touches, calculate Y at the ship's center
-        // using a deterministic height estimate or sample within the LimitedRegion if within ±16 blocks.
         int centerX = originX + (ship.sizeX() / 2);
         int centerZ = originZ + (ship.sizeZ() / 2);
-        // only paste if the ship's center is within LimitedRegion's safe 16-block buffer,
-        // OR use a fixed/deterministic base Y so distant chunks agree on exact height.
-        int anchorY = resolveAnchorY(region, ship, centerX, centerZ, chunkMinX, chunkMinZ, worldInfo.getMaxHeight());
+        int anchorY = resolveAnchorY(worldInfo.getSeed(), ship, centerX, centerZ, submerge);
         if (anchorY == -1) {
-            // invalid terrain (e.g., underwater or no ridge found)
             return;
         }
-        // paste ONLY the X/Z slice that belongs to this 16x16 chunk
         int startX = Math.max(chunkMinX, originX);
         int endX = Math.min(chunkMaxX, shipMaxX);
         int startZ = Math.max(chunkMinZ, originZ);
         int endZ = Math.min(chunkMaxZ, shipMaxZ);
+        plugin.debug("dalek ship (" + (submerge ? "vertical" : "ridge") + ") at: " + startX + ", " + startZ);
         for (int worldX = startX; worldX <= endX; worldX++) {
             int localX = worldX - originX;
             for (int worldZ = startZ; worldZ <= endZ; worldZ++) {
@@ -162,12 +153,7 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
                     int worldY = anchorY + localY;
                     if (worldY <= worldInfo.getMinHeight() || worldY >= worldInfo.getMaxHeight()) continue;
                     BlockData data = ship.blocks()[localY][localX][localZ];
-//                    if (data == null || data.getMaterial().isAir()) {
-                    if (data == null) {
-                        continue;
-                    }
-                    // Optional: Use STRUCTURE_VOID in your schematics to represent "do not overwrite terrain"
-                    if (data.getMaterial() == Material.STRUCTURE_VOID) {
+                    if (data == null || data.getMaterial() == Material.SPONGE) {
                         continue;
                     }
                     region.setBlockData(worldX, worldY, worldZ, data);
@@ -176,32 +162,48 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         }
     }
 
-    private int resolveAnchorY(LimitedRegion region, ShipSchematic ship, int centerX, int centerZ, int chunkMinX, int chunkMinZ, int maxY) {
-        // ensure centerX/centerZ is inside LimitedRegion's safe buffer (chunk ± 16 blocks)
-        if (centerX < chunkMinX - 16 || centerX > chunkMinX + 31 || centerZ < chunkMinZ - 16 || centerZ > chunkMinZ + 31) {
-            // for ships larger than 32x32, compute a deterministic Y from your height/ridge noise
-            // instead of reading blocks outside the LimitedRegion buffer.
-            return 72;
-        }
-        int surfaceY = maxY - 1;
-        while (surfaceY > 0 && !region.getType(centerX, surfaceY, centerZ).isSolid()) {
-            surfaceY--;
-        }
-        if (surfaceY < 62) {
-            // don't spawn underwater
-            return -1;
-        }
-        if (ship.type() == CrashType.SUBMERGED_VERTICAL) {
-            // bury the bottom 35% of the ship into the sand
-            return surfaceY - (int) (ship.sizeY() * 0.35);
-        } else {
-            // EMBEDDED_RIDGE: require elevated ridge terrain (e.g. y > 82) so it sticks out of a cliff
-            if (surfaceY < 82) {
+    private int resolveAnchorY(long seed, ShipSchematic ship, int centerX, int centerZ, boolean submerge) {
+        // check the deterministic ridge height at the ship's center (works from ANY chunk distance)
+        int ridgeHeight = RidgeMath.getRidgeHeightAt(seed, centerX, centerZ);
+        // base desert ground level in vanilla single-biome desert is ~64-68
+        int estimatedBaseGroundY = 66;
+        if (submerge) {
+            // don't spawn vertical ground ships on top of tall ridges
+            if (ridgeHeight > 4) {
                 return -1;
             }
-            // embed mid-way up the ridge wall
-            return surfaceY - (ship.sizeY() / 2) - 4;
+            // bury bottom 35% of the ship into the sand
+            return estimatedBaseGroundY - (int) (ship.sizeY() * 0.35);
+        } else {
+            // embed in ridge: only spawn if the ship's center hits a substantial ridge (at least 16 blocks tall)
+            if (ridgeHeight < 16) {
+                return -1;
+            }
+            // embed the ship into the upper-middle section of the ridge
+            int ridgeTopY = estimatedBaseGroundY + ridgeHeight;
+            return ridgeTopY - (ship.sizeY() / 2) - 4;
         }
+    }
+
+    /**
+     * Deterministically samples candidate points in the region to locate a tall ridge spine.
+     * Pure math (no chunk/block access), so every chunk gets the exact same result in ~0.01ms.
+     */
+    private int[] findRidgeSpotInRegion(long seed, int rx, int rz, Random regRand) {
+        int minX = (rx * REGION_SIZE) + REGION_MARGIN;
+        int minZ = (rz * REGION_SIZE) + REGION_MARGIN;
+        int span = REGION_SIZE - (REGION_MARGIN * 2);
+
+        // Try up to 60 deterministic spots in this region to find a ridge >= 16 blocks tall
+        for (int attempt = 0; attempt < 60; attempt++) {
+            int testX = minX + regRand.nextInt(span);
+            int testZ = minZ + regRand.nextInt(span);
+
+            if (RidgeMath.getRidgeHeightAt(seed, testX, testZ) >= 16) {
+                return new int[]{testX, testZ};
+            }
+        }
+        return null;
     }
 }
 

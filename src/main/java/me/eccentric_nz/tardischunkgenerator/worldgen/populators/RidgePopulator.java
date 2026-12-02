@@ -1,5 +1,6 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.RidgeMath;
 import org.bukkit.Material;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
@@ -49,7 +50,7 @@ public class RidgePopulator extends BlockPopulator {
                         double strength = (ridgeFactor - ridgeThreshold) / (1.0 - ridgeThreshold);
                         double hMod = (heightNoise.noise(x, z, 0.5, 0.5, true) + 1.0) * 0.5;
                         // steep spine with jagged height peaks
-                        int ridgeHeight = (int) (Math.pow(strength, 1.4) * 25 * (0.4 + 0.6 * hMod));
+                        int ridgeHeight = RidgeMath.getRidgeHeightAt(seed, x, z);
                         if (ridgeHeight > 0) {
                             buildWeatheredRidgeColumn(limitedRegion, archNoise, random, x, z, surfaceY, ridgeHeight, strength, maxY);
                         }
