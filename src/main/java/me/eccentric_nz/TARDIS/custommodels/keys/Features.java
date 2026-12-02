@@ -26,6 +26,7 @@ public enum Features {
     ANGEL_OF_LIBERTY_TORCH(new NamespacedKey(TARDIS.plugin, "angel_of_liberty_torch")),
     BANNAKAFFALATTA_SPIKES(new NamespacedKey(TARDIS.plugin, "bannakaffalatta_spikes")),
     BRIGADIER_LETHBRIDGE_STEWART_HAT(new NamespacedKey(TARDIS.plugin, "brigadier_lethbridge_stewart_hat")),
+    CLAWRANTULAR_HEAD(new NamespacedKey(TARDIS.plugin, "clawrantular_head")),
     CYBERMAN_FEATURES(new NamespacedKey(TARDIS.plugin, "cyberman_features")),
     BLACK_CYBERMAN_FEATURES(new NamespacedKey(TARDIS.plugin, "black_cyberman_features")),
     CYBERMAN_RISE_FEATURES(new NamespacedKey(TARDIS.plugin, "cyberman_rise_features")),

@@ -64,14 +64,14 @@ public class ClockworkDroidRunnable implements Runnable {
                 if (clockwork_droids < plugin.getMonstersConfig().getInt("clockwork_droids.worlds." + name)) {
                     // if less than maximum, spawn some more
                     for (int i = 0; i < spawn_rate; i++) {
-                        spawnCLockworkDroid(w);
+                        spawnClockworkDroid(w);
                     }
                 }
             }
         });
     }
 
-    private void spawnCLockworkDroid(World world) {
+    private void spawnClockworkDroid(World world) {
         int players = world.getPlayers().size();
         // don't bother spawning if there are no players in the world
         if (players == 0) {

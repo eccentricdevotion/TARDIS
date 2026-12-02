@@ -76,7 +76,7 @@ public class CountCommand {
                         }
                     }
                 }
-                case ANGEL_OF_LIBERTY, CLOCKWORK_DROID, CYBERMAN, CYBERSHADE, EMPTY_CHILD, OSSIFIED, SCARECROW,
+                case ANGEL_OF_LIBERTY, CLAWRANTULAR, CLOCKWORK_DROID, CYBERMAN, CYBERSHADE, EMPTY_CHILD, OSSIFIED, SCARECROW,
                      SLITHEEN, SMILER, SONTARAN, SYCORAX, THE_BEAST, VASHTA_NERADA, ZYGON -> {
                     what = switch (monster) {
                         case ANGEL_OF_LIBERTY -> "Angels of Liberty";

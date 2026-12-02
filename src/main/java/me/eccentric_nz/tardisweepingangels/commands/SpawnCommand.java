@@ -82,7 +82,7 @@ public class SpawnCommand {
             eyeLocation.setYaw(player.getLocation().getYaw() - 180.0f);
             LivingEntity a;
             if (monster.isFollower()) {
-                a = (LivingEntity) new MonsterSpawner().createFollower(eyeLocation, new Follower(UUID.randomUUID(), player.getUniqueId(), monster)).getBukkitEntity();
+                a = new MonsterSpawner().createFollower(eyeLocation, new Follower(UUID.randomUUID(), player.getUniqueId(), monster)).getBukkitEntity();
             } else {
                 a = new MonsterSpawner().create(eyeLocation, monster);
             }

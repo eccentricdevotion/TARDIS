@@ -79,8 +79,7 @@ public class TVSkinListener extends TARDISMenuListener {
                 SkinUtils.removeExtras(player, skin);
                 SkinUtils.SKINNED.remove(uuid);
             }
-            case 33 ->
-                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> player.openInventory(new TVInventory(plugin).getInventory()), 2L); // back
+            case 33 -> plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> player.openInventory(new TVInventory(plugin).getInventory()), 2L); // back
             case 35 -> close(player); // close
             default -> {
                 if (SkinUtils.SKINNED.containsKey(uuid)) {

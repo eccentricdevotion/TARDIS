@@ -87,7 +87,7 @@ public class KarnGenerator extends ChunkGenerator {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new BlockSwapPopulator());
         populators.add(new RidgePopulator());
-        populators.add(new KarnSpaceWreckPopulator(plugin));
+//        populators.add(new KarnSpaceWreckPopulator(plugin));
         populators.add(new KarnTanglePopulator());
         return populators;
     }

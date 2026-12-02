@@ -23,10 +23,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.custommodels.GUIConfiguration;
 import me.eccentric_nz.TARDIS.custommodels.GUIKeyPreferences;
 import me.eccentric_nz.TARDIS.custommodels.GUIPlayerPreferences;
-import me.eccentric_nz.TARDIS.custommodels.keys.CybermanVariant;
-import me.eccentric_nz.TARDIS.custommodels.keys.Features;
-import me.eccentric_nz.TARDIS.custommodels.keys.MireVariant;
-import me.eccentric_nz.TARDIS.custommodels.keys.SlitheenVariant;
+import me.eccentric_nz.TARDIS.custommodels.keys.*;
 import me.eccentric_nz.TARDIS.skins.*;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -383,6 +380,13 @@ public class ComponentCommand {
                     key = Features.ANGEL_OF_LIBERTY_CROWN.getKey();
                     // + 5 torch
                     writeFile(sender, "torch", Features.ANGEL_OF_LIBERTY_TORCH.getKey().getKey(), "Liberty Torch");
+                }
+                case "Clawrantula" -> {
+                    material = "iron_nugget";
+                    key = Features.CLAWRANTULAR_HEAD.getKey();
+                    // + 7, 8 left, right claws
+                    writeFile(sender, "turtle_egg", ClawrantularVariant.CLAWRANTULAR_CLAW.getKey().getKey(), skin.name() + " Left Claw");
+                    writeFile(sender, "turtle_egg", ClawrantularVariant.CLAWRANTULAR_ARM.getKey().getKey(), skin.name() + " Right Arm");
                 }
                 case "Empty Child" -> {
                     material = "sugar";

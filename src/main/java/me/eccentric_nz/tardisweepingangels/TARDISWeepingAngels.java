@@ -23,6 +23,7 @@ import me.eccentric_nz.tardisweepingangels.death.Death;
 import me.eccentric_nz.tardisweepingangels.death.PlayerDeath;
 import me.eccentric_nz.tardisweepingangels.equip.PlayerUndisguise;
 import me.eccentric_nz.tardisweepingangels.monsters.angel_of_liberty.AngelOfLibertyRunnable;
+import me.eccentric_nz.tardisweepingangels.monsters.clawrantular.ClawrantularRunnable;
 import me.eccentric_nz.tardisweepingangels.monsters.clockwork_droids.ClockworkDroidRunnable;
 import me.eccentric_nz.tardisweepingangels.monsters.cybermen.CybermanRunnable;
 import me.eccentric_nz.tardisweepingangels.monsters.daleks.DalekGlideListener;
@@ -86,6 +87,7 @@ public class TARDISWeepingAngels {
     public static NamespacedKey ANGEL;
     public static NamespacedKey ANGEL_OF_LIBERTY;
     public static NamespacedKey BEAST;
+    public static NamespacedKey CLAWRANTULAR;
     public static NamespacedKey CLOCKWORK_DROID;
     public static NamespacedKey CYBERMAN;
     public static NamespacedKey CYBERSHADE;
@@ -220,6 +222,7 @@ public class TARDISWeepingAngels {
         long delay = plugin.getMonstersConfig().getLong("spawn_rate.how_often");
         List<Runnable> spawners = List.of(
                 new AngelOfLibertyRunnable(plugin),
+                new ClawrantularRunnable(plugin),
                 new ClockworkDroidRunnable(plugin),
                 new CybermanRunnable(plugin),
                 new DalekRunnable(plugin),
@@ -276,6 +279,8 @@ public class TARDISWeepingAngels {
         PDC_KEYS.put(Monster.ANGEL_OF_LIBERTY, ANGEL_OF_LIBERTY);
         BEAST = new NamespacedKey(plugin, "beast");
         PDC_KEYS.put(Monster.THE_BEAST, BEAST);
+        CLAWRANTULAR = new NamespacedKey(plugin, "clawrantular");
+        PDC_KEYS.put(Monster.CLAWRANTULAR, CLAWRANTULAR);
         CLOCKWORK_DROID = new NamespacedKey(plugin, "clockwork_droid");
         PDC_KEYS.put(Monster.CLOCKWORK_DROID, CLOCKWORK_DROID);
         CYBERMAN = new NamespacedKey(plugin, "cyberman");

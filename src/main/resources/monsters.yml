@@ -26,6 +26,12 @@ angels:
     enabled: true
     chance: 50
     distance_from_player: 10
+clawrantular:
+  worlds:
+    overworld: 10
+  drops:
+    - RAW_IRON
+    - NETHER_WART
 clockwork_droids:
   worlds:
     overworld: 10

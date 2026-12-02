@@ -32,6 +32,7 @@ import java.util.List;
 public enum Monster {
 
     ANGEL_OF_LIBERTY("Angel Of Liberty", EntityType.ZOMBIE, "liberty", AngelOfLibertyVariant.ANGEL_OF_LIBERTY_STATIC.getKey(), Material.OXIDIZED_COPPER_GRATE, AngelOfLibertyVariant.ANGEL_OF_LIBERTY_HEAD.getKey(), MonsterSkins.ANGEL_OF_LIBERTY),
+    CLAWRANTULAR("Clawrantular", EntityType.ZOMBIE, "clawrantular", ClawrantularVariant.CLAWRANTULAR_STATIC.getKey(), Material.IRON_NUGGET, ClawrantularVariant.CLAWRANTULAR_HEAD.getKey(), MonsterSkins.CLAWRANTULAR),
     CLOCKWORK_DROID("Clockwork Droid", EntityType.ZOMBIE, "clockwork", DroidVariant.CLOCKWORK_DROID_STATIC.getKey(), Material.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, DroidVariant.CLOCKWORK_DROID_HEAD.getKey(), MonsterSkins.CLOCKWORK_DROID_MALE),
     CYBERMAN("Cyberman", EntityType.ZOMBIE, "cyberman", CybermanVariant.CYBERMAN_STATIC.getKey(), Material.IRON_INGOT, CybermanVariant.CYBERMAN_HEAD.getKey(), CyberSkins.CYBERMAN),
     CYBERSHADE("Cybershade", EntityType.ZOMBIE, "cybershade", CybermanVariant.CYBERSHADE_STATIC.getKey(), Material.BROWN_WOOL, CybermanVariant.CYBERSHADE_HEAD.getKey(), CyberSkins.CYBERSHADE),
@@ -172,6 +173,7 @@ public enum Monster {
                     key = ArmourVariant.CLOCKWORK_DROID_FEMALE.getKey();
                 }
             }
+            case CLAWRANTULAR -> key = ArmourVariant.CLAWRANTULAR.getKey();
             case CYBERMAN -> key = cyberVariants.get(TARDISConstants.RANDOM.nextInt(cyberVariants.size()));
             case CYBERSHADE -> key = ArmourVariant.CYBERSHADE.getKey();
             case DALEK_SEC -> key = ArmourVariant.DALEK_SEC.getKey();
