@@ -1,6 +1,7 @@
 package me.eccentric_nz.TARDIS.brigadier;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -87,13 +88,15 @@ public class SchematicCommandNode {
                                 .suggests(BlockSuggestions::get)
                                 .then(Commands.argument("to_block", StringArgumentType.word())
                                         .suggests(BlockSuggestions::get)
-                                        .executes(ctx -> {
-                                            Player player = (Player) ctx.getSource().getSender();
-                                            String from = StringArgumentType.getString(ctx, "from_block");
-                                            String to = StringArgumentType.getString(ctx, "to_block");
-                                            new SchematicRamdomise().act(plugin, player, from, to);
-                                            return Command.SINGLE_SUCCESS;
-                                        }))
+                                        .then(Commands.argument("amount", FloatArgumentType.floatArg(0, 1.0f))
+                                                .executes(ctx -> {
+                                                    Player player = (Player) ctx.getSource().getSender();
+                                                    String from = StringArgumentType.getString(ctx, "from_block");
+                                                    String to = StringArgumentType.getString(ctx, "to_block");
+                                                    float amount = FloatArgumentType.getFloat(ctx, "amount");
+                                                    new SchematicRamdomise().act(plugin, player, from, to, amount);
+                                                    return Command.SINGLE_SUCCESS;
+                                                })))
                         ))
                 .then(Commands.literal("convert")
                         .then(Commands.argument("from_light", new LightArgumentType())

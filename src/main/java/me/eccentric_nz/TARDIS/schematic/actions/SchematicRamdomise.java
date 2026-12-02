@@ -29,7 +29,7 @@ import java.util.UUID;
 
 public class SchematicRamdomise {
 
-    public void act(TARDIS plugin, Player player, String from, String to) {
+    public void act(TARDIS plugin, Player player, String from, String to, float amount) {
         UUID uuid = player.getUniqueId();
         // check they have selected start and end blocks
         if (!plugin.getTrackerKeeper().getStartLocation().containsKey(uuid)) {
@@ -69,7 +69,7 @@ public class SchematicRamdomise {
                 for (int r = minx; r <= maxx; r++) {
                     for (int c = minz; c <= maxz; c++) {
                         Block b = w.getBlockAt(r, l, c);
-                        if (b.getType().equals(materialFrom) && TARDISConstants.RANDOM.nextDouble() < 0.15d) {
+                        if (b.getType().equals(materialFrom) && TARDISConstants.RANDOM.nextDouble() < amount) {
                             BlockState state = b.getState();
                             if (state instanceof BlockState) {
                                 plugin.getTardisHelper().removeTileEntity(state);
