@@ -87,9 +87,9 @@ public class TARDISPacketListener {
                 }
                 if (TARDISHelper.colourSkies && packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
                     String world = player.getWorld().getKey().getKey();
-                    if (world.equals("gallifrey") || world.equals("skaro")) {
+                    if (world.equals("gallifrey") || world.equals("karn") || world.equals("skaro")) {
                         LevelChunk levelChunk = cloneChunk((LevelChunk) ((CraftChunk) player.getWorld().getChunkAt(chunkPacket.x(), chunkPacket.z())).getHandle(ChunkStatus.BIOMES));
-                        String key = (world.endsWith("gallifrey")) ? "gallifrey_badlands" : "skaro_desert";
+                        String key = (world.endsWith("gallifrey")) ? "gallifrey_badlands" : (world.endsWith("skaro")) ? "skaro_desert" : "karn_wastelands";
                         // get biome from registry
                         Biome biome = CustomBiome.get(key);
                         Registry<Biome> registry = BiomeHelper.getRegistry();

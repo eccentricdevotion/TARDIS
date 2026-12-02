@@ -16,9 +16,9 @@
         "probability": 0.00625
       }
     ],
-    "minecraft:visual/sky_color": 10648061,
-    "minecraft:visual/fog_color": 16744448,
-    "minecraft:visual/water_fog_color": 340757
+    "minecraft:visual/sky_color": 14369295,
+    "minecraft:visual/fog_color": 10715509,
+    "minecraft:visual/water_fog_color": 13279592
   },
   "carvers": [
     "minecraft:cave",
@@ -27,9 +27,9 @@
   ],
   "downfall": 0,
   "effects": {
-    "water_color": 4187262,
-    "grass_color": 16776960,
-    "foliage_color": 16750848
+    "water_color": 16040571,
+    "grass_color": 10844086,
+    "foliage_color": 9921966
   },
   "features": [
     [],
