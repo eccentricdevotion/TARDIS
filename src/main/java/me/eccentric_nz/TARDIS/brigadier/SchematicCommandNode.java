@@ -82,6 +82,19 @@ public class SchematicCommandNode {
                                             return Command.SINGLE_SUCCESS;
                                         }))
                         ))
+                .then(Commands.literal("randomise")
+                        .then(Commands.argument("from_block", StringArgumentType.word())
+                                .suggests(BlockSuggestions::get)
+                                .then(Commands.argument("to_block", StringArgumentType.word())
+                                        .suggests(BlockSuggestions::get)
+                                        .executes(ctx -> {
+                                            Player player = (Player) ctx.getSource().getSender();
+                                            String from = StringArgumentType.getString(ctx, "from_block");
+                                            String to = StringArgumentType.getString(ctx, "to_block");
+                                            new SchematicRamdomise().act(plugin, player, from, to);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))
+                        ))
                 .then(Commands.literal("convert")
                         .then(Commands.argument("from_light", new LightArgumentType())
                                 .then(Commands.argument("to_block", StringArgumentType.word())
