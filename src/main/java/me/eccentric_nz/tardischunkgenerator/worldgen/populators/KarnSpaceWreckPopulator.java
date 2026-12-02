@@ -112,8 +112,8 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
     private void tryPasteRegionSlice(WorldInfo worldInfo, LimitedRegion region, int rx, int rz, int chunkMinX, int chunkMinZ, int chunkMaxX, int chunkMaxZ) {
         long regionSeed = worldInfo.getSeed() ^ (rx * 341873128712L) ^ (rz * 132897987541L);
         Random regRand = new Random(regionSeed);
-        // 40% chance for a region to contain a crash site
-        if (regRand.nextDouble() > 0.40) {
+        // 55% chance for a region to contain a crash site
+        if (regRand.nextDouble() > 0.55) {
             return;
         }
         boolean submerge = regRand.nextBoolean();
