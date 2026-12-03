@@ -437,6 +437,10 @@ class TARDISListenerRegisterer {
             plugin.getPM().registerEvents(new TARDISGallifreySpawnListener(plugin), plugin);
             plugin.getPM().registerEvents(new GallifreyTradeSelectListener(plugin), plugin);
         }
+        if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
+            plugin.debug("Karn enabled, adding Dalekanium");
+            new Dalekanium().addRecipes(plugin);
+        }
         if (plugin.getPlanetsConfig().getBoolean("switch_resource_packs")) {
             plugin.getPM().registerEvents(new TARDISResourcePackSwitcher(plugin), plugin);
         }

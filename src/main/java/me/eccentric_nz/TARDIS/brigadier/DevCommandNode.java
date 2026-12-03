@@ -24,6 +24,7 @@ import me.eccentric_nz.TARDIS.commands.tardis.update.UpdateBlocksCommand;
 import me.eccentric_nz.TARDIS.discovery.*;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.monitor.MonitorSnapshot;
+import me.eccentric_nz.TARDIS.planets.Dalekanium;
 import me.eccentric_nz.TARDIS.rooms.games.pong.GameDisplay;
 import me.eccentric_nz.TARDIS.rooms.games.rockpaperscissors.Letters;
 import me.eccentric_nz.TARDIS.rooms.kitchen.EdibleLookup;
@@ -62,6 +63,12 @@ public class DevCommandNode {
                 .then(Commands.literal("edible")
                         .executes(ctx -> {
                             EdibleLookup.print();
+                            return Command.SINGLE_SUCCESS;
+                        }))
+                .then(Commands.literal("dalekanium")
+                        .executes(ctx -> {
+                            Dalekanium d = new Dalekanium();
+                            plugin.debug(d.serialise(d.getDalekanium()));
                             return Command.SINGLE_SUCCESS;
                         }))
                 .then(Commands.literal("map")

@@ -55,7 +55,8 @@ public class WorldUtility {
         if (TARDISConstants.isTARDISPlanetExact(world)) {
             switch (world) {
                 case "karn" -> {
-                    plugin.debug("Karn enabled");
+                    plugin.debug("Karn enabled, adding Dalekanium");
+                    new Dalekanium().addRecipes(plugin);
                 }
                 case "rooms" -> {
                     plugin.debug("Rooms world enabled, checking transmat location");

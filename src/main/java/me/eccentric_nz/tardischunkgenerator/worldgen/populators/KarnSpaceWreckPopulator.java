@@ -22,10 +22,14 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.schematic.SchematicGZip;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.RidgeMath;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
+import org.bukkit.loot.LootTable;
+import org.bukkit.loot.Lootable;
 
 import java.io.InputStream;
 import java.util.Random;
@@ -37,13 +41,17 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
     private static final int REGION_SIZE = 256;
     // keep a margin from region edges so ships never overlap neighboring regions
     private static final int REGION_MARGIN = 48;
-
+    // schematic holder
     private final ShipSchematic ship;
+    // loot table
+    LootTable lootTable;
 
     public KarnSpaceWreckPopulator(TARDIS plugin) {
         this.plugin = plugin;
         BlockData[][][] blocks = loadShip();
         this.ship = new ShipSchematic(blocks);
+        NamespacedKey key = new NamespacedKey("tardis", "dalekanium");
+        lootTable = plugin.getServer().getLootTable(key);
     }
 
     private BlockData[][][] loadShip() {
@@ -157,6 +165,10 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
                         continue;
                     }
                     region.setBlockData(worldX, worldY, worldZ, data);
+                    if (lootTable != null && region.getBlockState(worldX, worldY, worldZ) instanceof Lootable lootable) {
+                        lootable.setLootTable(lootTable);
+                        ((BlockState) lootable).update(true, false);
+                    }
                 }
             }
         }
