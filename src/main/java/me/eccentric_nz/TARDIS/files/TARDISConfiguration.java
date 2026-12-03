@@ -62,6 +62,7 @@ public class TARDISConfiguration {
         booleanOptions.put("allow.dynamic_lamps", false);
         booleanOptions.put("allow.emergency_npc", true);
         booleanOptions.put("allow.external_gravity", false);
+        booleanOptions.put("allow.flight", true);
         booleanOptions.put("allow.guardians", false);
         booleanOptions.put("allow.hads", true);
         booleanOptions.put("allow.hunger_and_healing", true);

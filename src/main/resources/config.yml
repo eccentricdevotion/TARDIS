@@ -197,6 +197,7 @@ circuits:
 # restrictions
 # https://tardis.pages.dev/configuration/allow
 allow:
+  flight: true
   mob_farming: true
   spawn_eggs: true
   animal_spawners: true

@@ -164,7 +164,9 @@ class TARDISListenerRegisterer {
      * Registers all the listeners for the various events required to use the TARDIS.
      */
     void registerListeners() {
-        plugin.getPM().registerEvents(new PlayerInputListener(plugin), plugin);
+        if (plugin.getConfig().getBoolean("allow.flight")) {
+            plugin.getPM().registerEvents(new PlayerInputListener(plugin), plugin);
+        }
         plugin.getPM().registerEvents(new VehicleLoadListener(plugin), plugin);
         plugin.getPM().registerEvents(new TARDISBonemealListener(plugin), plugin);
         plugin.getPM().registerEvents(new EditAreasListener(plugin), plugin);
