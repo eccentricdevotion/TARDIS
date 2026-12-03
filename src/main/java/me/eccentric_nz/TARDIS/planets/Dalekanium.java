@@ -101,7 +101,7 @@ public class Dalekanium {
                 .build());
         leggings.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         leggings.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.LEGS)
-                .assetId(Whoniverse.SPACE_SUIT.getKey())
+                .assetId(Whoniverse.DALEKANIUM_LEGGINGS.getKey())
                 .allowedEntities(RegistrySet.keySet(RegistryKey.ENTITY_TYPE, TypedKey.create(RegistryKey.ENTITY_TYPE, EntityType.PLAYER.getKey())))
                 .dispensable(true)
                 .build());
@@ -121,7 +121,7 @@ public class Dalekanium {
                 .build());
         boots.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         boots.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.LEGS)
-                .assetId(Whoniverse.SPACE_SUIT.getKey())
+                .assetId(Whoniverse.DALEKANIUM_BOOTS.getKey())
                 .allowedEntities(RegistrySet.keySet(RegistryKey.ENTITY_TYPE, TypedKey.create(RegistryKey.ENTITY_TYPE, EntityType.PLAYER.getKey())))
                 .dispensable(true)
                 .build());
