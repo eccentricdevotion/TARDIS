@@ -19,6 +19,12 @@ import org.bukkit.inventory.ShapedRecipe;
 
 import java.util.Base64;
 
+/**
+ * Dalekanium — also spelt Dalekenium, and known to the Thals as Skaronium — is the metal of which Dalek casings are made,
+ * as well as ships of the Dalek Fleet.
+ *
+ * @author eccentric_nz
+ */
 public class Dalekanium {
 
     private static final String SERIALIZED = "H4sIAAAAAAAA/2WPTW4CMQyF30Ch07ADsWLbU7DmDN2OrIwBi8RGiQd6m161YQUSG0uWP7+fAMyxOpDTD5cqpsDmr8dMRqyzKMdCR98Xug9STOdYRJvUAXQBIVq+mrJ67fD9pFnjmdRzOwynJG3ajUuRkdvT9snFqbrlQSlzh6U4JYno8eH86wgHSnwhlSn3D9dkBYv7WZwRsHsTyTZyGsbW4wuf1YvoqfaPmK9Cbf8Hzo1+QfAAAAA=";
