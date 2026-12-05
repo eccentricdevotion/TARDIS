@@ -91,6 +91,9 @@ import me.eccentric_nz.TARDIS.move.DoorWalkListener;
 import me.eccentric_nz.TARDIS.move.MoveListener;
 import me.eccentric_nz.TARDIS.particles.ParticleGUIListener;
 import me.eccentric_nz.TARDIS.planets.*;
+import me.eccentric_nz.TARDIS.planets.dalekanium.Dalekanium;
+import me.eccentric_nz.TARDIS.planets.dalekanium.DalekaniumCombineListener;
+import me.eccentric_nz.TARDIS.planets.dalekanium.DalekaniumEnchantListener;
 import me.eccentric_nz.TARDIS.playerprefs.*;
 import me.eccentric_nz.TARDIS.recipes.TARDISRecipeCategoryListener;
 import me.eccentric_nz.TARDIS.recipes.TARDISRecipeInventoryListener;
@@ -440,8 +443,10 @@ class TARDISListenerRegisterer {
             plugin.getPM().registerEvents(new GallifreyTradeSelectListener(plugin), plugin);
         }
         if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
-            plugin.debug("Karn enabled, adding Dalekanium");
+            plugin.debug("Karn enabled, adding Dalekanium & listeners");
             new Dalekanium().addRecipes(plugin);
+            plugin.getPM().registerEvents(new DalekaniumEnchantListener(plugin), plugin);
+            plugin.getPM().registerEvents(new DalekaniumCombineListener(plugin), plugin);
         }
         if (plugin.getPlanetsConfig().getBoolean("switch_resource_packs")) {
             plugin.getPM().registerEvents(new TARDISResourcePackSwitcher(plugin), plugin);

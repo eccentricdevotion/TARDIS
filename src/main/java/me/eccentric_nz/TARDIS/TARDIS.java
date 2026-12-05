@@ -196,6 +196,7 @@ public class TARDIS extends JavaPlugin {
     private NamespacedKey sonicChargeKey;
     private NamespacedKey microscopeKey;
     private NamespacedKey snapshotKey;
+    private NamespacedKey dalekaniumKey;
     private PersistentDataType<byte[], UUID> persistentDataTypeUUID;
     private QueryFactory queryFactory;
     private TARDISBlockLogger blockLogger;
@@ -285,6 +286,7 @@ public class TARDIS extends JavaPlugin {
         sonicChargeKey = new NamespacedKey(this, "sonic_charge");
         microscopeKey = new NamespacedKey(this, "microscope");
         snapshotKey = new NamespacedKey(this, "snapshot");
+        dalekaniumKey = new NamespacedKey(this, "dalekanium");
         persistentDataTypeUUID = new TARDISUUIDDataType();
         console = getServer().getConsoleSender();
         ModuleDescriptor.Version serverVersion = getServerVersion(getServer().getVersion());
@@ -1272,6 +1274,15 @@ public class TARDIS extends JavaPlugin {
      */
     public NamespacedKey getSnapshotKey() {
         return snapshotKey;
+    }
+
+    /**
+     * Gets the Dalekanium item NamespacedKey
+     *
+     * @return the Dalekanium NamespacedKey
+     */
+    public NamespacedKey getDalekaniumKey() {
+        return dalekaniumKey;
     }
 
     /**
