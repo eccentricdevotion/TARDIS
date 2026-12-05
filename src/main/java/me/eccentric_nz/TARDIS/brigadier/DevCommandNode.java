@@ -41,6 +41,7 @@ import me.eccentric_nz.TARDIS.discovery.*;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.monitor.MonitorSnapshot;
 import me.eccentric_nz.TARDIS.planets.dalekanium.Dalekanium;
+import me.eccentric_nz.TARDIS.planets.dalekanium.DarkStarAlloy;
 import me.eccentric_nz.TARDIS.rooms.games.pong.GameDisplay;
 import me.eccentric_nz.TARDIS.rooms.games.rockpaperscissors.Letters;
 import me.eccentric_nz.TARDIS.rooms.kitchen.EdibleLookup;
@@ -85,6 +86,12 @@ public class DevCommandNode {
                         .executes(ctx -> {
                             Dalekanium d = new Dalekanium();
                             plugin.debug(d.serialise(d.getDalekanium()));
+                            return Command.SINGLE_SUCCESS;
+                        }))
+                .then(Commands.literal("alloy")
+                        .executes(ctx -> {
+                            DarkStarAlloy d = new DarkStarAlloy();
+                            plugin.debug(d.serialise(d.getDarkStarAlloy()));
                             return Command.SINGLE_SUCCESS;
                         }))
                 .then(Commands.literal("map")

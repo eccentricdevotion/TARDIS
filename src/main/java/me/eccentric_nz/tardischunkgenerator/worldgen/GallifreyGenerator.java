@@ -19,6 +19,7 @@ package me.eccentric_nz.tardischunkgenerator.worldgen;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.GallifreyBiomeProvider;
 import me.eccentric_nz.tardischunkgenerator.worldgen.feature.TARDISTree;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.DarkStarAlloyPopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.GallifreyGrassPopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.GallifreyStructurePopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TARDISTreeBlockPopulator;
@@ -92,6 +93,7 @@ public class GallifreyGenerator extends ChunkGenerator {
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.GALLIFREY_SAND, 4));
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.GALLIFREY_TERRACOTTA, 4));
         populators.add(new GallifreyStructurePopulator(plugin));
+        populators.add(new DarkStarAlloyPopulator());
         return populators;
     }
 }

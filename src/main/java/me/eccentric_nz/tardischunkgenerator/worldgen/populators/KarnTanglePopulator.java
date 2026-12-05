@@ -16,6 +16,7 @@
  */
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.SurfaceFinder;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.MultipleFacing;
@@ -36,7 +37,7 @@ public class KarnTanglePopulator extends BlockPopulator {
     private static final int[][] DIRS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion region) {
+    public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion limitedRegion) {
         // 15% spawn chance per chunk
         if (random.nextDouble() > 0.15) {
             return;
@@ -45,25 +46,15 @@ public class KarnTanglePopulator extends BlockPopulator {
         int worldX = (chunkX << 4) + 1 + random.nextInt(14);
         int worldZ = (chunkZ << 4) + 1 + random.nextInt(14);
         // get the y coordinate
-        int surfaceY = findSurfaceY(region, worldX, worldZ, worldInfo.getMinHeight(), worldInfo.getMaxHeight());
+        int surfaceY = SurfaceFinder.getY(limitedRegion, worldX, worldZ, worldInfo.getMinHeight(), worldInfo.getMaxHeight());
         if (surfaceY == Integer.MIN_VALUE || surfaceY + MAX_HEIGHT >= worldInfo.getMaxHeight()) {
             return;
         }
         // only spawn if the surface block directly underneath is Red Sand
-        if (region.getType(worldX, surfaceY, worldZ) != Material.RED_SAND) {
+        if (limitedRegion.getType(worldX, surfaceY, worldZ) != Material.RED_SAND) {
             return;
         }
-        generateTangle(region, random, worldX, surfaceY + 1, worldZ);
-    }
-
-    private int findSurfaceY(LimitedRegion region, int x, int z, int minY, int maxY) {
-        for (int y = maxY - 1; y >= minY; y--) {
-            Material type = region.getType(x, y, z);
-            if (type.isSolid() && !type.isAir()) {
-                return y;
-            }
-        }
-        return Integer.MIN_VALUE;
+        generateTangle(limitedRegion, random, worldX, surfaceY + 1, worldZ);
     }
 
     private void generateTangle(LimitedRegion region, Random random, int baseX, int baseY, int baseZ) {
