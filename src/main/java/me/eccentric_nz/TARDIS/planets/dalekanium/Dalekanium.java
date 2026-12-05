@@ -113,9 +113,9 @@ public class Dalekanium {
         // ** weapons **
         // sword
         ItemStack sword = builder.createCustomSword();
-        recipe.register("Sword", sword, "D ", " D ", " S ");
+        recipe.register("Sword", sword, " D ", " D ", " S ");
         // spear
         ItemStack spear = builder.createCustomSpear();
-        recipe.register("Spear", spear, "  D", "S ", "S  ");
+        recipe.register("Spear", spear, "  D", " S ", "S  ");
     }
 }
