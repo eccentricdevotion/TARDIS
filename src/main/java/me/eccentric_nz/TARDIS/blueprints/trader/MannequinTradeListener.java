@@ -23,10 +23,12 @@ import me.eccentric_nz.TARDIS.blueprints.BlueprintRoom;
 import me.eccentric_nz.TARDIS.discovery.LocatorMap;
 import me.eccentric_nz.TARDIS.planets.GallifreyBlueprintTrade;
 import me.eccentric_nz.TARDIS.utility.TARDISSounds;
+import me.eccentric_nz.tardisregeneration.ElixirOfLife;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -40,11 +42,11 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TimeLordTradeListener implements Listener {
+public class MannequinTradeListener implements Listener {
 
     private final TARDIS plugin;
 
-    public TimeLordTradeListener(TARDIS plugin) {
+    public MannequinTradeListener(TARDIS plugin) {
         this.plugin = plugin;
     }
 
@@ -52,8 +54,14 @@ public class TimeLordTradeListener implements Listener {
     public void onEntityInteract(PlayerInteractAtEntityEvent event) {
         if (event.getRightClicked() instanceof Mannequin mannequin
                 && mannequin.getPersistentDataContainer().has(plugin.getTimeLordUuidKey(), PersistentDataType.STRING)) {
+            // get the stored recipes
+            String t = mannequin.getPersistentDataContainer().get(plugin.getTimeLordUuidKey(), PersistentDataType.STRING);
+            if (t == null) {
+                return;
+            }
+            boolean sister = t.equals("elixir");
             int count = mannequin.getPersistentDataContainer().getOrDefault(plugin.getTradesKey(), PersistentDataType.INTEGER, 0);
-            if (count > 4) {
+            if (count > 4 && !sister) {
                 // remove this time lord
                 Dematerialise runnable = new Dematerialise(plugin, mannequin);
                 int task = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, runnable, 2L, 20L);
@@ -61,24 +69,26 @@ public class TimeLordTradeListener implements Listener {
                 TARDISSounds.playTARDISSound(mannequin.getLocation(), "tardis_takeoff_fast");
                 return;
             }
-            // get the stored recipes
-            String t = mannequin.getPersistentDataContainer().get(plugin.getTimeLordUuidKey(), PersistentDataType.STRING);
-            if (t == null) {
-                return;
-            }
-            // convert to merchant recipes
+            String who = sister ? "Sisterhood Of Karn Trade" : "Time Lord Trade";
             List<MerchantRecipe> recipes = new ArrayList<>();
-            for (String r : t.split(",")) {
-                recipes.add(getRoom(r, event.getPlayer()));
-            }
-            // if enabled add a TARDIS map trade
-            if (plugin.getConfig().getBoolean("creation.discovery.enabled")) {
-                LocatorMap lm = new LocatorMap(plugin);
-                Player player = event.getPlayer();
-                Chunk chunk = player.getLocation().getChunk();
-                Location location = lm.getLocation(player.getWorld(), chunk.getX(), chunk.getZ());
-                if (location != null) {
-                    recipes.add(lm.fromMap(lm.create(location)));
+            if (sister) {
+                MerchantRecipe e = new MerchantRecipe(ElixirOfLife.create(), 3);
+                e.addIngredient(ItemStack.of(Material.GOLD_NUGGET, 9));
+                recipes.add(e);
+            } else {
+                // convert to merchant recipes
+                for (String r : t.split(",")) {
+                    recipes.add(getRoom(r, event.getPlayer()));
+                }
+                // if enabled add a TARDIS map trade
+                if (plugin.getConfig().getBoolean("creation.discovery.enabled")) {
+                    LocatorMap lm = new LocatorMap(plugin);
+                    Player player = event.getPlayer();
+                    Chunk chunk = player.getLocation().getChunk();
+                    Location location = lm.getLocation(player.getWorld(), chunk.getX(), chunk.getZ());
+                    if (location != null) {
+                        recipes.add(lm.fromMap(lm.create(location)));
+                    }
                 }
             }
             // create a merchant
@@ -86,7 +96,7 @@ public class TimeLordTradeListener implements Listener {
             merchant.setRecipes(recipes);
             // open trade gui
             MerchantInventoryViewBuilder<MerchantView> menuBuilder = MenuType.MERCHANT.builder();
-            menuBuilder.title(Component.text("Time Lord Trade", NamedTextColor.RED));
+            menuBuilder.title(Component.text(who, NamedTextColor.RED));
             menuBuilder.merchant(merchant);
             Player player = event.getPlayer();
             InventoryView inventoryView = menuBuilder.build(player);
