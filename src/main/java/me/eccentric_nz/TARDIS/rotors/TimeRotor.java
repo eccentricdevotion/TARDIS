@@ -116,7 +116,13 @@ public class TimeRotor {
     public static NamespacedKey getRotorOffModel(ItemFrame itemFrame) {
         ItemStack is = itemFrame.getItem();
         Material material = is.getType();
+        if (material.isAir()) {
+            return RotorVariant.TIME_ROTOR_EARLY_OFF.getKey();
+        }
         Rotor rotor = Rotor.getByMaterial(material);
-        return rotor != null ? rotor.offModel() : RotorVariant.TIME_ROTOR_EARLY_OFF.getKey();
+        if (rotor == null) {
+            return RotorVariant.TIME_ROTOR_EARLY_OFF.getKey();
+        }
+        return rotor.offModel();
     }
 }
