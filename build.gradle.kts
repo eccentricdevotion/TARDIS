@@ -186,21 +186,6 @@ tasks.processResources {
     }
 }
 
-tasks.jar {
-    manifest {
-        attributes["paperweight-mappings-namespace"] = "mojang"
-    }
-}
-
-// if you have shadowJar configured
-tasks.shadowJar {
-    manifest {
-        attributes["paperweight-mappings-namespace"] = "mojang"
-    }
-}
-
-paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.MOJANG_PRODUCTION
-
 // Helper methods
 fun executeGitCommand(vararg command: String): Provider<String> {
     return providers.exec {
@@ -231,7 +216,7 @@ hangarPublish {
         platforms {
             register(Platforms.PAPER) {
                 // Set the JAR file to upload
-                jar.set(tasks.shadowJar.flatMap { it.archiveFile })
+                jar.set(tasks.jar.flatMap { it.archiveFile })
                 // Set platform versions from gradle.properties file
                 val versions: List<String> = (property("paperVersion") as String)
                     .split(",")
