@@ -40,7 +40,7 @@ public class SerializeInventory {
         try {
             byte[] decoded = Base64.getDecoder().decode(data);
             return ItemStack.deserializeItemsFromBytes(decoded);
-        } catch (IllegalArgumentException tryLegacy) {
+        } catch (RuntimeException tryLegacy) {
             try {
                 ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getMimeDecoder().decode(data));
                 ItemStack[] stack;
