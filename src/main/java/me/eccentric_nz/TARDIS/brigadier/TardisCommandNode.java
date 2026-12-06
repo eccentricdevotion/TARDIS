@@ -709,7 +709,7 @@ public class TardisCommandNode {
                                             plugin.getMessenger().send(c.getFirst(), TardisModule.TARDIS, "DISK_HAND_PLAYER");
                                             return Command.SINGLE_SUCCESS;
                                         }
-                                        PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
+                                        PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("target_player", PlayerSelectorArgumentResolver.class);
                                         Player player = targetResolver.resolve(ctx.getSource()).getFirst();
                                         new DiskWriterCommand(plugin).writePlayer(c.getFirst(), player);
                                     }
