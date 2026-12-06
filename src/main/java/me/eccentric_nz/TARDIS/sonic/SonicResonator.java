@@ -28,8 +28,7 @@ public enum SonicResonator {
     // pitch values between low 0.5 - high 2.0
     RESIN(Material.RESIN_CLUMP, 0.50f, Set.of(EntityType.SNIFFER)),
     GOLD(Material.GOLD_NUGGET, 0.71f, Set.of(EntityType.PANDA, EntityType.POLAR_BEAR)),
-    ICE(Material.ICE, 0.80f, Set.of(EntityType.COW, EntityType.MOOSHROOM)),
-    // TODO ICE(Material.ICE_CRYSTAL, 0.80f, Set.of(EntityType.COW, EntityType.MOOSHROOM)),
+    ICE(Material.ICE_CRYSTAL, 0.80f, Set.of(EntityType.COW, EntityType.MOOSHROOM)),
     GLOWSTONE(Material.GLOWSTONE, 0.85f, Set.of(EntityType.HORSE)),
     COPPER(Material.COPPER_NUGGET, 0.91f, Set.of(EntityType.CAMEL, EntityType.LLAMA)),
     REDSTONE(Material.REDSTONE, 0.94f, Set.of(EntityType.STRIDER)),

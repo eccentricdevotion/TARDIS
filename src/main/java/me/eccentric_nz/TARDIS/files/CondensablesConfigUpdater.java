@@ -971,8 +971,7 @@ public class CondensablesConfigUpdater {
                 plugin.getCondensablesConfig().set("YELLOW_WOOL_STAIRS", 30);
                 i++;
             }
-            /*
-            // TODO 26.4
+            // 26.4
             if (!plugin.getCondensablesConfig().contains("CALCITE_PILLAR")) {
                 plugin.getCondensablesConfig().set("CALCITE_PILLAR", 4);
                 plugin.getCondensablesConfig().set("CALCITE_SLAB", 2);
@@ -1005,7 +1004,6 @@ public class CondensablesConfigUpdater {
                 plugin.getCondensablesConfig().set("STONE_BRICK_WALL", 4);
                 i++;
             }
-             */
             if (i > 0) {
                 try {
                     String listPath = plugin.getDataFolder() + File.separator + "condensables.yml";

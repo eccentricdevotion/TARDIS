@@ -1498,8 +1498,7 @@ public class ArtronCondensables {
             condensables.put("YELLOW_POPLAR_LEAVES", 2);
             condensables.put("YELLOW_WOOL_SLAB", 10);
             condensables.put("YELLOW_WOOL_STAIRS", 30);
-            /*
-            // TODO 26.4
+            // 26.4
             condensables.put("CALCITE_PILLAR", 4);
             condensables.put("CALCITE_SLAB", 2);
             condensables.put("CALCITE_STAIRS", 3);
@@ -1523,7 +1522,6 @@ public class ArtronCondensables {
             condensables.put("SNOW_BRICK_STAIRS", 6);
             condensables.put("SNOW_BRICK_WALL", 4);
             condensables.put("SNOW_BRICKS", 4);
-            */
         } else {
             Set<String> items = plugin.getCondensablesConfig().getKeys(false);
             items.forEach((item) -> condensables.put(item, plugin.getCondensablesConfig().getInt(item)));

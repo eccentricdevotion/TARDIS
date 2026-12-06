@@ -184,8 +184,7 @@ public class FadeVariants {
                 Material.HANGING_ROOTS,
                 Material.BROWN_CARPET.createBlockData()
         ));
-        /*
-        lookup.put("CINNABAR", new StructureVariant(
+        lookup.put("SNOW_BLOCK", new StructureVariant(
                 TARDIS.plugin.getBuildKeeper().getFade().getGradients().get(Material.SNOW_BLOCK),
                 Material.SNOW_BLOCK,
                 Material.LIGHT_BLUE_GLAZED_TERRACOTTA,
@@ -199,7 +198,6 @@ public class FadeVariants {
                 Material.ICICLE,
                 Material.LIGHT_BLUE_CARPET.createBlockData()
         ));
-         */
     }
 
     public HashMap<String, StructureVariant> getLookup() {
