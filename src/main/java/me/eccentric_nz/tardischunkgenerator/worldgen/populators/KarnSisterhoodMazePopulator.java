@@ -37,7 +37,7 @@ public class KarnSisterhoodMazePopulator extends BlockPopulator {
     @Override
     public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion limitedRegion) {
         // add a spawn chance so mazes don't generate in every single chunk
-        if (random.nextInt(100) > 10) {
+        if (random.nextInt(250) > 1) {
             return;
         }
         int startX = chunkX * 16;
