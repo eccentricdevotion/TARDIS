@@ -18,9 +18,15 @@ package me.eccentric_nz.TARDIS.planets.dalekanium;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
+import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
+import io.papermc.paper.datacomponent.item.Weapon;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -36,7 +42,7 @@ import java.util.Base64;
  */
 public class DarkStarAlloy {
 
-    private static final String SERIALIZED = "H4sIAAAAAAAA/22PO04DQRBEazGGZQksfhGJA07hDOQDICE5HTUzjbe180EzPXxOw1WZJQHJdNBJVb2uHoAFzrektONcJEXg6qvHkThcB4lsM73ohu2YTBkpuwWWNtWoALoBg03hNUWOWjrc/fFHO1LU0ASz99J2euOcxXEL3fz6bC2agokUuMOJKHmx6HGs/KFYbSlP6yelvL73Pn3282mfMpbvoyhjwO0BKSTH3rj2zhlOi2aJ+9LPXQ9o+K/IHBxw+VifW5GHOk2iO/KVG+OiJZ2UjSPPE0WpASvXkKY0wdAPss03SpqcZVABAAA=";
+    private static final String SERIALIZED = "H4sIAAAAAAAA/32RTU4CQRCFC1EYxoX/P4mauPAG7lip8QAmJmwnxXQJnekf0l0j4GW8ikezehSBQKxFb7rqey/v5QBt2H9GxgGFqL0DOPnMYEcrOLXaURnwjftUjn0RxxhUG/ZKXzsGgFYOeentxDtyHHtws9xH5qCHNVNhvdJvWtC5XOxksMvzCcHF2iqWVaHQ4og60EGb8A+X0EwGPT+hgJyc9VCp4h1NTT8Gr5eUIUYq1lAiFY1nyCxqN0anYCF+viEeJ0TqT/urfd/Mv9pX27Ub0qZ0DofL/SmhZCaxrwRscfbrG6C724bL9a/4A9cflHJvwd1KNa4UCbbSQTEyWl7/TiFoRdLP2XKvrCN7Wzi01IKOZjS6bCKhGcPBM4bq9pUx3D4a4+dZatn4AHvTsWYS/1cbJGmWjJhm7EE3St9uFLNkb4MG24ykwxyOX+qhGHmqq0rzIMUrjCO5VDr2FRqq0OnawoESZIohFNggJb6VSBfRpfkG10DpntICAAA=";
     public static ItemStack DARK_STAR_ALLOY = ItemStack.deserializeBytes(Base64.getDecoder().decode(SERIALIZED));
 
     public ItemStack getDarkStarAlloy() {
@@ -49,6 +55,32 @@ public class DarkStarAlloy {
         DARK_STAR_ALLOY.editPersistentDataContainer(pdc ->
                 pdc.set(TARDIS.plugin.getDalekaniumKey(), PersistentDataType.STRING, "dark_star_alloy")
         );
+        // set stack size to 1 & configure durability
+        DARK_STAR_ALLOY.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
+        DARK_STAR_ALLOY.setData(DataComponentTypes.MAX_DAMAGE, 1796);
+        DARK_STAR_ALLOY.setData(DataComponentTypes.DAMAGE, 0);
+        // make attacks consume 1 durability
+        Weapon weapon = Weapon.weapon()
+                .itemDamagePerAttack(1)
+                .disableBlockingForSeconds(0.0f)
+                .build();
+        DARK_STAR_ALLOY.setData(DataComponentTypes.WEAPON, weapon);
+        // add Attack Damage & Attack Speed (Base player damage is 1.0, base speed is 4.0)
+        ItemAttributeModifiers modifiers = ItemAttributeModifiers.itemAttributes()
+                .addModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(
+                        NamespacedKey.minecraft("base_attack_damage"),
+                        6.0,
+                        AttributeModifier.Operation.ADD_NUMBER,
+                        EquipmentSlotGroup.MAINHAND
+                ))
+                .addModifier(Attribute.ATTACK_SPEED, new AttributeModifier(
+                        NamespacedKey.minecraft("base_attack_speed"),
+                        -2.4,
+                        AttributeModifier.Operation.ADD_NUMBER,
+                        EquipmentSlotGroup.MAINHAND
+                ))
+                .build();
+        DARK_STAR_ALLOY.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, modifiers);
         return DARK_STAR_ALLOY;
     }
 
