@@ -106,12 +106,13 @@ public class TardisCommandNode {
                             }
                             return Command.SINGLE_SUCCESS;
                         })
-                        .then(Commands.argument("player", StringArgumentType.word())
+                        .then(Commands.argument("player", ArgumentTypes.player())
                                 .executes(ctx -> {
                                     Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.add);
                                     if (c != null) {
-                                        String p = StringArgumentType.getString(ctx, "player");
-                                        new AddCompanionCommand(plugin).doAdd(c.getFirst(), p);
+                                        PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
+                                        Player player = targetResolver.resolve(ctx.getSource()).getFirst();
+                                        new AddCompanionCommand(plugin).doAdd(c.getFirst(), player.getName());
                                     }
                                     return Command.SINGLE_SUCCESS;
                                 })))
