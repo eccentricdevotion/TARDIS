@@ -4,7 +4,6 @@ import org.apache.tools.ant.filters.ReplaceTokens
 plugins {
     `java-library`
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
-    id("com.gradleup.shadow") version "9.6.1"
     id("java")
     id("io.papermc.hangar-publish-plugin") version "0.1.4"
 }
@@ -167,7 +166,6 @@ dependencies {
 }
 
 allprojects {
-    plugins.apply("com.gradleup.shadow")
     plugins.apply("java")
 }
 
@@ -178,11 +176,10 @@ tasks {
     javadoc {
         options.encoding = Charsets.UTF_8.name() // We want UTF-8 for everything
     }
-}
-
-tasks.processResources {
-    filesMatching("plugin.yml") {
-        filter<ReplaceTokens>("tokens" to mapOf("buildNumber" to buildNumber))
+    processResources {
+        filesMatching("plugin.yml") {
+            filter<ReplaceTokens>("tokens" to mapOf("buildNumber" to buildNumber))
+        }
     }
 }
 
