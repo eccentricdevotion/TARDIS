@@ -64,6 +64,42 @@ public class DalekaniumItem {
         armour.setData(DataComponentTypes.ENCHANTABLE, Enchantable.enchantable(12));
         // allow anvil repair using dalekanium (raw_iron)
         armour.setData(DataComponentTypes.REPAIRABLE, repairByItems);
+        // add attributes
+        double amount = 3.0;
+        EquipmentSlotGroup group = EquipmentSlotGroup.ARMOR;
+        switch (slot) {
+            case FEET -> group = EquipmentSlotGroup.FEET;
+            case HEAD -> group = EquipmentSlotGroup.HEAD;
+            case CHEST -> {
+                amount = 8.0;
+                group = EquipmentSlotGroup.CHEST;
+            }
+            case LEGS -> {
+                amount = 6.0;
+                group = EquipmentSlotGroup.LEGS;
+            }
+        }
+        ItemAttributeModifiers modifiers = ItemAttributeModifiers.itemAttributes()
+                .addModifier(
+                        Attribute.ARMOR,
+                        new AttributeModifier(
+                                new NamespacedKey("tardis", name.toLowerCase(Locale.ROOT) + "_armor"),
+                                amount,
+                                AttributeModifier.Operation.ADD_NUMBER,
+                                group
+                        )
+                )
+                .addModifier(
+                        Attribute.ARMOR_TOUGHNESS,
+                        new AttributeModifier(
+                                new NamespacedKey("tardis", name.toLowerCase(Locale.ROOT) + "_toughness"),
+                                2.5,
+                                AttributeModifier.Operation.ADD_NUMBER,
+                                group
+                        )
+                )
+                .build();
+        armour.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, modifiers);
         // set pdc identifier for enchantments
         armour.editPersistentDataContainer(pdc ->
                 pdc.set(TARDIS.plugin.getDalekaniumKey(), PersistentDataType.STRING, name.toLowerCase(Locale.ROOT))
@@ -72,7 +108,8 @@ public class DalekaniumItem {
     }
 
     private ItemStack createBaseItem(String name, double attackDamage, double attackSpeed) {
-        ItemStack item = ItemStack.of(Material.STICK);
+        Material material = Material.valueOf("WOODEN_" + name.toUpperCase(Locale.ROOT));
+        ItemStack item = ItemStack.of(material);
         item.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Dalekanium " + name));
         item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
                 .addString("Dalekanium " + name)
@@ -113,12 +150,6 @@ public class DalekaniumItem {
         Tool toolComponent = Tool.tool()
                 .defaultMiningSpeed(1.0f)
                 .damagePerBlock(1) // Lose 1 durability per block broken
-//                // prevent mining blocks that require higher tiers (e.g., diamond tier blocks)
-//                .addRule(Tool.rule(
-//                        blockRegistry.getTag(BlockTypeTagKeys.INCORRECT_FOR_DIAMOND_TOOL),
-//                        null,
-//                        TriState.FALSE
-//                ))
                 // boost speed & allow drops for the target tool tag
                 .addRule(Tool.rule(
                         blockRegistry.getTag(mineableTag),
