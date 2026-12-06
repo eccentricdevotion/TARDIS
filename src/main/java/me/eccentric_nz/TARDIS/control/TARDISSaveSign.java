@@ -72,7 +72,7 @@ class TARDISSaveSign {
                     set_next.put("x", x);
                     set_next.put("y", y);
                     set_next.put("z", z);
-                    set_next.put("direction", lore.get(6));
+                    set_next.put("direction", ComponentUtils.stripColour(lore.get(6)));
                     boolean sub = ComponentUtils.parseBoolean(lore.get(7));
                     set_next.put("submarine", (sub) ? 1 : 0);
                     plugin.getMessenger().send(player, "LOC_SET", true);

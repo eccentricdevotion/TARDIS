@@ -284,7 +284,7 @@ public class AdvancedConsoleCloseListener implements Listener {
                                     set_next.put("x", x);
                                     set_next.put("y", y);
                                     set_next.put("z", z);
-                                    set_next.put("direction", lore.lines().get(6));
+                                    set_next.put("direction", ComponentUtils.stripColour(lore.lines().get(6)));
                                     boolean sub = Boolean.parseBoolean(ComponentUtils.stripColour(lore.lines().get(7)));
                                     set_next.put("submarine", (sub) ? 1 : 0);
                                     String five = ComponentUtils.stripColour(lore.lines().get(5));
