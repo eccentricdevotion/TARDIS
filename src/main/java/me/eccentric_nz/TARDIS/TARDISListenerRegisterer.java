@@ -94,6 +94,7 @@ import me.eccentric_nz.TARDIS.planets.*;
 import me.eccentric_nz.TARDIS.planets.dalekanium.Dalekanium;
 import me.eccentric_nz.TARDIS.planets.dalekanium.DalekaniumCombineListener;
 import me.eccentric_nz.TARDIS.planets.dalekanium.DalekaniumEnchantListener;
+import me.eccentric_nz.TARDIS.planets.dalekanium.DarkStarAlloyListener;
 import me.eccentric_nz.TARDIS.playerprefs.*;
 import me.eccentric_nz.TARDIS.recipes.TARDISRecipeCategoryListener;
 import me.eccentric_nz.TARDIS.recipes.TARDISRecipeInventoryListener;
@@ -437,16 +438,22 @@ class TARDISListenerRegisterer {
             plugin.debug("Siluria enabled, registering planet event listeners");
             plugin.getPM().registerEvents(new TARDISSiluriaSpawnListener(plugin), plugin);
         }
+        boolean gallifrey = false;
         if (plugin.getPlanetsConfig().getBoolean("planets.gallifrey.enabled")) {
             plugin.debug("Gallifrey enabled, registering planet event listeners");
             plugin.getPM().registerEvents(new TARDISGallifreySpawnListener(plugin), plugin);
             plugin.getPM().registerEvents(new GallifreyTradeSelectListener(plugin), plugin);
+            gallifrey = true;
         }
         if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
             plugin.debug("Karn enabled, adding Dalekanium & listeners");
             new Dalekanium().addRecipes(plugin);
             plugin.getPM().registerEvents(new DalekaniumEnchantListener(plugin), plugin);
             plugin.getPM().registerEvents(new DalekaniumCombineListener(plugin), plugin);
+            // gallifrey must be enabled for dark star alloy
+            if (gallifrey) {
+                plugin.getPM().registerEvents(new DarkStarAlloyListener(plugin), plugin);
+            }
         }
         if (plugin.getPlanetsConfig().getBoolean("switch_resource_packs")) {
             plugin.getPM().registerEvents(new TARDISResourcePackSwitcher(plugin), plugin);
