@@ -108,10 +108,14 @@ public class BuilderUtility {
                 ResultSetTardisModel rstm = new ResultSetTardisModel(TARDIS.plugin);
                 if (rstm.fromID(id)) {
                     String item = (isMaterialisation) ? rstm.getItemPreset() : rstm.getItemDemat();
-                    return Material.valueOf(TARDIS.plugin.getCustomModelConfig().getString("models." + item + ".item"));
-                } else {
-                    return Material.BLUE_DYE;
+                    String material = TARDIS.plugin.getCustomModelConfig().getString("models." + item + ".item");
+                    if (material != null) {
+                        return Material.valueOf(material);
+                    } else {
+                        return Material.BLUE_DYE;
+                    }
                 }
+                return Material.BLUE_DYE;
             }
             case WEEPING_ANGEL -> {
                 return Material.GRAY_STAINED_GLASS_PANE;
