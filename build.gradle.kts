@@ -10,7 +10,7 @@ plugins {
 
 group = "me.eccentric_nz"
 val buildNumber = "-b${System.getenv("BUILD_NUMBER") ?: (System.getenv("SHORT_SHA") ?: ".local")}"
-version = "7.1.6${buildNumber}"
+version = "7.2.0${buildNumber}"
 
 repositories {
     mavenCentral()

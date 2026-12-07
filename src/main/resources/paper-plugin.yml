@@ -1,8 +1,8 @@
 name: TARDIS
-version: '7.1.6'
+version: '7.2.0'
 main: me.eccentric_nz.TARDIS.TARDIS
 description: A plugin for all Doctor Who fans - create and use a TARDIS! Teleport to random destinations - it's bigger on the inside!
-api-version: '26.3'
+api-version: '26.4'
 bootstrapper: me.eccentric_nz.TARDIS.Bootstrap
 loader: me.eccentric_nz.TARDIS.handles.voice.VoskLoader
 dependencies:
