@@ -42,7 +42,7 @@ public class WallFloorArgumentType implements CustomArgumentType<String, String>
     private static final Set<String> MATERIAL_SUBS = new HashSet<>();
 
     static {
-        TARDISWalls.BLOCKS.forEach((m) -> MATERIAL_SUBS.add(m.value()));
+        TARDISWalls.BLOCKS.forEach((m) -> MATERIAL_SUBS.add(m.key().value()));
     }
 
     @Override

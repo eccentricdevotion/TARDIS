@@ -118,9 +118,7 @@ public record TARDISDisguise(EntityType entityType, Object[] options) {
                 str = "WanderingTrader";
                 packagePath += "npc.wanderingtrader.";
             }
-            case DROWNED, HUSK, ZOMBIE, ZOMBIE_VILLAGER, ZOMBIFIED_PIGLIN -> {
-                // TODO frostbite
-//            case DROWNED, FROSTBITE, HUSK, ZOMBIE, ZOMBIE_VILLAGER, ZOMBIFIED_PIGLIN -> {
+            case DROWNED, FROSTBITE, HUSK, ZOMBIE, ZOMBIE_VILLAGER, ZOMBIFIED_PIGLIN -> {
                 str = CaseUtils.toCamelCase(disguise.entityType().toString(), true, '_');
                 packagePath += "monster.zombie.";
             }

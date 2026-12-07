@@ -98,7 +98,7 @@ public class TARDISPacketListener {
                                 for (int x = 0; x < 4; ++x) {
                                     for (int z = 0; z < 4; ++z) {
                                         for (int y = 0; y < 4; ++y) {
-                                            section.setNoiseBiome(x, y, z, registry.wrapAsHolder(biome));
+                                            section.setBiome(x, y, z, registry.wrapAsHolder(biome));
                                         }
                                     }
                                 }

@@ -110,6 +110,7 @@ public class KarnSisterhoodMazePopulator extends BlockPopulator {
                     .addProperty(new ProfileProperty("textures", SISTER.value(), SISTER.signature()))
                     .build()
             );
+            mannequin.setPersistent(true);
             mannequin.setSilent(true);
             mannequin.setAI(false);
             mannequin.setImmovable(true);

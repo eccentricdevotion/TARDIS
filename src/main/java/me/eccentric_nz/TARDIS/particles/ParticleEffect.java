@@ -42,7 +42,7 @@ public enum ParticleEffect {
     PETALS(Particle.CHERRY_LEAVES),
     SCULK(Particle.SCULK_CHARGE),
     SHRIEK(Particle.SHRIEK),
-    SNOWY(Particle.ITEM_SNOWBALL),
+    SNOWY(Particle.SNOWFLAKE),
     SPARK(Particle.ELECTRIC_SPARK),
     SPLASH(Particle.SPLASH),
     SPAWNER(Particle.TRIAL_SPAWNER_DETECTION),

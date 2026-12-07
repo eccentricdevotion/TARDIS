@@ -54,6 +54,7 @@ public class MannequinSetter {
             m.setSilent(true);
             m.setAI(false);
             m.setImmovable(true);
+            m.setPersistent(true);
             if (mannequin.has("hand")) {
                 m.setMainHand(mannequin.get("hand").getAsString().equals("left") ? MainHand.LEFT : MainHand.RIGHT);
                 m.getEquipment().setItemInMainHand(ItemStack.of(mannequin.get("item").getAsString().equals("IRON_SWORD") ? Material.IRON_SWORD : Material.IRON_SPEAR));

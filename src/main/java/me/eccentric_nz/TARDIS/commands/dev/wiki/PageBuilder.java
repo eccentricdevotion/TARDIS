@@ -69,7 +69,7 @@ public class PageBuilder {
         String link = MINECRAFT;
         if (choice instanceof RecipeChoice.ItemTypeChoice mat) {
             TypedKey<ItemType> firstItem = List.copyOf(mat.itemTypes().values()).getFirst();
-            ingredient = TARDISStringUtils.capitalise(firstItem.value());
+            ingredient = TARDISStringUtils.capitalise(firstItem.key().value());
             // MINECRAFT = "[%s](https://minecraft.wiki/w/%s)";
             link = String.format(MINECRAFT, ingredient, ingredient.replaceAll(" ", "_"));
         }

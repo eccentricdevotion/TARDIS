@@ -159,7 +159,7 @@ public class TARDISUpdateChecker implements Runnable {
             reader.close();
             return props.getProperty("paperVersion");
         } catch (IOException  | InterruptedException e) {
-            return "26.3";
+            return "26.4";
         }
     }
 }

@@ -72,7 +72,7 @@ public class TimeLordTraderSpawner {
             BlockPos playerPos = new BlockPos(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
             ServerLevel level = ((CraftWorld) world).getHandle();
             PoiManager poiManager = level.getPoiManager();
-            Optional<BlockPos> poiPos = poiManager.find(p -> p.is(PoiTypes.MEETING), p -> true, playerPos, 48, PoiManager.Occupancy.ANY);
+            Optional<BlockPos> poiPos = poiManager.find(p -> p.is(PoiTypes.MEETING.unwrapKey().get()), p -> true, playerPos, 48, PoiManager.Occupancy.ANY);
             BlockPos referencePos = poiPos.orElse(playerPos);
             BlockPos spawnPosition = findSpawnPositionNear(level, referencePos);
             if (spawnPosition != null && hasEnoughSpace(level, spawnPosition)) {
