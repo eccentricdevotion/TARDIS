@@ -23,48 +23,49 @@ import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.bukkit.util.noise.SimplexOctaveGenerator;
 
+import java.util.Map;
 import java.util.Random;
 
 public class RidgePopulator extends BlockPopulator {
 
+    private static final ThreadLocal<Map.Entry<Long, SimplexOctaveGenerator>> ARCH_CACHE = new ThreadLocal<>();
+
+    private static SimplexOctaveGenerator getArchNoise(long seed) {
+        var entry = ARCH_CACHE.get();
+        if (entry == null || entry.getKey() != seed) {
+            SimplexOctaveGenerator archNoise = new SimplexOctaveGenerator(seed + 30, 2);
+            archNoise.setScale(0.055);
+            entry = Map.entry(seed, archNoise);
+            ARCH_CACHE.set(entry);
+        }
+        return entry.getValue();
+    }
+
     @Override
     public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion limitedRegion) {
         long seed = worldInfo.getSeed();
-        // primary ridge shape noise
-        SimplexOctaveGenerator ridgeNoise = new SimplexOctaveGenerator(seed, 3);
-        ridgeNoise.setScale(0.004);
-        // domain warp noise (bends and twists the ridges organically)
-        SimplexOctaveGenerator warpNoise = new SimplexOctaveGenerator(seed + 10, 2);
-        warpNoise.setScale(0.015);
-        // height & roughness variation
-        SimplexOctaveGenerator heightNoise = new SimplexOctaveGenerator(seed + 20, 3);
-        heightNoise.setScale(0.035);
         // 3D noise for wind-carved tunnels, arches, and overhangs
-        SimplexOctaveGenerator archNoise = new SimplexOctaveGenerator(seed + 30, 2);
+        SimplexOctaveGenerator archNoise = getArchNoise(seed);
         archNoise.setScale(0.055);
         int startX = chunkX << 4;
         int startZ = chunkZ << 4;
         int maxY = worldInfo.getMaxHeight();
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
-                // warp coordinates by up to ±18 blocks for organic S-curves
-                double warpX = x + warpNoise.noise(x, z, 0.5, 0.5, true) * 18.0;
-                double warpZ = z + warpNoise.noise(z + 500, x - 500, 0.5, 0.5, true) * 18.0;
-
-                double n = ridgeNoise.noise(warpX, warpZ, 0.5, 0.5, true);
-                double ridgeFactor = 1.0 - Math.abs(n);
+                double ridgeFactor = RidgeMath.getRidgeFactorAt(seed, x, z);
                 double screeThreshold = 0.75; // outer debris zone
                 double ridgeThreshold = 0.80; // solid rock ridge zone
                 if (ridgeFactor > screeThreshold) {
                     int surfaceY = getSurfaceY(limitedRegion, x, z, maxY);
-                    if (surfaceY < 62) continue; // skip underwater
+                    if (surfaceY < 54) {
+                        continue; // skip underwater
+                    }
                     if (ridgeFactor <= ridgeThreshold) {
                         // outer foothill: scatter eroded rock debris on the sand
                         scatterScree(limitedRegion, random, x, surfaceY, z, ridgeFactor, screeThreshold, ridgeThreshold);
                     } else {
                         // main ridge body
                         double strength = (ridgeFactor - ridgeThreshold) / (1.0 - ridgeThreshold);
-                        double hMod = (heightNoise.noise(x, z, 0.5, 0.5, true) + 1.0) * 0.5;
                         // steep spine with jagged height peaks
                         int ridgeHeight = RidgeMath.getRidgeHeightAt(seed, x, z);
                         if (ridgeHeight > 0) {

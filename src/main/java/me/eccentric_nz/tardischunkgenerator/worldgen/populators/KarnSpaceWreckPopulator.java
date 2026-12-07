@@ -127,30 +127,35 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         boolean submerge = regRand.nextBoolean();
         int originX = (rx * REGION_SIZE) + REGION_MARGIN + regRand.nextInt(REGION_SIZE - REGION_MARGIN * 2);
         int originZ = (rz * REGION_SIZE) + REGION_MARGIN + regRand.nextInt(REGION_SIZE - REGION_MARGIN * 2);
-        // if this is a ridge-embedded ship, search the region mathematically to snap onto a real ridge
-        if (!submerge) {
+        int anchorY;
+        if (submerge) {
+            int ridgeHeight = RidgeMath.getRidgeHeightAt(worldInfo.getSeed(), originX + (ship.sizeX() / 2), originZ + (ship.sizeZ() / 2));
+            if (ridgeHeight > 4) {
+                return;
+            }
+            anchorY = 65 - (int) (ship.sizeY() * 0.35);
+        } else {
+            // if this is a ridge-embedded ship, search the region mathematically to snap onto a real ridge
             int[] ridgeSpot = findRidgeSpotInRegion(worldInfo.getSeed(), rx, rz, regRand);
             if (ridgeSpot == null) {
-                return; // no tall ridge exists in this region
+                // no tall ridge exists in this region
+                return;
             }
-            // offset the saucer slightly off the ridge spine so half of it juts out dramatically
+            // offset saucer slightly off the ridge spine so half juts out dramatically
             double angle = regRand.nextDouble() * Math.PI * 2;
             int offset = (int) (Math.min(ship.sizeX(), ship.sizeZ()) * 0.35);
             int centerX = ridgeSpot[0] + (int) (Math.cos(angle) * offset);
             int centerZ = ridgeSpot[1] + (int) (Math.sin(angle) * offset);
             originX = centerX - (ship.sizeX() / 2);
             originZ = centerZ - (ship.sizeZ() / 2);
+            // compute anchorY purely from the ridge spine math
+            int spineHeight = RidgeMath.getRidgeHeightAt(worldInfo.getSeed(), ridgeSpot[0], ridgeSpot[1]);
+            anchorY = (64 + spineHeight) - (ship.sizeY() / 2) - 4;
         }
         int shipMaxX = originX + ship.sizeX() - 1;
         int shipMaxZ = originZ + ship.sizeZ() - 1;
         // fast bounding-box check
         if (chunkMaxX < originX || chunkMinX > shipMaxX || chunkMaxZ < originZ || chunkMinZ > shipMaxZ) {
-            return;
-        }
-        int centerX = originX + (ship.sizeX() / 2);
-        int centerZ = originZ + (ship.sizeZ() / 2);
-        int anchorY = resolveAnchorY(worldInfo.getSeed(), region, ship, centerX, centerZ, chunkMinX, chunkMinZ, submerge);
-        if (anchorY == -1) {
             return;
         }
         int startX = Math.max(chunkMinX, originX);
@@ -164,7 +169,9 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
                 int localZ = worldZ - originZ;
                 for (int localY = 0; localY < ship.sizeY(); localY++) {
                     int worldY = anchorY + localY;
-                    if (worldY <= worldInfo.getMinHeight() || worldY >= worldInfo.getMaxHeight()) continue;
+                    if (worldY <= worldInfo.getMinHeight() || worldY >= worldInfo.getMaxHeight()) {
+                        continue;
+                    }
                     BlockData data = ship.blocks()[localY][localX][localZ];
                     if (data == null || data.getMaterial() == Material.SPONGE) {
                         continue;
@@ -178,39 +185,6 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
             }
         }
     }
-
-    private int resolveAnchorY(long seed, LimitedRegion region, ShipSchematic ship, int centerX, int centerZ, int chunkMinX, int chunkMinZ, boolean submerge) {
-        int ridgeHeight = RidgeMath.getRidgeHeightAt(seed, centerX, centerZ);
-        if (submerge) {
-            if (ridgeHeight > 4) {
-                return -1;
-            }
-            return 66 - (int) (ship.sizeY() * 0.35);
-        }
-        // ridge ship
-        if (ridgeHeight < 16) {
-            return -1;
-        }
-        // check if (centerX, centerZ) is within LimitedRegion's safe ±16 block buffer
-        boolean inSafeBuffer = centerX >= chunkMinX - 16 && centerX <= chunkMinX + 31 && centerZ >= chunkMinZ - 16 && centerZ <= chunkMinZ + 31;
-        if (inSafeBuffer) {
-            // scan actual top solid block placed by Vanilla + RidgePopulator
-            int actualTopY = region.getWorld().getMaxHeight() - 1;
-            while (actualTopY > 0 && !region.getType(centerX, actualTopY, centerZ).isSolid()) {
-                actualTopY--;
-            }
-            // if actualTopY is low (e.g., RidgePopulator skipped it because of water/river), ABORT!
-            // a real 16+ block ridge on Y>=62 ground will ALWAYS reach at least Y = 78.
-            if (actualTopY < 78) {
-                return -1;
-            }
-            return actualTopY - (ship.sizeY() / 2) - 4;
-        }
-        // fallback only if ship is wider than 32 blocks and this chunk is on the far edge
-        int ridgeTopY = 66 + ridgeHeight;
-        return ridgeTopY - (ship.sizeY() / 2) - 4;
-    }
-
 
     /**
      * Deterministically samples candidate points in the region to locate a tall ridge spine.

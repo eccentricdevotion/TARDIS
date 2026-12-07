@@ -20,35 +20,48 @@ import org.bukkit.util.noise.SimplexOctaveGenerator;
 
 public class RidgeMath {
 
-    /**
-     * returns the exact added ridge height at any (x, z) coordinate,
-     * or 0 if (x, z) is not on a ridge.
-     */
-    public static int getRidgeHeightAt(long seed, int x, int z) {
-        SimplexOctaveGenerator ridgeNoise = new SimplexOctaveGenerator(seed, 3);
-        ridgeNoise.setScale(0.006);
+    private static final double RIDGE_SCALE = 0.004;
+    private static final double WARP_SCALE = 0.015;
+    private static final double HEIGHT_SCALE = 0.035;
+    private static final double RIDGE_THRESHOLD = 0.80;
 
-        SimplexOctaveGenerator warpNoise = new SimplexOctaveGenerator(seed + 10, 2);
-        warpNoise.setScale(0.015);
+    // thread-local cache so async chunk worker threads never contend or recreate noise tables
+    private static final ThreadLocal<NoiseBundle> NOISE_CACHE = new ThreadLocal<>();
 
-        SimplexOctaveGenerator heightNoise = new SimplexOctaveGenerator(seed + 20, 3);
-        heightNoise.setScale(0.035);
+    public static NoiseBundle getGenerators(long seed) {
+        NoiseBundle bundle = NOISE_CACHE.get();
+        if (bundle == null || bundle.seed() != seed) {
+            SimplexOctaveGenerator ridgeNoise = new SimplexOctaveGenerator(seed, 3);
+            ridgeNoise.setScale(RIDGE_SCALE);
+            SimplexOctaveGenerator warpNoise = new SimplexOctaveGenerator(seed + 10, 2);
+            warpNoise.setScale(WARP_SCALE);
+            SimplexOctaveGenerator heightNoise = new SimplexOctaveGenerator(seed + 20, 3);
+            heightNoise.setScale(HEIGHT_SCALE);
+            bundle = new NoiseBundle(seed, ridgeNoise, warpNoise, heightNoise);
+            NOISE_CACHE.set(bundle);
+        }
+        return bundle;
+    }
 
+    public static double getRidgeFactorAt(long seed, int x, int z) {
+        NoiseBundle bundle = getGenerators(seed);
+        SimplexOctaveGenerator warpNoise = bundle.warpNoise();
+        SimplexOctaveGenerator ridgeNoise = bundle.ridgeNoise();
+        // warp coordinates by up to ±18 blocks for organic S-curves
         double warpX = x + warpNoise.noise(x, z, 0.5, 0.5, true) * 18.0;
         double warpZ = z + warpNoise.noise(z + 500, x - 500, 0.5, 0.5, true) * 18.0;
-
         double n = ridgeNoise.noise(warpX, warpZ, 0.5, 0.5, true);
-        double ridgeFactor = 1.0 - Math.abs(n);
+        return 1.0 - Math.abs(n);
+    }
 
-        double ridgeThreshold = 0.86;
-        if (ridgeFactor <= ridgeThreshold) {
+    public static int getRidgeHeightAt(long seed, int x, int z) {
+        double ridgeFactor = getRidgeFactorAt(seed, x, z);
+        if (ridgeFactor <= RIDGE_THRESHOLD) {
             return 0;
         }
-
-        double strength = (ridgeFactor - ridgeThreshold) / (1.0 - ridgeThreshold);
-        double hMod = (heightNoise.noise(x, z, 0.5, 0.5, true) + 1.0) * 0.5;
-
+        NoiseBundle bundle = getGenerators(seed);
+        double strength = (ridgeFactor - RIDGE_THRESHOLD) / (1.0 - RIDGE_THRESHOLD);
+        double hMod = (bundle.heightNoise().noise(x, z, 0.5, 0.5, true) + 1.0) * 0.5;
         return (int) (Math.pow(strength, 1.4) * 34 * (0.4 + 0.6 * hMod));
     }
 }
-
