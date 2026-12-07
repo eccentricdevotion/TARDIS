@@ -131,10 +131,15 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         if (!submerge) {
             int[] ridgeSpot = findRidgeSpotInRegion(worldInfo.getSeed(), rx, rz, regRand);
             if (ridgeSpot == null) {
-                return; // No tall ridge exists in this region
+                return; // no tall ridge exists in this region
             }
-            originX = ridgeSpot[0] - (ship.sizeX() / 2);
-            originZ = ridgeSpot[1] - (ship.sizeZ() / 2);
+            // offset the saucer slightly off the ridge spine so half of it juts out dramatically
+            double angle = regRand.nextDouble() * Math.PI * 2;
+            int offset = (int) (Math.min(ship.sizeX(), ship.sizeZ()) * 0.35);
+            int centerX = ridgeSpot[0] + (int) (Math.cos(angle) * offset);
+            int centerZ = ridgeSpot[1] + (int) (Math.sin(angle) * offset);
+            originX = centerX - (ship.sizeX() / 2);
+            originZ = centerZ - (ship.sizeZ() / 2);
         }
         int shipMaxX = originX + ship.sizeX() - 1;
         int shipMaxZ = originZ + ship.sizeZ() - 1;
@@ -144,7 +149,7 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         }
         int centerX = originX + (ship.sizeX() / 2);
         int centerZ = originZ + (ship.sizeZ() / 2);
-        int anchorY = resolveAnchorY(worldInfo.getSeed(), ship, centerX, centerZ, submerge);
+        int anchorY = resolveAnchorY(worldInfo.getSeed(), region, ship, centerX, centerZ, chunkMinX, chunkMinZ, submerge);
         if (anchorY == -1) {
             return;
         }
@@ -174,28 +179,38 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         }
     }
 
-    private int resolveAnchorY(long seed, ShipSchematic ship, int centerX, int centerZ, boolean submerge) {
-        // check the deterministic ridge height at the ship's center (works from ANY chunk distance)
+    private int resolveAnchorY(long seed, LimitedRegion region, ShipSchematic ship, int centerX, int centerZ, int chunkMinX, int chunkMinZ, boolean submerge) {
         int ridgeHeight = RidgeMath.getRidgeHeightAt(seed, centerX, centerZ);
-        // base desert ground level in vanilla single-biome desert is ~64-68
-        int estimatedBaseGroundY = 66;
         if (submerge) {
-            // don't spawn vertical ground ships on top of tall ridges
             if (ridgeHeight > 4) {
                 return -1;
             }
-            // bury bottom 35% of the ship into the sand
-            return estimatedBaseGroundY - (int) (ship.sizeY() * 0.35);
-        } else {
-            // embed in ridge: only spawn if the ship's center hits a substantial ridge (at least 16 blocks tall)
-            if (ridgeHeight < 16) {
+            return 66 - (int) (ship.sizeY() * 0.35);
+        }
+        // ridge ship
+        if (ridgeHeight < 16) {
+            return -1;
+        }
+        // check if (centerX, centerZ) is within LimitedRegion's safe ±16 block buffer
+        boolean inSafeBuffer = centerX >= chunkMinX - 16 && centerX <= chunkMinX + 31 && centerZ >= chunkMinZ - 16 && centerZ <= chunkMinZ + 31;
+        if (inSafeBuffer) {
+            // scan actual top solid block placed by Vanilla + RidgePopulator
+            int actualTopY = region.getWorld().getMaxHeight() - 1;
+            while (actualTopY > 0 && !region.getType(centerX, actualTopY, centerZ).isSolid()) {
+                actualTopY--;
+            }
+            // if actualTopY is low (e.g., RidgePopulator skipped it because of water/river), ABORT!
+            // a real 16+ block ridge on Y>=62 ground will ALWAYS reach at least Y = 78.
+            if (actualTopY < 78) {
                 return -1;
             }
-            // embed the ship into the upper-middle section of the ridge
-            int ridgeTopY = estimatedBaseGroundY + ridgeHeight;
-            return ridgeTopY - (ship.sizeY() / 2) - 4;
+            return actualTopY - (ship.sizeY() / 2) - 4;
         }
+        // fallback only if ship is wider than 32 blocks and this chunk is on the far edge
+        int ridgeTopY = 66 + ridgeHeight;
+        return ridgeTopY - (ship.sizeY() / 2) - 4;
     }
+
 
     /**
      * Deterministically samples candidate points in the region to locate a tall ridge spine.
