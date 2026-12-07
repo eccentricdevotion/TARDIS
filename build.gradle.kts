@@ -10,7 +10,7 @@ plugins {
 
 group = "me.eccentric_nz"
 val buildNumber = "-b${System.getenv("BUILD_NUMBER") ?: (System.getenv("SHORT_SHA") ?: ".local")}"
-version = "7.1.5${buildNumber}"
+version = "7.2.0${buildNumber}"
 
 repositories {
     mavenCentral()
@@ -85,7 +85,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.3.build.+")
+    paperweight.paperDevBundle("26.4-rc-1.build.+")
     compileOnly("com.sk89q.worldedit:worldedit-core:7.4.7-SNAPSHOT") {
         isTransitive = false
     }
@@ -138,7 +138,7 @@ dependencies {
     compileOnly(files("libs/dynmap-api-3.9.jar"))
     compileOnly(files("libs/DynmapCoreAPI-3.9.jar"))
     compileOnly("de.bluecolored:bluemap-api:2.8.0")
-    compileOnly("xyz.jpenilla:squaremap-api:1.4.3") {
+    compileOnly("xyz.jpenilla:squaremap-api:1.4.4") {
         isTransitive = false
     }
     compileOnly(files("libs/VaultAPI.jar"))
@@ -148,14 +148,14 @@ dependencies {
         isTransitive = false
     }
     compileOnly("org.popcraft:chunky-common:1.5.66")
-    compileOnly("org.popcraft:chunky-bukkit:1.5.4")
+    compileOnly("org.popcraft:chunky-bukkit:1.5.66")
     compileOnly("org.popcraft:chunkyborder-common:1.2.75")
     compileOnly("net.luckperms:api:5.5")
-    compileOnly("org.apache.commons:commons-lang3:3.21.0")
+    compileOnly("org.apache.commons:commons-lang3:3.22.0")
     compileOnly(files("libs/TerraformGenerator.jar"))
     compileOnly("de.maxhenkel.voicechat:voicechat-api:2.6.24")
     compileOnly("com.alphacephei:vosk:0.3.45")
-    compileOnly("com.formdev:flatlaf:3.7.2") {
+    compileOnly("com.formdev:flatlaf:3.8") {
         isTransitive = false
     }
     compileOnly("org.swinglabs:swing-layout:1.0.3") {

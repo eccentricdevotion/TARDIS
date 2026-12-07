@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 eccentric_nz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 package me.eccentric_nz.TARDIS.schematic;
 
 import org.bukkit.Material;
@@ -21,6 +37,7 @@ public class Gradient {
         gradients.put(Material.COBBLESTONE, cobblestone);
         gradients.put(Material.DEAD_HORN_CORAL_BLOCK, deadHornCoralBlock);
         gradients.put(Material.END_STONE, endStone);
+//        gradients.put(Material.SNOW_BLOCK, snowBlock);
     }
 
     private final Material[] tuff = new Material[]{
@@ -107,7 +124,15 @@ public class Gradient {
             Material.SOUL_SAND,
             Material.DRIPSTONE_BLOCK
     };
-
+    /*
+    private final Material[] snowBlock = new Material[]{
+            Material.LIGHT_BLUE_GLAZED_TERRACOTTA,
+            Material.LIGHT_BLUE_WOOL,
+            Material.BLUE_ICE,
+            Material.PACKED_ICE,
+            Material.SNOW_BRICKS
+    };
+*/
     public HashMap<Material, Material[]> getGradients() {
         return gradients;
     }

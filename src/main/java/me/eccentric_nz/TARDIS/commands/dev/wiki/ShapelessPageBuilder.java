@@ -107,7 +107,7 @@ public class ShapelessPageBuilder extends PageBuilder {
         List<RecipeChoice> shapeless = plugin.getIncomposita().getShapelessRecipes().get(item).getChoiceList();
         for (RecipeChoice choice : shapeless) {
             if (choice instanceof RecipeChoice.ItemTypeChoice mat) {
-                dashed = TARDISStringUtils.toLowercaseDashed(TARDISStringUtils.capitalise(List.copyOf(mat.itemTypes().values()).getFirst().value()));
+                dashed = TARDISStringUtils.toLowercaseDashed(TARDISStringUtils.capitalise(List.copyOf(mat.itemTypes().values()).getFirst().key().value()));
             }
             if (choice instanceof RecipeChoice.ExactChoice exact) {
                 ItemStack is = exact.getChoices().getFirst();

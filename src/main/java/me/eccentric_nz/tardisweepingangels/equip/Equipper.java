@@ -50,7 +50,6 @@ public class Equipper {
     }
 
     public void setHelmetAndInvisibility() {
-//        le.setRemoveWhenFarAway(false);
         // set persistent
         le.setPersistent(true);
         // set custom armour!
@@ -112,6 +111,14 @@ public class Equipper {
                     // set entity scale
                     entity.getAttribute(Attribute.SCALE).setBaseValue(2.5d);
                 }
+            }
+            case CLAWRANTULAR -> {
+                // organic claw
+                hand = ItemStack.of(Material.IRON_NUGGET);
+                hand.setData(DataComponentTypes.ITEM_MODEL, ClawrantularVariant.CLAWRANTULAR_ARM.getKey());
+                // metal claw
+                offhand = ItemStack.of(Material.IRON_NUGGET);
+                offhand.setData(DataComponentTypes.ITEM_MODEL, ClawrantularVariant.CLAWRANTULAR_CLAW.getKey());
             }
             case CLOCKWORK_DROID -> {
                 ArmourVariant variant = getVariant(armourKey);

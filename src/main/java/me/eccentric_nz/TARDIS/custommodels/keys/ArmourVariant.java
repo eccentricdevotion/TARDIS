@@ -22,6 +22,7 @@ import org.bukkit.NamespacedKey;
 public enum ArmourVariant {
 
     ANGEL_OF_LIBERTY(new NamespacedKey(TARDIS.plugin, "angel_of_liberty")),
+    CLAWRANTULAR(new NamespacedKey(TARDIS.plugin, "clawrantular")),
     CLOCKWORK_DROID(new NamespacedKey(TARDIS.plugin, "clockwork_droid")),
     CLOCKWORK_DROID_FEMALE(new NamespacedKey(TARDIS.plugin, "clockwork_droid_female")),
     CYBERMAN(new NamespacedKey(TARDIS.plugin, "cyberman")),

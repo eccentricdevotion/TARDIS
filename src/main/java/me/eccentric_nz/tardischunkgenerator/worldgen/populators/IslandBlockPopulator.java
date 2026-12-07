@@ -17,6 +17,7 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
 import com.mojang.datafixers.util.Pair;
+import me.eccentric_nz.TARDIS.utility.WeightedChoice;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.IslandSpiral;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.WaterCircle;
 import org.bukkit.Location;
@@ -100,26 +101,6 @@ public class IslandBlockPopulator extends BlockPopulator {
                     limitedRegion.setType(sx + treeX, treeY, sx + treeZ, Material.OAK_SAPLING);
                 }
             }
-        }
-    }
-
-    public static class WeightedChoice<E> {
-
-        private final NavigableMap<Double, E> map = new TreeMap<>();
-        private double total = 0;
-
-        public WeightedChoice<E> add(double weight, E result) {
-            if (weight <= 0) {
-                return this;
-            }
-            total += weight;
-            map.put(total, result);
-            return this;
-        }
-
-        public E next() {
-            double value = ThreadLocalRandom.current().nextDouble() * total;
-            return map.higherEntry(value).getValue();
         }
     }
 }

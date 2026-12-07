@@ -62,6 +62,7 @@ public class TARDISConfiguration {
         booleanOptions.put("allow.dynamic_lamps", false);
         booleanOptions.put("allow.emergency_npc", true);
         booleanOptions.put("allow.external_gravity", false);
+        booleanOptions.put("allow.flight", true);
         booleanOptions.put("allow.guardians", false);
         booleanOptions.put("allow.hads", true);
         booleanOptions.put("allow.hunger_and_healing", true);
@@ -230,6 +231,7 @@ public class TARDISConfiguration {
         integerOptions.put("sonic.conversion_radius", 1);
         integerOptions.put("sonic.freeze_cooldown", 60);
         integerOptions.put("sonic.usage", 10);
+        integerOptions.put("sonic.tempt_range", 10);
         integerOptions.put("travel.grace_period", 10);
         integerOptions.put("travel.manual_flight_delay", 60);
         integerOptions.put("travel.max_distance", 29999983);

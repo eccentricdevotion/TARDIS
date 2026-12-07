@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 eccentric_nz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 package me.eccentric_nz.TARDIS.rooms;
 
 import me.eccentric_nz.TARDIS.TARDIS;
@@ -11,6 +27,7 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.Container;
 import org.bukkit.block.data.type.Chest;
 import org.bukkit.inventory.Inventory;
@@ -140,15 +157,25 @@ public class VaultDrop {
                 ItemStack[] stacks = Arrays.stream(holder.getInventory().getContents())
                         .filter(Objects::nonNull)
                         .toArray(ItemStack[]::new);
-                Container c = (Container) leftover.getState();
-                HashMap<Integer, ItemStack> cannotFit = c.getInventory().addItem(stacks);
-                holder.getInventory().clear();
-                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                    ItemStack[] remainingItems = cannotFit.values().toArray(new ItemStack[0]);
-                    if (remainingItems.length > 0) {
-                        holder.getInventory().addItem(remainingItems);
-                    }
-                }, 2L);
+                BlockState state = leftover.getState();
+                if (state instanceof Container c) {
+                    HashMap<Integer, ItemStack> cannotFit = c.getInventory().addItem(stacks);
+                    holder.getInventory().clear();
+                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+                        ItemStack[] remainingItems = cannotFit.values().toArray(new ItemStack[0]);
+                        if (remainingItems.length > 0) {
+                            holder.getInventory().addItem(remainingItems);
+                        }
+                    }, 2L);
+                }
+                // TODO test leftover behaviour
+//                else {
+//                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+//                        for (ItemStack i : stacks) {
+//                            leftover.getWorld().dropItem(leftover.getLocation(), i);
+//                        }
+//                    }, 2L);
+//                }
             }
         }
     }

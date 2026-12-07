@@ -1,6 +1,23 @@
+/*
+ * Copyright (C) 2026 eccentric_nz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 package me.eccentric_nz.TARDIS.brigadier;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -81,6 +98,21 @@ public class SchematicCommandNode {
                                             new SchematicReplace().act(plugin, player, from, to);
                                             return Command.SINGLE_SUCCESS;
                                         }))
+                        ))
+                .then(Commands.literal("randomise")
+                        .then(Commands.argument("from_block", StringArgumentType.word())
+                                .suggests(BlockSuggestions::get)
+                                .then(Commands.argument("to_block", StringArgumentType.word())
+                                        .suggests(BlockSuggestions::get)
+                                        .then(Commands.argument("amount", FloatArgumentType.floatArg(0, 1.0f))
+                                                .executes(ctx -> {
+                                                    Player player = (Player) ctx.getSource().getSender();
+                                                    String from = StringArgumentType.getString(ctx, "from_block");
+                                                    String to = StringArgumentType.getString(ctx, "to_block");
+                                                    float amount = FloatArgumentType.getFloat(ctx, "amount");
+                                                    new SchematicRamdomise().act(plugin, player, from, to, amount);
+                                                    return Command.SINGLE_SUCCESS;
+                                                })))
                         ))
                 .then(Commands.literal("convert")
                         .then(Commands.argument("from_light", new LightArgumentType())

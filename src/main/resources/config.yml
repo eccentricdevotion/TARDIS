@@ -197,6 +197,7 @@ circuits:
 # restrictions
 # https://tardis.pages.dev/configuration/allow
 allow:
+  flight: true
   mob_farming: true
   spawn_eggs: true
   animal_spawners: true
@@ -285,6 +286,7 @@ sonic:
   charge_level: 1000
   charge_interval: 60
   usage: 10
+  tempt_range: 10
 # don't touch
 conversions:
   adv_root: true

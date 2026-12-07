@@ -41,6 +41,7 @@ public class MonsterEquipment {
         } else if (entity instanceof Zombie) {
             return (pdc.has(TARDISWeepingAngels.ANGEL_OF_LIBERTY, PersistentDataType.INTEGER)
                     || pdc.has(TARDISWeepingAngels.BEAST, PersistentDataType.INTEGER)
+                    || pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)
                     || pdc.has(TARDISWeepingAngels.CLOCKWORK_DROID, PersistentDataType.INTEGER)
                     || pdc.has(TARDISWeepingAngels.CYBERMAN, PersistentDataType.INTEGER)
                     || pdc.has(TARDISWeepingAngels.CYBERSHADE, PersistentDataType.INTEGER)
@@ -116,6 +117,9 @@ public class MonsterEquipment {
             }
             if (pdc.has(TARDISWeepingAngels.BEAST, PersistentDataType.INTEGER)) {
                 return Monster.THE_BEAST;
+            }
+            if (pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)) {
+                return Monster.CLAWRANTULAR;
             }
             if (pdc.has(TARDISWeepingAngels.CLOCKWORK_DROID, PersistentDataType.INTEGER)) {
                 return Monster.CLOCKWORK_DROID;

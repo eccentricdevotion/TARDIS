@@ -63,6 +63,8 @@ public class MonstersConfig {
         listOptions.put("angel_of_liberty.drops", List.of("TORCH", "OXIDIZED_COPPER"));
         listOptions.put("angels.drops", List.of("STONE", "COBBLESTONE"));
         listOptions.put("angels.teleport_worlds", List.of("world"));
+        listOptions.put("clawrantular.drops", List.of("RAW_IRON", "NETHER_WART"));
+        listOptions.put("clockwork_droid.drops", List.of("IRON_NUGGET", "LEATHER"));
         listOptions.put("cybermen.drops", List.of("REDSTONE", "STONE_BUTTON"));
         listOptions.put("daleks.dalek_sec_drops", List.of("VERDANT_FROGLIGHT", "LEATHER_CHESTPLATE"));
         listOptions.put("daleks.davros_drops", List.of("IRON_CHAIN", "CRIMSON_BUTTON"));

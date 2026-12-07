@@ -57,6 +57,7 @@ public class Death implements Listener {
     private final List<Material> angel_of_liberty_drops = new ArrayList<>();
     private final List<Material> beast_drops = new ArrayList<>();
     private final List<Material> cyber_drops = new ArrayList<>();
+    private final List<Material> clawrantular_drops = new ArrayList<>();
     private final List<Material> clockwork_drops = new ArrayList<>();
     private final List<Material> dalek_drops = new ArrayList<>();
     private final List<Material> dalek_sec_drops = new ArrayList<>();
@@ -88,6 +89,7 @@ public class Death implements Listener {
         plugin.getMonstersConfig().getStringList("angels.drops").forEach((a) -> angel_drops.add(Material.valueOf(a)));
         plugin.getMonstersConfig().getStringList("angel_of_liberty.drops").forEach((l) -> angel_of_liberty_drops.add(Material.valueOf(l)));
         plugin.getMonstersConfig().getStringList("the_beast.drops").forEach((b) -> beast_drops.add(Material.valueOf(b)));
+        plugin.getMonstersConfig().getStringList("clawrantular.drops").forEach((c) -> clawrantular_drops.add(Material.valueOf(c)));
         plugin.getMonstersConfig().getStringList("clockwork_droids.drops").forEach((c) -> clockwork_drops.add(Material.valueOf(c)));
         plugin.getMonstersConfig().getStringList("cybermen.drops").forEach((c) -> cyber_drops.add(Material.valueOf(c)));
         plugin.getMonstersConfig().getStringList("daleks.drops").forEach((d) -> dalek_drops.add(Material.valueOf(d)));
@@ -300,6 +302,18 @@ public class Death implements Listener {
                         stack = ItemStack.of(Material.IRON_INGOT, 1);
                     } else {
                         stack = ItemStack.of(beast_drops.get(TARDISConstants.RANDOM.nextInt(beast_drops.size())), TARDISConstants.RANDOM.nextInt(1) + 1);
+                    }
+                    event.getEntity().getWorld().dropItemNaturally(event.getEntity().getLocation(), stack);
+                    return;
+                }
+                if (pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)) {
+                    event.getDrops().clear();
+                    if (TARDISConstants.RANDOM.nextInt(100) < 3) {
+                        stack = HeadBuilder.getItemStack(Monster.CLAWRANTULAR);
+                    } else if (TARDISConstants.RANDOM.nextInt(100) < 6) {
+                        stack = ItemStack.of(Material.SHEARS, 1);
+                    } else {
+                        stack = ItemStack.of(clockwork_drops.get(TARDISConstants.RANDOM.nextInt(clockwork_drops.size())), TARDISConstants.RANDOM.nextInt(1) + 1);
                     }
                     event.getEntity().getWorld().dropItemNaturally(event.getEntity().getLocation(), stack);
                     return;

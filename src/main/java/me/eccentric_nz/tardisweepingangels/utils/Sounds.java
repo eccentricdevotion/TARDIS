@@ -54,6 +54,10 @@ public class Sounds implements Listener {
             PersistentDataContainer pdc = entity.getPersistentDataContainer();
             String which = "";
             long delay = 50L;
+            if (pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)) {
+                delay = 80L;
+                which = "clawrantular";
+            }
             if (pdc.has(TARDISWeepingAngels.CLOCKWORK_DROID, PersistentDataType.INTEGER)) {
                 delay = 80L;
                 which = "clockwork_droid";

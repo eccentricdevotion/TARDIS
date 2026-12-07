@@ -71,7 +71,7 @@ public class ResetMonster {
                 ResultSetFollowers rsf = new ResultSetFollowers(plugin, eid.toString());
                 if (rsf.resultSet()) {
                     follower = rsf.getEntity();
-                    a = (LivingEntity) new MonsterSpawner().createFollower(location, follower).getBukkitEntity();
+                    a = new MonsterSpawner().createFollower(location, follower).getBukkitEntity();
                 }
             }
             if (a == null || entity.getType() == EntityType.ARMOR_STAND) {
@@ -80,7 +80,7 @@ public class ResetMonster {
                     uuid = pdc.get(TARDISWeepingAngels.OWNER_UUID, TARDISWeepingAngels.PersistentDataTypeUUID);
                 }
                 plugin.setTardisSpawn(true);
-                a = (LivingEntity) new MonsterSpawner().createFollower(entity.getLocation(), new Follower(UUID.randomUUID(), uuid, monster)).getBukkitEntity();
+                a = new MonsterSpawner().createFollower(entity.getLocation(), new Follower(UUID.randomUUID(), uuid, monster)).getBukkitEntity();
             }
             if (follower != null) {
                 if (monster == Monster.OOD) {

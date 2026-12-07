@@ -132,7 +132,7 @@ public class SonicHandbrake {
                         return;
                     }
                     // check the state of the Relativity Differentiator
-                    if (check.isRelativityDifferentiated(id) && TARDISPermission.hasPermission(player, "tardis.fly") && preset.usesArmourStand() && !player.isSneaking()) {
+                    if (plugin.getConfig().getBoolean("allow.flight") && check.isRelativityDifferentiated(id) && TARDISPermission.hasPermission(player, "tardis.fly") && preset.usesArmourStand() && !player.isSneaking()) {
                         ResultSetCurrentFromId rsc = new ResultSetCurrentFromId(plugin, id);
                         if (!rsc.resultSet()) {
                             plugin.debug("No current location");

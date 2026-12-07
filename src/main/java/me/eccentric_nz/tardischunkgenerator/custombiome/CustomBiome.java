@@ -53,6 +53,13 @@ public class CustomBiome {
         return registry.getValueOrThrow(resourceKey);
     }
 
+    /**
+     * Adds a custom biome to Minecraft's Biome Registry.
+     *
+     * @param data The CustomBiomeData containing the relevant biome option values
+     * @deprecated Biomes are now added via the datapack
+     */
+    @Deprecated
     public static void addCustomBiome(CustomBiomeData data) {
         // get the key for the biome this custom biome is based on - e.g. minecraft:snow_peaks
         ResourceKey<Biome> minecraftKey = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(data.minecraftName()));
@@ -90,7 +97,7 @@ public class CustomBiome {
         }
         // mob spawn settings
         EnvironmentAttributeMap.Entry<MobSpawnSettings, ?> spawnSettings = minecraftbiome.getAttributes().get(EnvironmentAttributes.NATURAL_MOB_SPAWNS);
-        if(spawnSettings != null) {
+        if (spawnSettings != null) {
             MobSpawnSettings biomeSettingMobs = (MobSpawnSettings) spawnSettings.argument();
             newBiome.setAttribute(EnvironmentAttributes.NATURAL_MOB_SPAWNS, biomeSettingMobs);
         }
@@ -124,7 +131,8 @@ public class CustomBiome {
             // refreeze biome registry
             frozen.setAccessible(true);
             frozen.set(registryWritable, true);
-        } catch (IllegalAccessException | NoSuchFieldException | NoSuchMethodException | InvocationTargetException ignored) {
+        } catch (IllegalAccessException | NoSuchFieldException | NoSuchMethodException |
+                 InvocationTargetException ignored) {
             TARDIS.plugin.getMessenger().message(TARDIS.plugin.getConsole(), TardisModule.WARNING, "Could not unlock biome registry!");
         }
     }

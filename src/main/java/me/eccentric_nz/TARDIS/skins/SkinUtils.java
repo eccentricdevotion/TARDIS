@@ -25,10 +25,7 @@ import com.mojang.authlib.properties.Property;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.custommodels.keys.CybermanVariant;
-import me.eccentric_nz.TARDIS.custommodels.keys.Features;
-import me.eccentric_nz.TARDIS.custommodels.keys.MireVariant;
-import me.eccentric_nz.TARDIS.custommodels.keys.SlitheenVariant;
+import me.eccentric_nz.TARDIS.custommodels.keys.*;
 import net.kyori.adventure.text.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.bukkit.Material;
@@ -156,6 +153,19 @@ public class SkinUtils {
                 key = Features.BANNAKAFFALATTA_SPIKES.getKey();
             }
             case "Brigadier Lethbridge-Stewart" -> key = Features.BRIGADIER_LETHBRIDGE_STEWART_HAT.getKey();
+            case "Clawrantular" -> {
+                material = Material.IRON_NUGGET;
+                key = Features.CLAWRANTULAR_HEAD.getKey();
+                // + 7, 8 left, right claws
+                ItemStack leftClaw = ItemStack.of(material, 1);
+                leftClaw.setData(DataComponentTypes.CUSTOM_NAME, Component.text(skin.name()));
+                leftClaw.setData(DataComponentTypes.ITEM_MODEL, ClawrantularVariant.CLAWRANTULAR_CLAW.getKey());
+                ItemStack rightClaw = ItemStack.of(material, 1);
+                rightClaw.setData(DataComponentTypes.CUSTOM_NAME, Component.text(skin.name()));
+                rightClaw.setData(DataComponentTypes.ITEM_MODEL, ClawrantularVariant.CLAWRANTULAR_ARM.getKey());
+                setOrSwapItem(leftClaw, player, EquipmentSlot.OFF_HAND);
+                setOrSwapItem(rightClaw, player, EquipmentSlot.HAND);
+            }
             case "Cyberman" -> {
                 material = Material.IRON_INGOT;
                 key = Features.CYBERMAN_FEATURES.getKey();

@@ -86,6 +86,10 @@ public class TARDISHelper {
             plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Adding custom biome for planet Skaro...");
             aPlanetIsEnabled = true;
         }
+        if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
+            plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Adding custom biome for planet Karn...");
+            aPlanetIsEnabled = true;
+        }
         colourSkies = (aPlanetIsEnabled && plugin.getPlanetsConfig().getBoolean("colour_skies"));
         // register disguise listener
         plugin.getServer().getPluginManager().registerEvents(new TARDISDisguiseListener(plugin), plugin);

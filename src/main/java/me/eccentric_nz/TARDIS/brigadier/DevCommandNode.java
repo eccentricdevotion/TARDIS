@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 eccentric_nz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 package me.eccentric_nz.TARDIS.brigadier;
 
 import com.mojang.brigadier.Command;
@@ -24,6 +40,8 @@ import me.eccentric_nz.TARDIS.commands.tardis.update.UpdateBlocksCommand;
 import me.eccentric_nz.TARDIS.discovery.*;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.monitor.MonitorSnapshot;
+import me.eccentric_nz.TARDIS.planets.dalekanium.Dalekanium;
+import me.eccentric_nz.TARDIS.planets.dalekanium.DarkStarAlloy;
 import me.eccentric_nz.TARDIS.rooms.games.pong.GameDisplay;
 import me.eccentric_nz.TARDIS.rooms.games.rockpaperscissors.Letters;
 import me.eccentric_nz.TARDIS.rooms.kitchen.EdibleLookup;
@@ -62,6 +80,18 @@ public class DevCommandNode {
                 .then(Commands.literal("edible")
                         .executes(ctx -> {
                             EdibleLookup.print();
+                            return Command.SINGLE_SUCCESS;
+                        }))
+                .then(Commands.literal("dalekanium")
+                        .executes(ctx -> {
+                            Dalekanium d = new Dalekanium();
+                            plugin.debug(d.serialise(d.getDalekanium()));
+                            return Command.SINGLE_SUCCESS;
+                        }))
+                .then(Commands.literal("alloy")
+                        .executes(ctx -> {
+                            DarkStarAlloy d = new DarkStarAlloy();
+                            plugin.debug(d.serialise(d.getDarkStarAlloy()));
                             return Command.SINGLE_SUCCESS;
                         }))
                 .then(Commands.literal("map")

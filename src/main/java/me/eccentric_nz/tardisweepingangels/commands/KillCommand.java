@@ -65,7 +65,7 @@ public class KillCommand {
             return;
         }
         switch (monster) {
-            case ANGEL_OF_LIBERTY, CLOCKWORK_DROID, CYBERMAN, CYBERSHADE, EMPTY_CHILD, HEAVENLY_HOST, NIMON, OSSIFIED, SCARECROW,
+            case ANGEL_OF_LIBERTY, CLAWRANTULAR, CLOCKWORK_DROID, CYBERMAN, CYBERSHADE, EMPTY_CHILD, HEAVENLY_HOST, NIMON, OSSIFIED, SCARECROW,
                  SLITHEEN, SMILER, SONTARAN, SYCORAX, THE_BEAST, VASHTA_NERADA, ZYGON -> {
                 switch (monster) {
                     case ANGEL_OF_LIBERTY -> what = "Angels of Liberty";

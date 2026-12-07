@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 eccentric_nz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 package me.eccentric_nz.TARDIS.builders.interior;
 
 import me.eccentric_nz.TARDIS.TARDIS;
@@ -167,6 +183,20 @@ public class FadeVariants {
                 Material.WAXED_EXPOSED_COPPER_LANTERN.createBlockData("[hanging=true]"),
                 Material.HANGING_ROOTS,
                 Material.BROWN_CARPET.createBlockData()
+        ));
+        lookup.put("SNOW_BLOCK", new StructureVariant(
+                TARDIS.plugin.getBuildKeeper().getFade().getGradients().get(Material.SNOW_BLOCK),
+                Material.SNOW_BLOCK,
+                Material.LIGHT_BLUE_GLAZED_TERRACOTTA,
+                Material.SNOW_BRICK_WALL,
+                WaterFeature.getFadeFloor(Material.SNOW_BLOCK, Material.PACKED_ICE_BRICKS, Material.SNOW_BRICKS),
+                WaterFeature.iceColumn,
+                Material.WAXED_WEATHERED_COPPER_CHAIN.createBlockData(),
+                Material.WAXED_WEATHERED_COPPER_CHAIN.createBlockData(),
+                Material.WAXED_WEATHERED_COPPER_LANTERN.createBlockData("[hanging=true]"),
+                // TODO may need BlockData here?
+                Material.ICICLE,
+                Material.LIGHT_BLUE_CARPET.createBlockData()
         ));
     }
 

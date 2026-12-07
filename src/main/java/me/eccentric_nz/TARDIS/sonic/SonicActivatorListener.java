@@ -16,6 +16,8 @@
  */
 package me.eccentric_nz.TARDIS.sonic;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.TypedKey;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetSonic;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
@@ -29,10 +31,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.*;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /**
  * Oh, yes. Harmless is just the word. That's why I like it! Doesn't kill, doesn't wound, doesn't maim. But I'll tell
@@ -65,9 +64,12 @@ public class SonicActivatorListener extends TARDISMenuListener {
                 choices.add(ec.getChoices().getFirst());
             }
             if (choice instanceof RecipeChoice.ItemTypeChoice ic) {
-                java.util.Collection<ItemType> items = ic.itemTypes().resolve(org.bukkit.Registry.ITEM);
+                Collection<TypedKey<ItemType>> items = ic.itemTypes().values();
                 if (!items.isEmpty()) {
-                    ItemType firstType = items.iterator().next();
+                    TypedKey<ItemType> key = items.iterator().next();
+                    ItemType firstType = RegistryAccess.registryAccess()
+                            .getRegistry(key.registryKey())
+                            .get(key);
                     choices.add(firstType.createItemStack());
                 }
             }

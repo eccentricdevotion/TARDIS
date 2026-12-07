@@ -58,19 +58,22 @@ public class MaterialiseModelledPreset implements Runnable {
     private final int loops;
     private final ChameleonPreset preset;
     private int task;
-    private int i;
+    private int i = 0;
     private ItemFrame frame;
     private ArmorStand stand;
     private ItemStack is;
     private Color colour = null;
     private String pb;
+    private World world;
+    private Block light;
+    private Block block;
+    private Material dye;
 
     public MaterialiseModelledPreset(TARDIS plugin, BuildData bd, ChameleonPreset preset) {
         this.plugin = plugin;
         this.bd = bd;
         loops = this.bd.getThrottle().getLoops();
         this.preset = preset;
-        i = 0;
     }
 
     @Override
@@ -78,11 +81,13 @@ public class MaterialiseModelledPreset implements Runnable {
         if (plugin.getTrackerKeeper().getDematerialising().contains(bd.getTardisID())) {
             return;
         }
-        World world = bd.getLocation().getWorld();
-        Block block = bd.getLocation().getBlock();
-        Block light = block.getRelative(BlockFace.UP, 2);
+        if (i == 0) {
+            world = bd.getLocation().getWorld();
+            light = bd.getLocation().getBlock().getRelative(BlockFace.UP, 2);
+            block = bd.getLocation().getBlock();
+            dye = BuilderUtility.getMaterialForArmourStand(preset, bd.getTardisID(), true);
+        }
         NamespacedKey model;
-        Material dye = BuilderUtility.getMaterialForArmourStand(preset, bd.getTardisID(), true);
         if (i < loops) {
             if (i % 2 == 0) { // stained
                 model = switch (dye) {

@@ -22,6 +22,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.schematic.SchematicGZip;
 import me.eccentric_nz.TARDIS.schematic.setters.ArmourStandSetter;
+import me.eccentric_nz.TARDIS.utility.WeightedChoice;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TARDISLootTables;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -41,7 +42,7 @@ import java.util.Random;
 public class TelosStructurePopulator extends BlockPopulator {
 
     private final TARDIS plugin;
-    private final IslandBlockPopulator.WeightedChoice<Material> STONES = new IslandBlockPopulator.WeightedChoice<Material>()
+    private final WeightedChoice<Material> STONES = new WeightedChoice<Material>()
             .add(70, Material.STONE)
             .add(10, Material.ANDESITE)
             .add(10, Material.DIORITE)

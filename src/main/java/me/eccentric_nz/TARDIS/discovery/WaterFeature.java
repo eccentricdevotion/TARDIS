@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 eccentric_nz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 package me.eccentric_nz.TARDIS.discovery;
 
 import me.eccentric_nz.TARDIS.TARDISConstants;
@@ -72,4 +88,15 @@ public class WaterFeature {
             .add(1, new BlockData[]{Material.END_STONE.createBlockData(), Material.END_STONE.createBlockData(), Material.ENDER_CHEST.createBlockData()})
             .add(3, new BlockData[]{Material.END_STONE.createBlockData(), Material.END_STONE.createBlockData(), Material.END_ROD.createBlockData()})
             .add(3, new BlockData[]{Material.END_STONE.createBlockData(), Material.BEDROCK.createBlockData()});
+    public static final WeightedChoice<BlockData[]> iceColumn = new WeightedChoice<BlockData[]>()
+            .add(76, new BlockData[]{TARDISConstants.WATER, TARDISConstants.WATER})
+            .add(5, new BlockData[]{Material.BLUE_ICE.createBlockData(), Material.BLUE_ICE.createBlockData(), Material.ICE_CRYSTAL.createBlockData()})
+            .add(1, new BlockData[]{Material.BLUE_ICE.createBlockData(), Material.BLUE_ICE.createBlockData(), Material.ICICLE.createBlockData()})
+            .add(1, new BlockData[]{Material.CALCITE_PILLAR.createBlockData(), Material.CALCITE_PILLAR.createBlockData(), Material.CHISELED_SOULSHALE.createBlockData()})
+            .add(3, new BlockData[]{Material.WHITE_WOOL.createBlockData(), Material.WHITE_WOOL.createBlockData(), Material.END_ROD.createBlockData()})
+            .add(3, new BlockData[]{Material.WHITE_WOOL.createBlockData(), Material.WHITE_WOOL.createBlockData()})
+            .add(3, new BlockData[]{Material.SEA_PICKLE.createBlockData("[waterlogged=true,pickles=1]"), TARDISConstants.WATER})
+            .add(3, new BlockData[]{Material.SEA_PICKLE.createBlockData("[waterlogged=true,pickles=2]"), TARDISConstants.WATER})
+            .add(3, new BlockData[]{Material.SEA_PICKLE.createBlockData("[waterlogged=true,pickles=3]"), TARDISConstants.WATER})
+            .add(3, new BlockData[]{Material.SEA_PICKLE.createBlockData("[waterlogged=true,pickles=4]"), TARDISConstants.WATER});
 }

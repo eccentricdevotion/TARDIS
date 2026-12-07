@@ -140,7 +140,6 @@ public class TARDISJoinListener implements Listener {
                 plugin.getQueryFactory().doDelete("travellers", delete);
             } else if (plugin.getConfig().getBoolean("creation.keep_night")) {
                 // set the player's time to midnight
-                // TODO check we should still be doing this
                 player.setPlayerTime(18000, false);
             }
         }
@@ -213,7 +212,7 @@ public class TARDISJoinListener implements Listener {
         }
         World world = player.getWorld();
         // sync time
-        DimensionTimeSyncListener.sync((CraftPlayer)  player, world);
+        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, ()-> DimensionTimeSyncListener.sync((CraftPlayer)  player, world), 10L);
         // add to zero room occupants
         if (plugin.getConfig().getBoolean("allow.zero_room")) {
             if (world.getKey().getKey().equals("tardis_zero_room")) {

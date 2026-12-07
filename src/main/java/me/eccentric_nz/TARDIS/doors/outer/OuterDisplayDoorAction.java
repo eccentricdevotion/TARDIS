@@ -23,10 +23,7 @@ import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.control.TARDISPowerButton;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
-import me.eccentric_nz.TARDIS.database.resultset.ResultSetCompanions;
-import me.eccentric_nz.TARDIS.database.resultset.ResultSetDoors;
-import me.eccentric_nz.TARDIS.database.resultset.ResultSetPlayerPrefs;
-import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
+import me.eccentric_nz.TARDIS.database.resultset.*;
 import me.eccentric_nz.TARDIS.doors.inner.*;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
@@ -52,6 +49,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 public class OuterDisplayDoorAction extends DoorListener {
@@ -67,6 +65,29 @@ public class OuterDisplayDoorAction extends DoorListener {
             return;
         }
         if (!ComponentUtils.isModelled(helmet)) {
+            return;
+        }
+        if (player.hasPermission("tardis.admin") && TARDISStaticUtils.isSonic(player.getInventory().getItemInMainHand())) {
+            List<Component> lore = player.getInventory().getItemInMainHand().getData(DataComponentTypes.LORE).lines();
+            if (lore.contains(Component.text("Admin Upgrade"))) {
+                // display TARDIS info, including the TARDIS owner's name
+                HashMap<String, Object> wheren = new HashMap<>();
+                wheren.put("tardis_id", id);
+                ResultSetTardis rsn = new ResultSetTardis(plugin, wheren, "", false);
+                if (rsn.resultSet()) {
+                    Tardis tardis = rsn.getTardis();
+                    String name = plugin.getServer().getOfflinePlayer(tardis.getUuid()).getName();
+                    plugin.getMessenger().send(player, TardisModule.TARDIS, "TARDIS_WHOSE", name);
+                    int percent = Math.round((tardis.getArtronLevel() * 100F) / plugin.getArtronConfig().getInt("full_charge"));
+                    plugin.getMessenger().send(player, TardisModule.TARDIS, "ENERGY_LEVEL", String.format("%d", percent));
+                    HashMap<String, Object> whereb = new HashMap<>();
+                    whereb.put("tardis_id", id);
+                    ResultSetBackLocation rsb = new ResultSetBackLocation(plugin, whereb);
+                    if (rsb.resultSet()) {
+                        plugin.getMessenger().send(player, TardisModule.TARDIS, "SCAN_LAST", rsb.getWorld().getKey().asString() + " " + rsb.getX() + ":" + rsb.getY() + ":" + rsb.getZ());
+                    }
+                }
+            }
             return;
         }
         String model = helmet.getData(DataComponentTypes.ITEM_MODEL).value();
@@ -200,7 +221,7 @@ public class OuterDisplayDoorAction extends DoorListener {
                                             return;
                                         }
                                         long now = System.currentTimeMillis();
-                                        SonicSound.playSonicSound(plugin, player, now, 600L, "sonic_short");
+                                        SonicSound.playSonicSound(plugin, player, now, 600L, "sonic_short", 1.0f);
                                         ItemStack sub = ItemStack.of(colour.getType());
                                         sub.copyDataFrom(colour, dataComponentType -> true);
                                         ee.setHelmet(sub, true);

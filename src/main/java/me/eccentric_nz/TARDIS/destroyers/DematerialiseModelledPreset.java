@@ -51,10 +51,13 @@ public class DematerialiseModelledPreset implements Runnable {
     private final int loops;
     private final ChameleonPreset preset;
     private int task;
-    private int i;
+    private int i = 0;
     private ItemFrame frame;
     private ArmorStand stand;
     private ItemStack is;
+    private World world;
+    private Block light;
+    private Material dye;
 
     DematerialiseModelledPreset(TARDIS plugin, DestroyData dd, ChameleonPreset preset) {
         this.plugin = plugin;
@@ -65,10 +68,12 @@ public class DematerialiseModelledPreset implements Runnable {
 
     @Override
     public void run() {
-        World world = dd.getLocation().getWorld();
-        Block light = dd.getLocation().getBlock().getRelative(BlockFace.UP, 2);
+        if (i == 0) {
+            world = dd.getLocation().getWorld();
+            light = dd.getLocation().getBlock().getRelative(BlockFace.UP, 2);
+            dye = BuilderUtility.getMaterialForArmourStand(preset, dd.getTardisID(), false);
+        }
         NamespacedKey model;
-        Material dye = BuilderUtility.getMaterialForArmourStand(preset, dd.getTardisID(), false);
         if (i < loops) {
             if (i % 2 == 0) { // stained
                 model = switch (dye) {

@@ -62,7 +62,7 @@ public class WorldProcessor implements Runnable {
             // set TARDIS worlds, nether and end worlds to zero by default
             int m = (config.contains("spawn_rate.default_max", true)) ? config.getInt("spawn_rate.default_max") : 0;
             if (!config.contains("angel_of_liberty.worlds." + n, true)) {
-                plugin.getMonstersConfig().set("angel_of_liberty.worlds." + n, 1);
+                plugin.getMonstersConfig().set("angel_of_liberty.worlds." + n, m);
                 i++;
             }
             if (!config.contains("angels.worlds." + n, true)) {
@@ -70,6 +70,14 @@ public class WorldProcessor implements Runnable {
                 i++;
             }
             if (!config.contains("cybermen.worlds." + n, true)) {
+                plugin.getMonstersConfig().set("cybermen.worlds." + n, m);
+                i++;
+            }
+            if (!config.contains("clawrantula.worlds." + n, true)) {
+                plugin.getMonstersConfig().set("clawrantula.worlds." + n, m);
+                i++;
+            }
+            if (!config.contains("clockwork_droid.worlds." + n, true)) {
                 plugin.getMonstersConfig().set("cybermen.worlds." + n, m);
                 i++;
             }
@@ -150,7 +158,7 @@ public class WorldProcessor implements Runnable {
                 i++;
             }
             if (!config.contains("the_beast.worlds." + n, true)) {
-                plugin.getMonstersConfig().set("the_beast.worlds." + n, 1);
+                plugin.getMonstersConfig().set("the_beast.worlds." + n, m);
                 i++;
             }
             if (!config.contains("the_mire.worlds." + n, true)) {

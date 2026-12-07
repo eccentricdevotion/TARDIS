@@ -120,7 +120,6 @@ public class TimeRotor {
             return RotorVariant.TIME_ROTOR_EARLY_OFF.getKey();
         }
         Rotor rotor = Rotor.getByMaterial(material);
-
         if (rotor == null) {
             return RotorVariant.TIME_ROTOR_EARLY_OFF.getKey();
         }

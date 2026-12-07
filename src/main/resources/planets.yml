@@ -98,6 +98,22 @@ planets:
       uses: 1
       chance: 20
     helmic_regulator_order: -1
+  karn:
+    enabled: false
+    resource_pack: default
+    gamemode: SURVIVAL
+    time_travel: true
+    world_type: NORMAL
+    environment: NORMAL
+    generator: TARDIS:karn
+    spawn_other_mobs: true
+    gamerules:
+      spawn_wandering_traders: false
+      spawn_patrols: false
+    allow_portals: false
+    alias: Karn
+    icon: TERRACOTTA
+    helmic_regulator_order: -1
   telos:
     enabled: false
     resource_pack: default

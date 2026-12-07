@@ -53,6 +53,10 @@ public class MonsterTargetListener implements Listener {
                 if (pdc.has(TARDISWeepingAngels.ANGEL_OF_LIBERTY, PersistentDataType.INTEGER)) {
                     ignore = isWearingMonsterHead(player, Monster.ANGEL_OF_LIBERTY.getMaterial());
                 }
+                // clawrantular
+                if (pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)) {
+                    ignore = isWearingMonsterHead(player, Monster.CLAWRANTULAR.getMaterial());
+                }
                 // clockwork droid
                 if (pdc.has(TARDISWeepingAngels.CLOCKWORK_DROID, PersistentDataType.INTEGER)) {
                     ignore = isWearingMonsterHead(player, Monster.CLOCKWORK_DROID.getMaterial());

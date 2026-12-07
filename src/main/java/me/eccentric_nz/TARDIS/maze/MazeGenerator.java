@@ -89,8 +89,7 @@ public class MazeGenerator {
                     case 2 -> cutNextRight();
                     case 3 -> cutNextDown();
                     case 4 -> cutNextLeft();
-                    default -> {
-                    }
+                    default -> { }
                 }
             } else {
                 // if there are no directions to cut, back up one location

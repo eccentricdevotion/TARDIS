@@ -57,6 +57,10 @@ public class PlayerDeath implements Listener {
                             event.deathMessage(Component.text(name + " was slain by The Beast"));
                             return;
                         }
+                        if (pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)) {
+                            event.deathMessage(Component.text(name + " was slain by a Clawrantular"));
+                            return;
+                        }
                         if (pdc.has(TARDISWeepingAngels.CLOCKWORK_DROID, PersistentDataType.INTEGER)) {
                             event.deathMessage(Component.text(name + " was slain by a Clockwork Droid"));
                             return;
