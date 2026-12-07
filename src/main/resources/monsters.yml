@@ -29,6 +29,7 @@ angels:
 clawrantular:
   worlds:
     overworld: 10
+    karn: 10
   drops:
     - RAW_IRON
     - NETHER_WART

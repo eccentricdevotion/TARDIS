@@ -57,7 +57,7 @@ public class ClawrantularRunnable implements Runnable {
                 Collection<Zombie> zombies = w.getEntitiesByClass(Zombie.class);
                 for (Zombie c : zombies) {
                     PersistentDataContainer pdc = c.getPersistentDataContainer();
-                    if (pdc.has(TARDISWeepingAngels.CLOCKWORK_DROID, PersistentDataType.INTEGER)) {
+                    if (pdc.has(TARDISWeepingAngels.CLAWRANTULAR, PersistentDataType.INTEGER)) {
                         clawrantular++;
                     }
                 }
@@ -88,10 +88,10 @@ public class ClawrantularRunnable implements Runnable {
                 if (plugin.isWorldGuardOnServer() && !WorldGuardChecker.canSpawn(l)) {
                     return;
                 }
-                LivingEntity clockwork_droid = new MonsterSpawner().create(l, Monster.CLOCKWORK_DROID);
+                LivingEntity clawrantular = new MonsterSpawner().create(l, Monster.CLAWRANTULAR);
                 plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                    new Equipper(Monster.CLOCKWORK_DROID, clockwork_droid, false).setHelmetAndInvisibility();
-                    plugin.getServer().getPluginManager().callEvent(new TARDISWeepingAngelSpawnEvent(clockwork_droid, EntityType.ZOMBIE, Monster.CLOCKWORK_DROID, l));
+                    new Equipper(Monster.CLAWRANTULAR, clawrantular, false).setHelmetAndInvisibility();
+                    plugin.getServer().getPluginManager().callEvent(new TARDISWeepingAngelSpawnEvent(clawrantular, EntityType.ZOMBIE, Monster.CLAWRANTULAR, l));
                 }, 5L);
             }
         }
