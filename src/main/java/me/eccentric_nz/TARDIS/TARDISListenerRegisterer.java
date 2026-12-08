@@ -148,7 +148,10 @@ import me.eccentric_nz.tardischemistry.product.GlowStickListener;
 import me.eccentric_nz.tardischemistry.product.ProductGUIListener;
 import me.eccentric_nz.tardischemistry.product.SparklerListener;
 import me.eccentric_nz.tardischemistry.reducer.ReducerGUIListener;
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.RegionBorderManager;
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.RegionPreGenerator;
 import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 
 /**
@@ -456,6 +459,15 @@ class TARDISListenerRegisterer {
             if (gallifrey) {
                 plugin.getPM().registerEvents(new DarkStarAlloyListener(plugin), plugin);
             }
+        }
+        if (plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
+            // 16 concurrent chunks, 2-chunk overhang outside the playable WorldBorder
+            World whoniverse = plugin.getServer().getWorld(NamespacedKey.minecraft("whoniverse"));
+            RegionPreGenerator preGen = new RegionPreGenerator(plugin, whoniverse, 16, 2);
+            preGen.queueRegions();
+            preGen.start();
+            // turn of region borders
+            plugin.getPM().registerEvents(new RegionBorderManager(whoniverse), plugin);
         }
         if (plugin.getPlanetsConfig().getBoolean("switch_resource_packs")) {
             plugin.getPM().registerEvents(new TARDISResourcePackSwitcher(plugin), plugin);
