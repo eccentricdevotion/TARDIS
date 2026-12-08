@@ -16,6 +16,7 @@
  */
 package me.eccentric_nz.TARDIS;
 
+import io.papermc.paper.network.ChannelInitializeListenerHolder;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import me.eccentric_nz.TARDIS.api.TARDII;
 import me.eccentric_nz.TARDIS.artron.ArtronCondensables;
@@ -65,6 +66,7 @@ import me.eccentric_nz.tardisregeneration.TARDISRegenerationUpdater;
 import me.eccentric_nz.tardisshop.ShopSettings;
 import me.eccentric_nz.tardissonicblaster.BlasterSettings;
 import me.eccentric_nz.tardisvortexmanipulator.TVMSettings;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.ConsoleCommandSender;
@@ -229,6 +231,8 @@ public class TARDIS extends JavaPlugin {
             if (tardisMapper != null) {
                 tardisMapper.disable();
             }
+            // remove packet interceptor
+            ChannelInitializeListenerHolder.removeListener(Key.key("tardis", "dimension_faker"));
             // turn off charging sensors
             SensorTracker.resetChargingSensors();
             // force TARDISes to materialise (next restart) if interrupted
@@ -502,6 +506,9 @@ public class TARDIS extends JavaPlugin {
             }
             if (id.equalsIgnoreCase("telos")) {
                 return new TelosGenerator(this);
+            }
+            if (id.equalsIgnoreCase("whoniverse")) {
+                return new GridCompositeGenerator();
             }
             if (id.equalsIgnoreCase("rooms")) {
                 return new RoomGenerator(this);
