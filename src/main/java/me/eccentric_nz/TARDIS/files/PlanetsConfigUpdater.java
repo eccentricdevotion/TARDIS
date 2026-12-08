@@ -277,10 +277,7 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.whoniverse.gamerules.spawn_wardens", false);
             planets_config.set("planets.whoniverse.allow_portals", false);
             planets_config.set("planets.whoniverse.alias", "Whoniverse");
-            planets_config.set("planets.whoniverse.icon", "CH");
-            planets_config.set("planets.whoniverse.transmat_location.x", 8.5d);
-            planets_config.set("planets.whoniverse.transmat_location.y", 68.0d);
-            planets_config.set("planets.whoniverse.transmat_location.z", 2.5d);
+            planets_config.set("planets.whoniverse.icon", "CHISELED_SOULSHALE");
             save++;
         }
         // convert game rules to 1.21.11+
