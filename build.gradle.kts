@@ -85,7 +85,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.4-rc-2.build.+")
+    paperweight.paperDevBundle("26.4.build.+")
     compileOnly("com.sk89q.worldedit:worldedit-core:7.4.7-SNAPSHOT") {
         isTransitive = false
     }
