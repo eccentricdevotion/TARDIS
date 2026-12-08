@@ -50,23 +50,12 @@ public class AnyoneMoveListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerMoveToFromTARDIS(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
-        Location l = new Location(event.getTo().getWorld(), event.getTo().getBlockX(), event.getTo().getBlockY(), event.getTo().getBlockZ(), 0.0f, 0.0f);
-        Location loc = player.getLocation(); // Grab Location
-
-        /*
-         * Copyright (C) 2023, The Multiverse Team All rights reserved. Check
-         * the Player has actually moved a block to prevent unneeded
-         * calculations... This is to prevent huge performance drops on high
-         * player count servers.
-         */
-        TARDISMoveSession tms = plugin.getTrackerKeeper().getTARDISMoveSession(player);
-        tms.setStaleLocation(loc);
-
-        // If the location is stale, ie: the player isn't actually moving xyz coords, they're looking around
-        if (tms.isStaleLocation()) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
             return;
         }
+        Player player = event.getPlayer();
+        Location l = new Location(event.getTo().getWorld(), event.getTo().getBlockX(), event.getTo().getBlockY(), event.getTo().getBlockZ(), 0.0f, 0.0f);
         // check the block they're on
         if (plugin.getTrackerKeeper().getPortals().containsKey(l)) {
             TARDISTeleportLocation tpl = plugin.getTrackerKeeper().getPortals().get(l);

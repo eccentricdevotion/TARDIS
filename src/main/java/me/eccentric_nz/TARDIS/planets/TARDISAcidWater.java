@@ -21,7 +21,6 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
-import me.eccentric_nz.TARDIS.move.TARDISMoveSession;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -70,17 +69,13 @@ public class TARDISAcidWater implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onPlayerMove(PlayerMoveEvent e) {
-
-        Player player = e.getPlayer();
-        Location loc = player.getLocation();
-
-        TARDISMoveSession tms = plugin.getTrackerKeeper().getTARDISMoveSession(player);
-
-        // if the location is stale, ie: the player isn't actually moving xyz coords, they're looking around
-        if (tms.isStaleLocation()) {
+    public void onPlayerMove(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
             return;
         }
+        Player player = event.getPlayer();
+        Location loc = player.getLocation();
         // fast checks
         if (player.isDead()) {
             return;

@@ -97,6 +97,10 @@ public class UntemperedSchismListener implements Listener {
 
     @EventHandler
     public void onEnterUntemperedSchism(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
+            return;
+        }
         UUID uuid = event.getPlayer().getUniqueId();
         if (!untempered.containsKey(uuid)) {
             return;
