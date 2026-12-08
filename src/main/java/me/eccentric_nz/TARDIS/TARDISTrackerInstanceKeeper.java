@@ -28,7 +28,6 @@ import me.eccentric_nz.TARDIS.flight.FlightReturnData;
 import me.eccentric_nz.TARDIS.flight.RegulatorRunnable;
 import me.eccentric_nz.TARDIS.info.TARDISInfoMenu;
 import me.eccentric_nz.TARDIS.info.TISCategory;
-import me.eccentric_nz.TARDIS.move.TARDISMoveSession;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import me.eccentric_nz.TARDIS.portal.CastData;
 import me.eccentric_nz.TARDIS.rooms.RoomData;
@@ -116,7 +115,6 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, String> updatePlayers = new HashMap<>();
     private final HashMap<UUID, TARDISDisplayType> display = new HashMap<>();
     private final HashMap<UUID, TARDISInfoMenu> infoMenu = new HashMap<>();
-    private final HashMap<UUID, TARDISMoveSession> moveSessions = new HashMap<>();
     private final HashMap<UUID, RegulatorRunnable> regulating = new HashMap<>();
     private final HashMap<UUID, RoomSeedData> roomSeed = new HashMap<>();
     private final HashMap<UUID, UpgradeData> upgrades = new HashMap<>();
@@ -169,22 +167,6 @@ public class TARDISTrackerInstanceKeeper {
     private final Set<UUID> zeroRoomOccupants = new HashSet<>();
     private String immortalityGate = "";
     private int task = -1;
-
-    /**
-     * Gets the Move Session for a player, this is used to see if they have
-     * actually moved
-     *
-     * @param p the player to track
-     * @return the session for the player
-     */
-    public TARDISMoveSession getTARDISMoveSession(Player p) {
-        if (moveSessions.containsKey(p.getUniqueId())) {
-            return moveSessions.get(p.getUniqueId());
-        }
-        TARDISMoveSession session = new TARDISMoveSession(p);
-        moveSessions.put(p.getUniqueId(), session);
-        return session;
-    }
 
     /**
      * Gets a map of uuids with open door portal locations.
