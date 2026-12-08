@@ -83,6 +83,10 @@ public class TARDISGravityWellListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
+            return;
+        }
         World world = event.getTo().getWorld();
         Location l = new Location(world, event.getTo().getBlockX(), event.getTo().getBlockY() - 1, event.getTo().getBlockZ(), 0.0F, 0.0F);
         String loc = l.toString();

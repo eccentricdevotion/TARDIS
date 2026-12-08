@@ -36,6 +36,10 @@ public class EyeDamageListener implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
+            return;
+        }
         if (!event.getFrom().getWorld().getKey().getKey().contains("tardis")) {
             return;
         }

@@ -60,27 +60,18 @@ public class MoveListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerMoveToFromTARDIS(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
+            return;
+        }
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
         if (!plugin.getTrackerKeeper().getMovers().contains(uuid)) {
             return;
         }
         Location l = new Location(event.getTo().getWorld(), event.getTo().getBlockX(), event.getTo().getBlockY(), event.getTo().getBlockZ(), 0.0f, 0.0f);
-        Location loc = player.getLocation(); // Grab Location
-
-        /*
-         * Copyright (C) 2023, The Multiverse Team All rights reserved. Check
-         * the Player has actually moved a block to prevent unneeded
-         * calculations... This is to prevent huge performance drops on high
-         * player count servers.
-         */
-        TARDISMoveSession tms = plugin.getTrackerKeeper().getTARDISMoveSession(player);
-        tms.setStaleLocation(loc);
-
-        // If the location is stale, ie: the player isn't actually moving xyz coords, they're looking around
-        if (tms.isStaleLocation()) {
-            return;
-        }
+        // grab Location
+         Location loc = player.getLocation();
         // are they casting?
         if (plugin.getConfig().getBoolean("police_box.view_interior.enabled") && plugin.getTrackerKeeper().getCasters().containsKey(uuid)) {
             CastData data = plugin.getTrackerKeeper().getCasters().get(uuid);
@@ -156,7 +147,8 @@ public class MoveListener implements Listener {
                 switch (tpl.getDirection()) {
                     case NORTH_WEST -> yaw += 90;
                     case SOUTH_WEST -> yaw -= 90;
-                    default -> { }
+                    default -> {
+                    }
                 }
                 COMPASS d = COMPASS.valueOf(TARDISStaticUtils.getPlayersDirection(player, false));
                 if (!tpl.getDirection().equals(d)) {

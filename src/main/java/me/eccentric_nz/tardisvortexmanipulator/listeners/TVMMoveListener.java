@@ -38,6 +38,10 @@ public class TVMMoveListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
+            return;
+        }
         UUID uuid = event.getPlayer().getUniqueId();
         if (!plugin.getTvmSettings().getBeaconSetters().contains(uuid)) {
             return;

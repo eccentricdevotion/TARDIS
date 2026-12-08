@@ -32,6 +32,10 @@ public class TARDISDisplayListener implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
+            return;
+        }
         Player player = event.getPlayer();
         if (!plugin.getTrackerKeeper().getDisplay().containsKey(player.getUniqueId())) {
             return;
