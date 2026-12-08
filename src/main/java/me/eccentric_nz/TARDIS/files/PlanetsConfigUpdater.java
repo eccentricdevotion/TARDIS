@@ -263,6 +263,26 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.rooms.icon", "SULFUR");
             save++;
         }
+        if (!planets_config.contains("planets.whoniverse")) {
+            planets_config.set("planets.whoniverse.enabled", false);
+            planets_config.set("planets.whoniverse.resource_pack", "default");
+            planets_config.set("planets.whoniverse.gamemode", "SURVIVAL");
+            planets_config.set("planets.whoniverse.time_travel", true);
+            planets_config.set("planets.whoniverse.world_type", "FLAT");
+            planets_config.set("planets.whoniverse.environment", "NORMAL");
+            planets_config.set("planets.whoniverse.generator", "TARDIS:whoniverse");
+            planets_config.set("planets.whoniverse.spawn_other_mobs", true);
+            planets_config.set("planets.whoniverse.gamerules.spawn_wandering_traders", false);
+            planets_config.set("planets.whoniverse.gamerules.spawn_patrols", false);
+            planets_config.set("planets.whoniverse.gamerules.spawn_wardens", false);
+            planets_config.set("planets.whoniverse.allow_portals", false);
+            planets_config.set("planets.whoniverse.alias", "Whoniverse");
+            planets_config.set("planets.whoniverse.icon", "CH");
+            planets_config.set("planets.whoniverse.transmat_location.x", 8.5d);
+            planets_config.set("planets.whoniverse.transmat_location.y", 68.0d);
+            planets_config.set("planets.whoniverse.transmat_location.z", 2.5d);
+            save++;
+        }
         // convert game rules to 1.21.11+
         if (planets_config.contains("planets.tardis_timevortex.gamerules.doWardenSpawning")) {
             for (String w : worlds) {
