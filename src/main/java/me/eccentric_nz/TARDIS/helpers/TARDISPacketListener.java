@@ -23,7 +23,9 @@ import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiseTracker;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiser;
 import me.eccentric_nz.tardischunkgenerator.custombiome.BiomeHelper;
 import me.eccentric_nz.tardischunkgenerator.custombiome.CustomBiome;
-import me.eccentric_nz.tardischunkgenerator.worldgen.utils.DimensionAtmosphereSender;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.DimensionAtmosphereSender;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
@@ -48,7 +50,6 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Field;
-import java.util.Locale;
 import java.util.UUID;
 
 public class TARDISPacketListener {
@@ -93,13 +94,28 @@ public class TARDISPacketListener {
                 }
                 if (TARDISHelper.colourSkies && packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
                     String world = player.getWorld().getKey().getKey();
-                    if (world.equals("gallifrey") || world.equals("karn") || world.equals("skaro")) {
+                    if (world.equals("gallifrey") || world.equals("karn") || world.equals("skaro") || world.equals("whoniverse")) {
                         LevelChunk levelChunk = cloneChunk((LevelChunk) ((CraftChunk) player.getWorld().getChunkAt(chunkPacket.x(), chunkPacket.z())).getHandle(ChunkStatus.BIOMES));
-                        String key = (world.endsWith("gallifrey")) ? "gallifrey_badlands" : (world.endsWith("skaro")) ? "skaro_desert" : "karn_wastelands";
-                        // get biome from registry
-                        Biome biome = CustomBiome.get(key);
-                        Registry<Biome> registry = BiomeHelper.getRegistry();
-                        if (biome != null) {
+                        String key;
+                        switch (world) {
+                            case "gallifrey" -> key = "gallifrey_badlands";
+                            case "skaro" -> key = "skaro_desert";
+                            case "karn" -> key = "karn_wastelands";
+                            // whoniverse
+                            default -> {
+                                // get the region
+                                switch (getRegionAt(chunkPacket.x(), chunkPacket.z())) {
+                                    case "Gallifrey" -> key = "gallifrey_badlands";
+                                    case "Skaro" -> key = "skaro_desert";
+                                    case "Karn" -> key = "karn_wastelands";
+                                    default -> key = "";
+                                }
+                            }
+                        }
+                        if (!key.isEmpty()) {
+                            // get biome from registry
+                            Biome biome = CustomBiome.get(key);
+                            Registry<Biome> registry = BiomeHelper.getRegistry();
                             for (LevelChunkSection section : levelChunk.getSections()) {
                                 for (int x = 0; x < 4; ++x) {
                                     for (int z = 0; z < 4; ++z) {
@@ -113,7 +129,6 @@ public class TARDISPacketListener {
                             ResourceKey<DimensionType> dimensionTypeKey = ResourceKey.create(Registries.DIMENSION_TYPE, typeLocation);
                             Identifier fakeDimensionId = Identifier.fromNamespaceAndPath("tardis", "region_" + world);
                             DimensionAtmosphereSender.fakeDimensionEffects(player, dimensionTypeKey, fakeDimensionId);
-//                            packet = new ClientboundLevelChunkWithLightPacket(levelChunk, levelChunk.getLevel().getLightEngine(), null, null, true);
                         } else {
                             TARDIS.plugin.getMessenger().message(TARDIS.plugin.getConsole(), TardisModule.WARNING, "biome was null");
                         }
@@ -140,5 +155,14 @@ public class TARDISPacketListener {
                 null,
                 chunk.getBlendingData()
         );
+    }
+
+    public static String getRegionAt(int cx, int cz) {
+        for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+            if (region.contains(cx, cz)) {
+                return region.id();
+            }
+        }
+        return "";
     }
 }
