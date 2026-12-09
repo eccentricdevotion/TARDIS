@@ -69,13 +69,7 @@ public class WhoniverseGenerator extends ChunkGenerator {
     @Override
     public void generateSurface(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData data) {
         ChunkGenerator gen = getGeneratorOrVoid(chunkX, chunkZ);
-        // Wipe vanilla noise, surface, and bedrock for the void buffer and Caves region
-        if (gen == voidGenerator || gen instanceof CaveGenerator) {
-            clearChunk(data);
-            gen.generateNoise(info, random, chunkX, chunkZ, data);
-            return;
-        }
-        if (gen.shouldGenerateSurface()) {
+        if (gen != voidGenerator && !(gen instanceof CaveGenerator) && gen.shouldGenerateSurface()) {
             gen.generateSurface(info, random, chunkX, chunkZ, data);
         }
     }
@@ -83,7 +77,11 @@ public class WhoniverseGenerator extends ChunkGenerator {
     @Override
     public void generateCaves(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData data) {
         ChunkGenerator gen = getGeneratorOrVoid(chunkX, chunkZ);
+        // generateCaves() is the VERY LAST terrain step in Paper 26.4.
+        // wipe all vanilla noise, surface, bedrock, and cave carvers here, then build Void / Caves cleanly!
         if (gen == voidGenerator || gen instanceof CaveGenerator) {
+            clearChunk(data);
+            gen.generateNoise(info, random, chunkX, chunkZ, data);
             return;
         }
         if (gen.shouldGenerateCaves()) {
@@ -93,29 +91,34 @@ public class WhoniverseGenerator extends ChunkGenerator {
 
     @Override
     public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
-        Map<ChunkGenerator, BiomeProvider> providerCache = new HashMap<>();
+        Map<ChunkGenerator, BiomeProvider> providerCache = new IdentityHashMap<>();
+        providerCache.put(voidGenerator, voidGenerator.getDefaultBiomeProvider(worldInfo));
         for (RegionBounds region : CompositeGrid.REGIONS) {
-            providerCache.computeIfAbsent(region.generator(), gen -> gen.getDefaultBiomeProvider(worldInfo));
+            providerCache.put(region.generator(), region.generator().getDefaultBiomeProvider(worldInfo));
         }
+
+        List<Biome> allBiomes = new ArrayList<>(worldInfo.vanillaBiomeProvider().getBiomes(worldInfo));
+        for (BiomeProvider bp : providerCache.values()) {
+            if (bp != null) {
+                for (Biome b : bp.getBiomes(worldInfo)) {
+                    if (!allBiomes.contains(b)) {
+                        allBiomes.add(b);
+                    }
+                }
+            }
+        }
+
         return new BiomeProvider() {
             @Override
             public @NotNull Biome getBiome(@NotNull WorldInfo info, int x, int y, int z) {
-                int chunkX = x >> 4;
-                int chunkZ = z >> 4;
-                BiomeProvider provider = getGeneratorOrVoid(chunkX, chunkZ).getDefaultBiomeProvider(worldInfo);
-                if (provider != null) {
-                    return provider.getBiome(info, x, y, z);
-                }
-                return worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z);
+                ChunkGenerator gen = getGeneratorOrVoid(x >> 4, z >> 4);
+                BiomeProvider provider = providerCache.get(gen);
+                return Objects.requireNonNullElseGet(provider, info::vanillaBiomeProvider).getBiome(info, x, y, z);
             }
 
             @Override
             public @NotNull List<Biome> getBiomes(@NotNull WorldInfo info) {
-                return providerCache.values().stream()
-                        .filter(Objects::nonNull)
-                        .flatMap(bp -> bp.getBiomes(info).stream())
-                        .distinct()
-                        .toList();
+                return allBiomes;
             }
         };
     }
