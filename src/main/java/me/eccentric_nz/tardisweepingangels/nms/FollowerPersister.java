@@ -68,16 +68,18 @@ public class FollowerPersister {
                 species = "K9";
                 uuid = pdc.getOrDefault(TARDISWeepingAngels.K9, TARDISWeepingAngels.PersistentDataTypeUUID, follower.getUUID()).toString();
             }
-            // save custom follower
-            ps = connection.prepareStatement("REPLACE INTO " + prefix + "followers (`uuid`, `owner`, `species`, `following`, `option`, `colour`, `ammo`) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            ps.setString(1, uuid);
-            ps.setString(2, owner);
-            ps.setString(3, species);
-            ps.setInt(4, following);
-            ps.setInt(5, option);
-            ps.setString(6, colour);
-            ps.setInt(7, ammo);
-            ps.executeUpdate();
+            if (!species.isEmpty()) {
+                // save custom follower
+                ps = connection.prepareStatement("REPLACE INTO " + prefix + "followers (`uuid`, `owner`, `species`, `following`, `option`, `colour`, `ammo`) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                ps.setString(1, uuid);
+                ps.setString(2, owner);
+                ps.setString(3, species);
+                ps.setInt(4, following);
+                ps.setInt(5, option);
+                ps.setString(6, colour);
+                ps.setInt(7, ammo);
+                ps.executeUpdate();
+            }
         } catch (SQLException ex) {
             plugin.debug("Upsert error for follower persistence: " + ex.getMessage());
         } finally {
@@ -98,8 +100,8 @@ public class FollowerPersister {
             ps.setString(1, uuid.toString());
             ps.setString(2, follower.getOwner().toString());
             ps.setString(3, follower.getSpecies().toString());
-            ps.setInt(4, follower.isFollowing()? 1: 0);
-            ps.setInt(5, follower.hasOption()? 1: 0);
+            ps.setInt(4, follower.isFollowing() ? 1 : 0);
+            ps.setInt(5, follower.hasOption() ? 1 : 0);
             ps.setString(6, follower.getColour().toString());
             ps.setInt(7, follower.getAmmo());
             ps.executeUpdate();
