@@ -129,8 +129,6 @@ public class TARDISPacketListener {
                             ResourceKey<DimensionType> dimensionTypeKey = ResourceKey.create(Registries.DIMENSION_TYPE, typeLocation);
                             Identifier fakeDimensionId = Identifier.fromNamespaceAndPath("tardis", "region_" + world);
                             DimensionAtmosphereSender.fakeDimensionEffects(player, dimensionTypeKey, fakeDimensionId);
-                        } else {
-                            TARDIS.plugin.getMessenger().message(TARDIS.plugin.getConsole(), TardisModule.WARNING, "biome was null");
                         }
                     }
                 }
