@@ -1,4 +1,4 @@
-package me.eccentric_nz.tardischunkgenerator.worldgen.utils;
+package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 
 import org.bukkit.Location;
 
@@ -34,6 +34,10 @@ public record PlayableRegion(String id, int minChunkX, int maxChunkX, int minChu
     public boolean contains(Location loc) {
         return loc.getX() >= minBlockX() && loc.getX() <= maxBlockX()
                 && loc.getZ() >= minBlockZ() && loc.getZ() <= maxBlockZ();
+    }
+
+    public boolean contains(int chunkX, int chunkZ) {
+        return chunkX >= minChunkX && chunkX <= maxChunkX && chunkZ >= minChunkZ && chunkZ <= maxChunkZ;
     }
 
     public Location clamp(Location loc) {

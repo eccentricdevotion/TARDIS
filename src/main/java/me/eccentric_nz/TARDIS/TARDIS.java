@@ -508,7 +508,7 @@ public class TARDIS extends JavaPlugin {
                 return new TelosGenerator(this);
             }
             if (id.equalsIgnoreCase("whoniverse")) {
-                return new GridCompositeGenerator();
+                return new WhoniverseGenerator();
             }
             if (id.equalsIgnoreCase("rooms")) {
                 return new RoomGenerator(this);

@@ -1,4 +1,4 @@
-package me.eccentric_nz.tardischunkgenerator.worldgen.utils;
+package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;

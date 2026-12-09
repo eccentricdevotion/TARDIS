@@ -1,4 +1,4 @@
-package me.eccentric_nz.tardischunkgenerator.worldgen.utils;
+package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import net.kyori.adventure.text.Component;
@@ -98,7 +98,7 @@ public class RegionPreGenerator {
             int chunkZ = unpackZ(key);
             inFlight.incrementAndGet();
             // paper async chunk generation; urgency=false keeps player chunk loading prioritized
-            world.getChunkAtAsync(chunkX, chunkZ, true, false).whenComplete((chunk, throwable) -> {
+            world.getChunkAtAsync(chunkX, chunkZ, true, false).whenComplete((_, throwable) -> {
                 inFlight.decrementAndGet();
                 completed.incrementAndGet();
                 if (throwable != null) {
@@ -133,7 +133,7 @@ public class RegionPreGenerator {
         long remainingChunks = totalChunks - done;
         long etaSeconds = chunksPerSec > 0 ? (long) (remainingChunks / chunksPerSec) : 0;
         String status = String.format(
-                "[TARDIS PreGen] %.1f%% (%d/%d) | Speed: %.1f chunks/s | ETA: %dm %ds | In-Flight: %d",
+                "<PreGen> %.1f%% (%d/%d) | Speed: %.1f chunks/s | ETA: %dm %ds | In-Flight: %d",
                 percent, done, totalChunks, chunksPerSec, etaSeconds / 60, etaSeconds % 60, inFlight.get()
         );
         plugin.getLogger().info(status);

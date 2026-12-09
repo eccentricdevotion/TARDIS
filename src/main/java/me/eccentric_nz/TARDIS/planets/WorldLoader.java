@@ -19,7 +19,7 @@ package me.eccentric_nz.TARDIS.planets;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.areas.PlotArea;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
-import me.eccentric_nz.tardischunkgenerator.worldgen.PlotListener;
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.PlotListener;
 import org.bukkit.*;
 
 import java.util.Locale;

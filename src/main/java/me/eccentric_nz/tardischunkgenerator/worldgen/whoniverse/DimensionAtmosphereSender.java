@@ -1,4 +1,4 @@
-package me.eccentric_nz.tardischunkgenerator.worldgen.utils;
+package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;

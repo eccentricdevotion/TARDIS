@@ -1,4 +1,4 @@
-package me.eccentric_nz.tardischunkgenerator.worldgen.utils;
+package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import org.bukkit.Bukkit;
