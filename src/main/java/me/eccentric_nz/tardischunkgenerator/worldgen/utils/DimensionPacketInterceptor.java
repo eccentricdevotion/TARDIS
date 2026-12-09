@@ -23,7 +23,6 @@ import net.minecraft.world.level.dimension.DimensionType;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.CraftWorld;
 
-import java.io.IOException;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -93,35 +92,32 @@ public class DimensionPacketInterceptor extends ChannelDuplexHandler {
     }
 
     private CommonPlayerSpawnInfo fakeSpawnInfo(ServerPlayer player, CommonPlayerSpawnInfo originalInfo) {
-        try (ServerLevel level = player.level()) {
-            // check if the player is in our multi-region world
-            if (!level.getWorld().equals(whoniverse)) {
-                return originalInfo;
-            }
-            // look up which of the 6 regions the player's current/spawn coordinates are in
-            Location loc = new Location(level.getWorld(), player.getX(), player.getY(), player.getZ());
-            Optional<RegionAtmosphereConfig> atmosphereOpt = getRegionAtmosphereAt(loc);
-            if (atmosphereOpt.isEmpty()) {
-                return originalInfo; // not in a faked region; send untouched packet
-            }
-            RegionAtmosphereConfig atmosphere = atmosphereOpt.get();
-            // fetch the custom DimensionType Holder from the server's registry
-            Registry<DimensionType> dimRegistry = level.registryAccess().lookup(Registries.DIMENSION_TYPE).get();
-            Holder<DimensionType> customDimHolder = dimRegistry.getOrThrow(atmosphere.dimensionTypeKey());
-            ResourceKey<Level> fakeLevelKey = ResourceKey.create(Registries.DIMENSION, atmosphere.fakeDimensionId());
-            return new CommonPlayerSpawnInfo(
-                    customDimHolder,
-                    fakeLevelKey,
-                    originalInfo.gameType(),
-                    originalInfo.previousGameType(),
-                    originalInfo.isFlat(),
-                    originalInfo.lastDeathLocation(),
-                    originalInfo.portalCooldown(),
-                    originalInfo.seaLevel()
-            );
-        } catch (IOException e) {
+        ServerLevel level = player.level();
+        // check if the player is in our multi-region world
+        if (!level.getWorld().equals(whoniverse)) {
             return originalInfo;
         }
+        // look up which of the 6 regions the player's current/spawn coordinates are in
+        Location loc = new Location(level.getWorld(), player.getX(), player.getY(), player.getZ());
+        Optional<RegionAtmosphereConfig> atmosphereOpt = getRegionAtmosphereAt(loc);
+        if (atmosphereOpt.isEmpty()) {
+            return originalInfo; // not in a faked region; send untouched packet
+        }
+        RegionAtmosphereConfig atmosphere = atmosphereOpt.get();
+        // fetch the custom DimensionType Holder from the server's registry
+        Registry<DimensionType> dimRegistry = level.registryAccess().lookup(Registries.DIMENSION_TYPE).get();
+        Holder<DimensionType> customDimHolder = dimRegistry.getOrThrow(atmosphere.dimensionTypeKey());
+        ResourceKey<Level> fakeLevelKey = ResourceKey.create(Registries.DIMENSION, atmosphere.fakeDimensionId());
+        return new CommonPlayerSpawnInfo(
+                customDimHolder,
+                fakeLevelKey,
+                originalInfo.gameType(),
+                originalInfo.previousGameType(),
+                originalInfo.isFlat(),
+                originalInfo.lastDeathLocation(),
+                originalInfo.portalCooldown(),
+                originalInfo.seaLevel()
+        );
     }
 
     private Optional<RegionAtmosphereConfig> getRegionAtmosphereAt(Location location) {
