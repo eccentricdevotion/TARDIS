@@ -32,7 +32,18 @@ public class CaveGenerator extends ChunkGenerator {
         int originZ = chunkZ << 4;
         int generationMinY = Math.max(chunkData.getMinHeight(), 0);
         int generationMaxY = Math.min(chunkData.getMaxHeight(), 129);
-        this.generateBedrockLayer(worldInfo, chunkData, random, originX, originZ, noiseSet);
+        // cache BiomeStyle & BiomeProfile once per (x, z) column instead of per (x, y, z) block
+        BiomeStyle[][] columnStyles = new BiomeStyle[16][16];
+        BiomeProfile[][] columnProfiles = new BiomeProfile[16][16];
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                Biome biome = getVanillaBiome(worldInfo, originX + x, 64, originZ + z);
+                BiomeStyle style = BiomeStyle.fromBiome(biome);
+                columnStyles[x][z] = style;
+                columnProfiles[x][z] = BiomeStyle.getProfile(style);
+            }
+        }
+        this.generateBedrockLayer(worldInfo, chunkData, random, originX, originZ, noiseSet, columnProfiles);
         this.generateDeepShrine(chunkData, random);
         this.generateFallenResearcher(chunkData, random);
         this.generateSealedPortal(chunkData, random);
@@ -158,8 +169,7 @@ public class CaveGenerator extends ChunkGenerator {
                     double tunnelVal = noiseSet.tunnelNoise().noise((double) worldX / (double) 25.0F, (double) y / (double) 25.0F, (double) worldZ / (double) 25.0F);
                     if (!lavaVolume[x][y][z]) {
                         int roofY = 120 + (int) (decoNoise * (double) 8.0F);
-                        BiomeStyle biomeStyle = BiomeStyle.fromBiome(getVanillaBiome(worldInfo, worldX, y, worldZ));
-                        BiomeProfile biomeProfile = BiomeStyle.getProfile(biomeStyle);
+                        BiomeProfile biomeProfile = columnProfiles[x][z];
                         if (y >= roofY) {
                             chunkData.setBlock(x, y, z, biomeProfile.ceiling());
                         } else if (y == 0) {
@@ -563,7 +573,7 @@ public class CaveGenerator extends ChunkGenerator {
         // Reinterpret exposed cave surfaces using the real vanilla biome map.
         // This happens after the cave/lava/special-feature passes so those
         // features keep their identity and are not overwritten.
-        applyVanillaBiomeFeatures(worldInfo, random, chunkX, chunkZ, chunkData);
+        applyVanillaBiomeFeatures(random, chunkData, columnStyles, columnProfiles);
     }
 
     @Override
@@ -635,19 +645,13 @@ public class CaveGenerator extends ChunkGenerator {
         return worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z);
     }
 
-    private void applyVanillaBiomeFeatures(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
-        int originX = chunkX << 4;
-        int originZ = chunkZ << 4;
+    private void applyVanillaBiomeFeatures(@NotNull Random random, @NotNull ChunkData chunkData, BiomeStyle[][] columnStyles, BiomeProfile[][] columnProfiles) {
         int minY = Math.max(chunkData.getMinHeight(), 4);
         int maxY = Math.min(chunkData.getMaxHeight() - 2, 127);
         for (int x = 0; x < 16; ++x) {
             for (int z = 0; z < 16; ++z) {
-                int worldX = originX + x;
-                int worldZ = originZ + z;
-                // sample the vanilla surface biome rather than the underground biome noise so the entire cavern region follows the surface biome
-                Biome biome = getVanillaBiome(worldInfo, worldX, 64, worldZ);
-                BiomeStyle style = BiomeStyle.fromBiome(biome);
-                BiomeProfile profile = BiomeStyle.getProfile(style);
+                BiomeStyle style = columnStyles[x][z];
+                BiomeProfile profile = columnProfiles[x][z];
                 for (int y = minY; y <= maxY; ++y) {
                     Material current = chunkData.getType(x, y, z);
                     if (!isCaveRock(current)) {
@@ -669,9 +673,7 @@ public class CaveGenerator extends ChunkGenerator {
         // a second pass adds hanging features to cave ceilings without touching the actual roof shell
         for (int x = 0; x < 16; ++x) {
             for (int z = 0; z < 16; ++z) {
-                int worldX = originX + x;
-                int worldZ = originZ + z;
-                BiomeStyle style = BiomeStyle.fromBiome(getVanillaBiome(worldInfo, worldX, 64, worldZ));
+                BiomeStyle style = columnStyles[x][z];
                 if (style == BiomeStyle.LUSH || style == BiomeStyle.JUNGLE || style == BiomeStyle.SWAMP) {
                     for (int y = 15; y < Math.min(115, chunkData.getMaxHeight() - 3); ++y) {
                         if (chunkData.getType(x, y, z).isSolid() && chunkData.getType(x, y - 1, z) == Material.AIR && chunkData.getType(x, y - 2, z) == Material.AIR && random.nextDouble() < 0.004) {
@@ -746,7 +748,7 @@ public class CaveGenerator extends ChunkGenerator {
                 || style == BiomeStyle.WARM_OCEAN;
     }
 
-    private void generateBedrockLayer(WorldInfo worldInfo, ChunkData chunkData, Random random, int worldX, int worldZ, NoiseSet noiseSet) {
+    private void generateBedrockLayer(WorldInfo worldInfo, ChunkData chunkData, Random random, int worldX, int worldZ, NoiseSet noiseSet, BiomeProfile[][] columnProfiles) {
         PerlinNoiseGenerator noiseGen = noiseSet.bedrockNoise();
         double scale = 0.04;
         int seaLevel = 19; // raised sea level
@@ -754,13 +756,12 @@ public class CaveGenerator extends ChunkGenerator {
             for (int z = 0; z < 16; ++z) {
                 int absX = worldX + x;
                 int absZ = worldZ + z;
-                BiomeStyle biomeStyle = BiomeStyle.fromBiome(getVanillaBiome(worldInfo, absX, 64, absZ));
-                BiomeProfile biomeProfile = BiomeStyle.getProfile(biomeStyle);
+//                BiomeStyle biomeStyle = BiomeStyle.fromBiome(getVanillaBiome(worldInfo, absX, 64, absZ));
+                BiomeProfile biomeProfile = columnProfiles[x][z];
                 // calculate smooth biome transition weight (0.0 = pure land, 1.0 = pure ocean/river)
                 double oceanWeight = getOceanWeight(worldInfo, absX, absZ);
                 // base Perlin noise for surface variation [0.0, 1.0]
                 double noise = (noiseGen.noise(absX * scale, absZ * scale) + 1.0) / 2.0;
-
                 // define height targets
                 double landFloorHeight = 19.0 + (noise * 4.0); // Baseline floor raised by 16 (Y=19 to 23)
                 double oceanFloorHeight = 5.0 + (noise * 2.0);  // Carved basin floor (Y=5 to 7)

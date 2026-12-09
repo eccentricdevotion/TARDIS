@@ -17,7 +17,6 @@ public class RegionPreGenerator {
     private final TARDIS plugin;
     private final World world;
     private final int maxConcurrentChunks;
-    private final int overhangChunks;
     private final Queue<Long> chunkQueue = new ArrayDeque<>();
     private final AtomicInteger inFlight = new AtomicInteger(0);
     private final AtomicInteger completed = new AtomicInteger(0);
@@ -30,13 +29,11 @@ public class RegionPreGenerator {
      * @param plugin              TARDIS plugin instance
      * @param world               The target multi-region world
      * @param maxConcurrentChunks Max chunks generating simultaneously (recommended: 8 to 24 depending on CPU cores)
-     * @param overhangChunks      Extra chunks outside the playable border to generate for visual continuity (e.g., 2)
      */
-    public RegionPreGenerator(TARDIS plugin, World world, int maxConcurrentChunks, int overhangChunks) {
+    public RegionPreGenerator(TARDIS plugin, World world, int maxConcurrentChunks) {
         this.plugin = plugin;
         this.world = world;
         this.maxConcurrentChunks = maxConcurrentChunks;
-        this.overhangChunks = overhangChunks;
     }
 
     public void queueRegions() {
@@ -45,10 +42,10 @@ public class RegionPreGenerator {
         }
         chunkQueue.clear();
         for (PlayableRegion region : CompositeGrid.PLAYABLE) {
-            int minX = region.minChunkX() - overhangChunks;
-            int maxX = region.maxChunkX() + overhangChunks;
-            int minZ = region.minChunkZ() - overhangChunks;
-            int maxZ = region.maxChunkZ() + overhangChunks;
+            int minX = region.minChunkX();
+            int maxX = region.maxChunkX();
+            int minZ = region.minChunkZ();
+            int maxZ = region.maxChunkZ();
             // spiral or row-by-row queuing inside this region's bounds + overhang
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {

@@ -22,12 +22,12 @@ public class CompositeGrid {
 
     private static List<RegionBounds> makeRegions() {
         List<RegionBounds> regions = new ArrayList<>();
-        regions.add(new RegionBounds(0, 127, 0, 127, new GallifreyGenerator(TARDIS.plugin)));
+        regions.add(new RegionBounds(0, 127, 0, 127, new CaveGenerator()));
         regions.add(new RegionBounds(160, 287, 0, 127, new KarnGenerator(TARDIS.plugin)));
         regions.add(new RegionBounds(320, 447, 0, 127, new SiluriaGenerator(TARDIS.plugin)));
         regions.add(new RegionBounds(0, 127, 160, 287, new SkaroGenerator(TARDIS.plugin)));
         regions.add(new RegionBounds(160, 287, 160, 287, new TelosGenerator(TARDIS.plugin)));
-        regions.add(new RegionBounds(320, 447, 160, 287, new CaveGenerator()));
+        regions.add(new RegionBounds(320, 447, 160, 287, new GallifreyGenerator(TARDIS.plugin)));
         return regions;
     }
 
@@ -35,12 +35,12 @@ public class CompositeGrid {
 
     private static List<PlayableRegion> makePlayable() {
         List<PlayableRegion> playable = new ArrayList<>();
-        playable.add(new PlayableRegion("Gallifrey", 0, 127, 0, 127));
+        playable.add(new PlayableRegion("Caves", 0, 127, 0, 127));
         playable.add(new PlayableRegion("Karn", 160, 287, 0, 127));
         playable.add(new PlayableRegion("Siluria", 320, 447, 0, 127));
         playable.add(new PlayableRegion("Skaro", 0, 127, 160, 287));
         playable.add(new PlayableRegion("Telos", 160, 287, 160, 287));
-        playable.add(new PlayableRegion("Caves", 320, 447, 160, 287));
+        playable.add(new PlayableRegion("Gallifrey", 320, 447, 160, 287));
         return playable;
     }
 }

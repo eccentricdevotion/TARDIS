@@ -465,7 +465,7 @@ class TARDISListenerRegisterer {
         if (plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
             // 16 concurrent chunks, 2-chunk overhang outside the playable WorldBorder
             World whoniverse = plugin.getServer().getWorld(NamespacedKey.minecraft("whoniverse"));
-            RegionPreGenerator preGen = new RegionPreGenerator(plugin, whoniverse, 16, 2);
+            RegionPreGenerator preGen = new RegionPreGenerator(plugin, whoniverse, 16);
             preGen.queueRegions();
             preGen.start();
             // turn on region borders
