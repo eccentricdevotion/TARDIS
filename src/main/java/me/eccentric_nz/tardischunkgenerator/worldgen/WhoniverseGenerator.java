@@ -3,7 +3,6 @@ package me.eccentric_nz.tardischunkgenerator.worldgen;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.CompositeBlockPopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.RegionBounds;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BiomeProvider;
@@ -112,8 +111,8 @@ public class WhoniverseGenerator extends ChunkGenerator {
             @Override
             public @NotNull Biome getBiome(@NotNull WorldInfo info, int x, int y, int z) {
                 ChunkGenerator gen = getGeneratorOrVoid(x >> 4, z >> 4);
-                if (gen == voidGenerator || gen instanceof CaveGenerator) {
-                    return Biome.THE_VOID; // forces vanilla noise/surface/decorations to skip terrain & trees!
+                if (gen == voidGenerator) {
+                    return Biome.THE_VOID;
                 }
                 BiomeProvider provider = providerCache.get(gen);
                 return Objects.requireNonNullElseGet(provider, info::vanillaBiomeProvider).getBiome(info, x, y, z);
