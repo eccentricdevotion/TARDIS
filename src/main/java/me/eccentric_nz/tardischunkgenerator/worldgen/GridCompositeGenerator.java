@@ -1,13 +1,17 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen;
 
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.CompositeBlockPopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.CompositeGrid;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.RegionBounds;
 import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Biome;
+import org.bukkit.generator.BiomeProvider;
+import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 
 public class GridCompositeGenerator extends ChunkGenerator {
 
@@ -89,6 +93,40 @@ public class GridCompositeGenerator extends ChunkGenerator {
         if (gen.shouldGenerateCaves()) {
             gen.generateCaves(info, random, chunkX, chunkZ, data);
         }
+    }
+
+    @Override
+    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+        Map<ChunkGenerator, BiomeProvider> providerCache = new HashMap<>();
+        for (RegionBounds region : CompositeGrid.REGIONS) {
+            providerCache.computeIfAbsent(region.generator(), gen -> gen.getDefaultBiomeProvider(worldInfo));
+        }
+
+        return new BiomeProvider() {
+            @Override
+            public Biome getBiome(WorldInfo info, int x, int y, int z) {
+                int chunkX = x >> 4;
+                int chunkZ = z >> 4;
+                return getGenerator(chunkX, chunkZ)
+                        .map(providerCache::get)
+                        .map(bp -> bp.getBiome(info, x, y, z))
+                        .orElse(Biome.THE_VOID);
+            }
+
+            @Override
+            public List<Biome> getBiomes(WorldInfo info) {
+                return providerCache.values().stream()
+                        .filter(Objects::nonNull)
+                        .flatMap(bp -> bp.getBiomes(info).stream())
+                        .distinct()
+                        .toList();
+            }
+        };
+    }
+
+    @Override
+    public List<BlockPopulator> getDefaultPopulators(World world) {
+        return List.of(new CompositeBlockPopulator(world, this::getGenerator));
     }
 
     private void clearChunk(ChunkData data) {
