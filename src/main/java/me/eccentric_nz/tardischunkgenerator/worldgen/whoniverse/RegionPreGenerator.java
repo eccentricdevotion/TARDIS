@@ -93,6 +93,10 @@ public class RegionPreGenerator {
             }
             int chunkX = unpackX(key);
             int chunkZ = unpackZ(key);
+            if (world.isChunkGenerated(chunkX, chunkZ)) {
+                completed.incrementAndGet();
+                continue;
+            }
             inFlight.incrementAndGet();
             // paper async chunk generation; urgency=false keeps player chunk loading prioritized
             world.getChunkAtAsync(chunkX, chunkZ, true, false).whenComplete((_, throwable) -> {
@@ -134,7 +138,6 @@ public class RegionPreGenerator {
                 percent, done, totalChunks, chunksPerSec, etaSeconds / 60, etaSeconds % 60, inFlight.get()
         );
         plugin.getLogger().info(status);
-//        Bukkit.broadcast(Component.text(status, NamedTextColor.GRAY), "multiregion.admin");
     }
 
     // bit-packing helpers to store (chunkX, chunkZ) in a primitive long without allocating objects
