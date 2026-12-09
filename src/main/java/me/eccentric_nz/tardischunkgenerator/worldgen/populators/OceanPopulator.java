@@ -25,6 +25,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
@@ -35,7 +36,7 @@ public class OceanPopulator extends BlockPopulator {
     private final BlockData OBSIDIAN = Material.OBSIDIAN.createBlockData();
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull LimitedRegion limitedRegion) {
         int sx = chunkX * 16;
         int sy = 6;
         int sz = chunkZ * 16;

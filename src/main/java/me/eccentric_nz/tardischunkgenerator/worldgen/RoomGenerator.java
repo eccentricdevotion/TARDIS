@@ -26,6 +26,7 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Random;
@@ -38,7 +39,7 @@ public class RoomGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void generateBedrock(WorldInfo worldInfo, Random random, int x, int z, ChunkData chunkData) {
+    public void generateBedrock(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull ChunkData chunkData) {
             for (int bx = 0; bx < 16; bx++) {
                 for (int bz = 0; bz < 16; bz++) {
                     chunkData.setBlock(bx, 63, bz, Material.BEDROCK);
@@ -53,7 +54,7 @@ public class RoomGenerator extends ChunkGenerator {
      * @return a biome provider with just PLAINS
      */
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         return new TARDISVoidBiomeProvider();
     }
 
@@ -63,37 +64,7 @@ public class RoomGenerator extends ChunkGenerator {
     }
 
     @Override
-    public boolean shouldGenerateNoise() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateSurface() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateCaves() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateDecorations() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateMobs() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateStructures() {
-        return false;
-    }
-
-    @Override
-    public List<BlockPopulator> getDefaultPopulators(World world) {
+    public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new RoomPopulator(plugin));
         return populators;

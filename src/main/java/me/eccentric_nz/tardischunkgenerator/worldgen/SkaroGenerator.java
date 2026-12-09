@@ -26,6 +26,7 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -80,12 +81,12 @@ public class SkaroGenerator extends ChunkGenerator {
      * @return the Skaro biome provider
      */
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         return new SkaroBiomeProvider();
     }
 
     @Override
-    public List<BlockPopulator> getDefaultPopulators(World world) {
+    public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.SKARO, 4));
         populators.add(new SkaroStructurePopulator(plugin));

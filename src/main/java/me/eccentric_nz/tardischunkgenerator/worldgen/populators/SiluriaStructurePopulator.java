@@ -20,7 +20,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.schematic.SchematicGZip;
-import me.eccentric_nz.tardischunkgenerator.worldgen.SiluriaProcessData;
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.SiluriaProcessData;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.SiluriaStructureUtility;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TARDISLootTables;
 import net.minecraft.world.level.ChunkPos;
@@ -35,6 +35,7 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.bukkit.util.BlockVector;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.InputStream;
 import java.util.*;
@@ -51,7 +52,7 @@ public class SiluriaStructurePopulator extends BlockPopulator {
     }
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int x, int z, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull LimitedRegion limitedRegion) {
         Iterator<SiluriaProcessData> iterator = toProcess.iterator();
         while (iterator.hasNext()) {
             SiluriaProcessData xz = iterator.next();

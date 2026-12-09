@@ -26,11 +26,9 @@ import org.bukkit.TreeType;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.NavigableMap;
 import java.util.Random;
-import java.util.TreeMap;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class IslandBlockPopulator extends BlockPopulator {
 
@@ -39,7 +37,7 @@ public class IslandBlockPopulator extends BlockPopulator {
     private final WeightedChoice<Material> flora = new WeightedChoice<Material>().add(70, Material.SHORT_GRASS).add(10, Material.RED_TULIP).add(10, Material.OXEYE_DAISY).add(10, Material.CORNFLOWER);
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int x, int z, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull LimitedRegion limitedRegion) {
         if ((x == 0 && z == 0) || random.nextInt(1000) < 1) {
             // make an island
             // get a spiral

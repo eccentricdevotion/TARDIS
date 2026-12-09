@@ -18,6 +18,7 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 import org.bukkit.util.noise.PerlinNoiseGenerator;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Random;
@@ -25,7 +26,7 @@ import java.util.Random;
 public class CaveGenerator extends ChunkGenerator {
 
     @Override
-    public void generateNoise(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+    public void generateNoise(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
         NoiseSet noiseSet = NoiseCache.getNoiseSet(worldInfo.getSeed());
         int originX = chunkX << 4;
         int originZ = chunkZ << 4;
@@ -566,17 +567,17 @@ public class CaveGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void generateSurface(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+    public void generateSurface(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
         // terrain is fully generated in generateNoise()
     }
 
     @Override
-    public void generateBedrock(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+    public void generateBedrock(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
         // bedrock is intentionally generated during generateNoise() to preserve the ordering of the original generator
     }
 
     @Override
-    public void generateCaves(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+    public void generateCaves(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
         // custom cave carving is part of generateNoise().
     }
 
@@ -615,14 +616,14 @@ public class CaveGenerator extends ChunkGenerator {
     }
 
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         // null means Paper uses the world's normal vanilla biome provider.
         // We deliberately do not replace Minecraft's biome distribution.
         return null;
     }
 
     @Override
-    public List<BlockPopulator> getDefaultPopulators(World world) {
+    public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new CaveTreePopulator());
         populators.add(new VanillaOrePopulator());
@@ -634,7 +635,7 @@ public class CaveGenerator extends ChunkGenerator {
         return worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z);
     }
 
-    private void applyVanillaBiomeFeatures(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+    private void applyVanillaBiomeFeatures(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
         int originX = chunkX << 4;
         int originZ = chunkZ << 4;
         int minY = Math.max(chunkData.getMinHeight(), 4);

@@ -27,14 +27,16 @@ import org.bukkit.block.Biome;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
 public class CaveTreePopulator extends BlockPopulator {
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull LimitedRegion limitedRegion) {
         int attempts = 3;
+        int minY = worldInfo.getMinHeight();
         for (int i = 0; i < attempts; ++i) {
             int treeX = chunkX * 16 + random.nextInt(16);
             int treeZ = chunkZ * 16 + random.nextInt(16);
@@ -45,14 +47,22 @@ public class CaveTreePopulator extends BlockPopulator {
             }
             Material startBlock = limitedRegion.getType(treeX, treeY, treeZ);
             // find first air block
-            while (!startBlock.isAir()) {
+            while (!startBlock.isAir() && treeY > minY) {
                 treeY--;
                 startBlock = limitedRegion.getType(treeX, treeY, treeZ);
             }
+            // if we hit the bottom of the world without finding air, skip this attempt
+            if (treeY <= minY) {
+                continue;
+            }
             // find next solid block
-            while (startBlock.isAir() && treeY > 3) {
+            while (startBlock.isAir() && treeY > Math.max(minY, 3)) {
                 treeY--;
                 startBlock = limitedRegion.getType(treeX, treeY, treeZ);
+            }
+            // ensure we actually landed on a solid block above the floor
+            if (startBlock.isAir() || treeY <= minY) {
+                continue;
             }
             Biome biome = worldInfo.vanillaBiomeProvider().getBiome(worldInfo, treeX, treeY, treeZ);
             BiomeStyle biomeStyle = BiomeStyle.fromBiome(biome);

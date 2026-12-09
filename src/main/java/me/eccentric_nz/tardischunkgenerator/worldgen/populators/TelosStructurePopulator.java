@@ -35,6 +35,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.InputStream;
 import java.util.Random;
@@ -54,7 +55,7 @@ public class TelosStructurePopulator extends BlockPopulator {
     }
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int x, int z, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull LimitedRegion limitedRegion) {
         // get a chunk position
         if (isFeatureChunk(worldInfo.getSeed(), x, z)) {
             int xx = x * 16;

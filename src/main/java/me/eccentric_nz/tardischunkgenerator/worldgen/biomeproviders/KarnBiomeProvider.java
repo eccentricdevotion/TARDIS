@@ -19,18 +19,19 @@ package me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class KarnBiomeProvider extends BiomeProvider {
 
     @Override
-    public Biome getBiome(WorldInfo worldInfo, int x, int y, int z) {
+    public @NotNull Biome getBiome(@NotNull WorldInfo worldInfo, int x, int y, int z) {
         return Biome.DESERT;
     }
 
     @Override
-    public List<Biome> getBiomes(WorldInfo worldInfo) {
+    public @NotNull List<Biome> getBiomes(@NotNull WorldInfo worldInfo) {
         return List.of(Biome.DESERT);
     }
 }
