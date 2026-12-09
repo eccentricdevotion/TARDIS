@@ -17,7 +17,6 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.caves;
 
 import org.bukkit.Material;
-import org.bukkit.block.Biome;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
 import org.bukkit.generator.WorldInfo;
 
@@ -31,7 +30,7 @@ import org.bukkit.generator.WorldInfo;
  */
 public final class DramaticBiomeGenerator {
 
-    public static void generate(WorldInfo worldInfo, ChunkData chunkData, int chunkX, int chunkZ, NoiseSet noise) {
+    public static void generate(WorldInfo worldInfo, ChunkData chunkData, int chunkX, int chunkZ, NoiseSet noise, BiomeStyle[][] columnStyles) {
         int originX = chunkX << 4;
         int originZ = chunkZ << 4;
         int minY = Math.max(chunkData.getMinHeight(), 4);
@@ -41,8 +40,7 @@ public final class DramaticBiomeGenerator {
             for (int z = 0; z < 16; z++) {
                 int wx = originX + x;
                 int wz = originZ + z;
-                Biome biome = worldInfo.vanillaBiomeProvider().getBiome(worldInfo, wx, 64, wz);
-                BiomeStyle style = BiomeStyle.fromBiome(biome);
+                BiomeStyle style = columnStyles[x][z];
                 if (!isDramatic(style)) {
                     continue;
                 }
@@ -310,13 +308,15 @@ public final class DramaticBiomeGenerator {
         return switch (style) {
             // very large vertical space: intentionally compatible with tall trees produced later by CaveTreePopulator
             case JUNGLE -> new ChamberShape(77 + flood * 8, 31 + variation * 10, false, 0, drift, strength);
-            case OCEAN, COLD_OCEAN, WARM_OCEAN -> new ChamberShape(58 + flood * 5, 34 + variation * 12, true, 46 + flood * 4, drift, strength);
+            case OCEAN, COLD_OCEAN, WARM_OCEAN ->
+                    new ChamberShape(58 + flood * 5, 34 + variation * 12, true, 46 + flood * 4, drift, strength);
             case SWAMP -> new ChamberShape(61 + flood * 6, 26 + variation * 8, true, 57 + flood * 5, drift, strength);
             case MUSHROOM -> new ChamberShape(76, 35 + variation * 10, false, 0, drift, strength);
             case FROZEN, SNOWY -> new ChamberShape(72, 31 + variation * 9, false, 0, drift, strength);
             case SCULK -> new ChamberShape(54, 28 + variation * 9, false, 0, drift, strength);
             case DESERT, BADLANDS -> new ChamberShape(69 + flood * 5, 24 + variation * 7, false, 0, drift, strength);
-            case TAIGA, FOREST, LUSH, CHERRY, PALE, DRIPSTONE -> new ChamberShape(75 + flood * 5, 27 + variation * 9, false, 0, drift, strength);
+            case TAIGA, FOREST, LUSH, CHERRY, PALE, DRIPSTONE ->
+                    new ChamberShape(75 + flood * 5, 27 + variation * 9, false, 0, drift, strength);
             default -> new ChamberShape(70, 23, false, 0, drift, strength);
         };
     }

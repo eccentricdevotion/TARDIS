@@ -568,7 +568,7 @@ public class CaveGenerator extends ChunkGenerator {
         // Carve large-scale biome regions after the ordinary cave pass.
         // The region generator uses absolute world coordinates, so chambers
         // continue across chunk boundaries instead of restarting per chunk.
-        DramaticBiomeGenerator.generate(worldInfo, chunkData, chunkX, chunkZ, noiseSet);
+        DramaticBiomeGenerator.generate(worldInfo, chunkData, chunkX, chunkZ, noiseSet, columnStyles);
 
         // Reinterpret exposed cave surfaces using the real vanilla biome map.
         // This happens after the cave/lava/special-feature passes so those

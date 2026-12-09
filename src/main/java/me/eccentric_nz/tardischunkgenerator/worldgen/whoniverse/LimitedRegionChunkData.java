@@ -65,7 +65,7 @@ public class LimitedRegionChunkData implements ChunkGenerator.ChunkData {
             for (int z = 0; z < 16; z++) {
                 int wz = originZ + z;
                 int vanillaTop = region.getHighestBlockYAt(wx, wz);
-                int topY = Math.max(vanillaTop, 130); // CaveGenerator builds up to Y=128
+                int topY = Math.clamp(vanillaTop, 130, maxY - 1); // CaveGenerator builds up to Y=128
                 for (int y = minY; y <= topY; y++) {
                     Material target = blocks[index(x, y, z)];
                     if (region.getType(wx, y, wz) != target) {
