@@ -268,7 +268,7 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.whoniverse.resource_pack", "default");
             planets_config.set("planets.whoniverse.gamemode", "SURVIVAL");
             planets_config.set("planets.whoniverse.time_travel", true);
-            planets_config.set("planets.whoniverse.world_type", "FLAT");
+            planets_config.set("planets.whoniverse.world_type", "NORMAL");
             planets_config.set("planets.whoniverse.environment", "NORMAL");
             planets_config.set("planets.whoniverse.generator", "TARDIS:whoniverse");
             planets_config.set("planets.whoniverse.spawn_other_mobs", true);
