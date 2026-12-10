@@ -1,13 +1,12 @@
 package me.eccentric_nz.TARDIS.brigadier;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.brigadier.suggestions.RegionSuggestions;
+import me.eccentric_nz.TARDIS.brigadier.arguments.RegionTypeArgument;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.RegionPreGenerator;
@@ -39,14 +38,12 @@ public final class PreGenCommandNode {
                                 .executes(ctx -> startAll(ctx, regionPreGenerator)))
                         .then(Commands.literal("stop")
                                 .executes(ctx -> stop(ctx, regionPreGenerator)))
-                        .then(Commands.argument("region", StringArgumentType.word())
-                                .suggests(RegionSuggestions::get)
+                        .then(Commands.argument("region", new RegionTypeArgument())
                                 .executes(ctx -> startRegion(ctx, regionPreGenerator)))
                 )
                 .then(Commands.literal("tp")
                         .requires(source -> source.getSender() instanceof Player)
-                        .then(Commands.argument("region", StringArgumentType.word())
-                                .suggests(RegionSuggestions::get)
+                        .then(Commands.argument("region", new RegionTypeArgument())
                                 .executes(ctx -> teleportToRegion(ctx, world)))
                 )
                 .build();
@@ -60,7 +57,7 @@ public final class PreGenCommandNode {
             plugin.getMessenger().message(player, TardisModule.TARDIS, "Whoniverse world is not loaded!");
             return 0;
         }
-        String name = StringArgumentType.getString(ctx, "region");
+        String name = ctx.getArgument("region", String.class);
         Optional<PlayableRegion> regionOpt = RegionPreGenerator.findRegion(name);
         if (regionOpt.isEmpty()) {
             plugin.getMessenger().message(player, TardisModule.TARDIS, "Unknown region: " + name);
@@ -125,7 +122,7 @@ public final class PreGenCommandNode {
             plugin.getMessenger().message(sender, TardisModule.TARDIS, "Pre-generation is already running. Use '/whoniverse pregen stop' first.");
             return 0;
         }
-        String name = StringArgumentType.getString(ctx, "region");
+        String name = ctx.getArgument("region", String.class);
         Optional<PlayableRegion> regionOpt = RegionPreGenerator.findRegion(name);
         if (regionOpt.isEmpty()) {
             plugin.getMessenger().message(sender, TardisModule.TARDIS, "Unknown region: " + name);
