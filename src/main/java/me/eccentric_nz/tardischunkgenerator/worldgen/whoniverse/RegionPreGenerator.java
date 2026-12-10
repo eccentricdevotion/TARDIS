@@ -8,6 +8,8 @@ import org.bukkit.World;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -19,11 +21,13 @@ public class RegionPreGenerator {
     private final int maxConcurrentChunks;
     private final Queue<Long> chunkQueue = new ArrayDeque<>();
     private final AtomicInteger inFlight = new AtomicInteger(0);
-    private final AtomicInteger completed = new AtomicInteger(0);
+    private final AtomicInteger generated = new AtomicInteger(0);
+    private final AtomicInteger skipped = new AtomicInteger(0);
     private final AtomicBoolean running = new AtomicBoolean(false);
     private int totalChunks = 0;
     private long startTimeMillis = 0;
     private BukkitTask progressTask;
+    private String activeLabel = "All Regions";
 
     /**
      * @param plugin              TARDIS plugin instance
@@ -36,19 +40,36 @@ public class RegionPreGenerator {
         this.maxConcurrentChunks = maxConcurrentChunks;
     }
 
-    public void queueRegions() {
+    public static Optional<PlayableRegion> findRegion(String name) {
+        for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+            if (region.id().equalsIgnoreCase(name)) {
+                return Optional.of(region);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public boolean isRunning() {
+        return running.get();
+    }
+
+    public void queueAllRegions() {
+        queueRegions(CompositeGrid.PLAYABLE, "All Regions");
+    }
+
+    public void queueSingleRegion(PlayableRegion region) {
+        queueRegions(List.of(region), region.id());
+    }
+
+    private void queueRegions(List<PlayableRegion> regions, String label) {
         if (running.get()) {
             throw new IllegalStateException("Pre-generation is already running!");
         }
         chunkQueue.clear();
-        for (PlayableRegion region : CompositeGrid.PLAYABLE) {
-            int minX = region.minChunkX();
-            int maxX = region.maxChunkX();
-            int minZ = region.minChunkZ();
-            int maxZ = region.maxChunkZ();
-            // spiral or row-by-row queuing inside this region's bounds + overhang
-            for (int x = minX; x <= maxX; x++) {
-                for (int z = minZ; z <= maxZ; z++) {
+        this.activeLabel = label;
+        for (PlayableRegion region : regions) {
+            for (int x = region.minChunkX(); x <= region.maxChunkX(); x++) {
+                for (int z = region.minChunkZ(); z <= region.maxChunkZ(); z++) {
                     chunkQueue.add(packChunkKey(x, z));
                 }
             }
@@ -61,11 +82,14 @@ public class RegionPreGenerator {
             plugin.getLogger().warning("No chunks queued for pre-generation.");
             return;
         }
-        if (!running.compareAndSet(false, true)) return;
-        completed.set(0);
+        if (!running.compareAndSet(false, true)) {
+            return;
+        }
+        generated.set(0);
+        skipped.set(0);
         inFlight.set(0);
         startTimeMillis = System.currentTimeMillis();
-        plugin.getLogger().info("Starting async pre-generation of " + totalChunks + " chunks...");
+        plugin.getLogger().info("Starting async pre-generation for [" + activeLabel + "] (" + totalChunks + " chunks)...");
         // log progress & save periodically every 5 seconds (100 ticks)
         progressTask = Bukkit.getScheduler().runTaskTimer(plugin, this::reportProgress, 100L, 100L);
         // kick off initial batch on main thread
@@ -74,11 +98,13 @@ public class RegionPreGenerator {
 
     public void stop() {
         running.set(false);
+        chunkQueue.clear();
         if (progressTask != null) {
             progressTask.cancel();
             progressTask = null;
         }
-        plugin.getLogger().info("Pre-generation stopped at " + completed.get() + "/" + totalChunks + " chunks.");
+        int processed = generated.get() + skipped.get();
+        plugin.getLogger().info("Pre-generation stopped at " + processed + "/" + totalChunks + " chunks.");
     }
 
     private void pumpQueue() {
@@ -94,14 +120,14 @@ public class RegionPreGenerator {
             int chunkX = unpackX(key);
             int chunkZ = unpackZ(key);
             if (world.isChunkGenerated(chunkX, chunkZ)) {
-                completed.incrementAndGet();
+                skipped.incrementAndGet();
                 continue;
             }
             inFlight.incrementAndGet();
             // paper async chunk generation; urgency=false keeps player chunk loading prioritized
             world.getChunkAtAsync(chunkX, chunkZ, true, false).whenComplete((_, throwable) -> {
                 inFlight.decrementAndGet();
-                completed.incrementAndGet();
+                generated.incrementAndGet();
                 if (throwable != null) {
                     plugin.getLogger().warning("Failed generating chunk (" + chunkX + ", " + chunkZ + "): " + throwable.getMessage());
                 }
@@ -117,9 +143,11 @@ public class RegionPreGenerator {
                 progressTask.cancel();
             }
             long elapsedSec = (System.currentTimeMillis() - startTimeMillis) / 1000L;
-            String doneMsg = String.format("Pre-generation complete! %d chunks generated in %ds.", totalChunks, elapsedSec);
+            String doneMsg = String.format(
+                    "Pre-generation complete [%s]! Generated: %d | Skipped: %d | Time: %ds",
+                    activeLabel, generated.get(), skipped.get(), elapsedSec
+            );
             plugin.getLogger().info(doneMsg);
-            Bukkit.broadcast(Component.text(doneMsg, NamedTextColor.GREEN), "multiregion.admin");
         }
     }
 
@@ -127,15 +155,17 @@ public class RegionPreGenerator {
         if (!running.get()) {
             return;
         }
-        int done = completed.get();
+        int genCount = generated.get();
+        int skipCount = skipped.get();
+        int done = genCount + skipCount;
         double percent = (done * 100.0) / totalChunks;
         long elapsedMs = Math.max(1, System.currentTimeMillis() - startTimeMillis);
-        double chunksPerSec = (done * 1000.0) / elapsedMs;
+        double chunksPerSec = (genCount * 1000.0) / elapsedMs;
         long remainingChunks = totalChunks - done;
         long etaSeconds = chunksPerSec > 0 ? (long) (remainingChunks / chunksPerSec) : 0;
         String status = String.format(
-                "<PreGen> %.1f%% (%d/%d) | Speed: %.1f chunks/s | ETA: %dm %ds | In-Flight: %d",
-                percent, done, totalChunks, chunksPerSec, etaSeconds / 60, etaSeconds % 60, inFlight.get()
+                "[PreGen:%s] %.1f%% (%d/%d) | New: %d | Skipped: %d | Speed: %.1f/s | ETA: %dm %ds",
+                activeLabel, percent, done, totalChunks, genCount, skipCount, chunksPerSec, etaSeconds / 60, etaSeconds % 60
         );
         plugin.getLogger().info(status);
     }

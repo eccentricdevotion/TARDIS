@@ -463,11 +463,11 @@ class TARDISListenerRegisterer {
             }
         }
         if (plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
-            // 16 concurrent chunks, 2-chunk overhang outside the playable WorldBorder
+//            // 16 concurrent chunks, 2-chunk overhang outside the playable WorldBorder
             World whoniverse = plugin.getServer().getWorld(NamespacedKey.minecraft("whoniverse"));
-            RegionPreGenerator preGen = new RegionPreGenerator(plugin, whoniverse, 16);
-            preGen.queueRegions();
-            preGen.start();
+//            RegionPreGenerator preGen = new RegionPreGenerator(plugin, whoniverse, 16);
+//            preGen.queueAllRegions();
+//            preGen.start();
             // turn on region borders
             plugin.getPM().registerEvents(new RegionBorderManager(whoniverse), plugin);
             // inject packet interceptor into every player's Netty pipeline when they connect
