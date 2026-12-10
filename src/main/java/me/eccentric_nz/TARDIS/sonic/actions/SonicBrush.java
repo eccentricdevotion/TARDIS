@@ -42,7 +42,7 @@ public class SonicBrush {
                 int dusted = brushable.getDusted() + 1;
                 BrushableBlock bb = (BrushableBlock) b.getState();
                 ItemStack is = bb.getItem();
-                if (dusted == 1 && (is == null || is.getType() == Material.AIR)) {
+                if (dusted == 1 && is.isEmpty()) {
                     LootTable table = bb.getLootTable();
                     if (table != null) {
                         // generate loot
