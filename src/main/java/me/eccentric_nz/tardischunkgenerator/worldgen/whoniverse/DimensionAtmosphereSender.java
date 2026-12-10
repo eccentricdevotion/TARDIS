@@ -14,7 +14,6 @@ import net.minecraft.world.level.dimension.DimensionType;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
-import java.io.IOException;
 import java.util.Optional;
 
 public class DimensionAtmosphereSender {
@@ -33,42 +32,39 @@ public class DimensionAtmosphereSender {
             Identifier fakeDimensionId
     ) {
         ServerPlayer nmsPlayer = ((CraftPlayer) player).getHandle();
-        try (ServerLevel level = nmsPlayer.level()) {
-            // look up the desired DimensionType Holder from the server's registry
-            Registry<DimensionType> dimRegistry = level.registryAccess().lookup(Registries.DIMENSION_TYPE).get();
-            Holder<DimensionType> targetTypeHolder = dimRegistry.getOrThrow(dimensionTypeKey);
-            // create a fake Level ResourceKey so the client triggers a renderer/skybox swap
-            ResourceKey<Level> fakeLevelKey = ResourceKey.create(Registries.DIMENSION, fakeDimensionId);
-            // build CommonPlayerSpawnInfo with the faked DimensionType & fake Level key
-            CommonPlayerSpawnInfo spawnInfo = new CommonPlayerSpawnInfo(
-                    targetTypeHolder,
-                    fakeLevelKey,
-                    nmsPlayer.gameMode.getGameModeForPlayer(),
-                    nmsPlayer.gameMode.getPreviousGameModeForPlayer() != null ? Optional.of(nmsPlayer.gameMode.getPreviousGameModeForPlayer()) : Optional.empty(),
-                    level.isFlat(),
-                    nmsPlayer.getLastDeathLocation(),
-                    nmsPlayer.getPortalCooldown(),
-                    level.getSeaLevel()
-            );
-            // send the respawn packet (KEEP_ALL_DATA preserves inventory, XP, health, and attributes)
-            ClientboundRespawnPacket respawnPacket = new ClientboundRespawnPacket(
-                    spawnInfo,
-                    ClientboundRespawnPacket.KEEP_ALL_DATA
-            );
-            nmsPlayer.connection.send(respawnPacket);
-            // resync player state & resend chunks around the player (since client clears chunks on dimension swap)
-            nmsPlayer.onUpdateAbilities();
-            player.updateInventory();
-            nmsPlayer.connection.teleport(
-                    player.getLocation().getX(),
-                    player.getLocation().getY(),
-                    player.getLocation().getZ(),
-                    player.getLocation().getYaw(),
-                    player.getLocation().getPitch()
-            );
-            level.getChunkSource().move(nmsPlayer);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        ServerLevel level = nmsPlayer.level();
+        // look up the desired DimensionType Holder from the server's registry
+        Registry<DimensionType> dimRegistry = level.registryAccess().lookup(Registries.DIMENSION_TYPE).get();
+        Holder<DimensionType> targetTypeHolder = dimRegistry.getOrThrow(dimensionTypeKey);
+        // create a fake Level ResourceKey so the client triggers a renderer/skybox swap
+        ResourceKey<Level> fakeLevelKey = ResourceKey.create(Registries.DIMENSION, fakeDimensionId);
+        // build CommonPlayerSpawnInfo with the faked DimensionType & fake Level key
+        CommonPlayerSpawnInfo spawnInfo = new CommonPlayerSpawnInfo(
+                targetTypeHolder,
+                fakeLevelKey,
+                nmsPlayer.gameMode.getGameModeForPlayer(),
+                nmsPlayer.gameMode.getPreviousGameModeForPlayer() != null ? Optional.of(nmsPlayer.gameMode.getPreviousGameModeForPlayer()) : Optional.empty(),
+                level.isFlat(),
+                nmsPlayer.getLastDeathLocation(),
+                nmsPlayer.getPortalCooldown(),
+                level.getSeaLevel()
+        );
+        // send the respawn packet (KEEP_ALL_DATA preserves inventory, XP, health, and attributes)
+        ClientboundRespawnPacket respawnPacket = new ClientboundRespawnPacket(
+                spawnInfo,
+                ClientboundRespawnPacket.KEEP_ALL_DATA
+        );
+        nmsPlayer.connection.send(respawnPacket);
+        // resync player state & resend chunks around the player (since client clears chunks on dimension swap)
+        nmsPlayer.onUpdateAbilities();
+        player.updateInventory();
+        nmsPlayer.connection.teleport(
+                player.getLocation().getX(),
+                player.getLocation().getY(),
+                player.getLocation().getZ(),
+                player.getLocation().getYaw(),
+                player.getLocation().getPitch()
+        );
+        level.getChunkSource().move(nmsPlayer);
     }
 }
