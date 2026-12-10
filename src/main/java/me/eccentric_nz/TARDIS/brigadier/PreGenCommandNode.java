@@ -57,7 +57,7 @@ public final class PreGenCommandNode {
             return 0;
         }
         if (world == null) {
-            plugin.getMessenger().message(player, TardisModule.TARDIS, "Whoniverse world is not loaded.");
+            plugin.getMessenger().message(player, TardisModule.TARDIS, "Whoniverse world is not loaded!");
             return 0;
         }
         String name = StringArgumentType.getString(ctx, "region");
@@ -101,6 +101,10 @@ public final class PreGenCommandNode {
 
     private int startAll(CommandContext<CommandSourceStack> ctx, RegionPreGenerator preGenerator) {
         CommandSender sender = ctx.getSource().getSender();
+        if (!plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
+            plugin.getMessenger().message(sender, TardisModule.TARDIS, "Whoniverse world is not loaded!");
+            return 0;
+        }
         if (preGenerator.isRunning()) {
             plugin.getMessenger().message(sender, TardisModule.TARDIS, "Pre-generation is already running. Use '/whoniverse pregen stop' first.");
             return 0;
@@ -113,6 +117,10 @@ public final class PreGenCommandNode {
 
     private int startRegion(CommandContext<CommandSourceStack> ctx, RegionPreGenerator preGenerator) {
         CommandSender sender = ctx.getSource().getSender();
+        if (!plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
+            plugin.getMessenger().message(sender, TardisModule.TARDIS, "Whoniverse world is not loaded!");
+            return 0;
+        }
         if (preGenerator.isRunning()) {
             plugin.getMessenger().message(sender, TardisModule.TARDIS, "Pre-generation is already running. Use '/whoniverse pregen stop' first.");
             return 0;
