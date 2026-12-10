@@ -28,6 +28,7 @@ import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 import io.papermc.paper.command.brigadier.argument.CustomArgumentType;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemRegistry;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 import java.util.Set;
@@ -41,12 +42,12 @@ public class DisplayItemArgumentType implements CustomArgumentType<String, Strin
     private final Set<String> TDIS = TARDISDisplayItemRegistry.getBY_NAME().keySet();
 
     @Override
-    public String parse(StringReader reader) {
+    public @NotNull String parse(@NotNull StringReader reader) {
         return "";
     }
 
     @Override
-    public <S> String parse(StringReader reader, S source) throws CommandSyntaxException {
+    public <S> @NotNull String parse(StringReader reader, @NotNull S source) throws CommandSyntaxException {
         String input = reader.readUnquotedString();
         if (!TDIS.contains(input)) {
             throw ERROR_INVALID_TDI.create();
@@ -55,12 +56,12 @@ public class DisplayItemArgumentType implements CustomArgumentType<String, Strin
     }
 
     @Override
-    public ArgumentType<String> getNativeType() {
+    public @NotNull ArgumentType<String> getNativeType() {
         return StringArgumentType.word();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public @NotNull <S> CompletableFuture<Suggestions> listSuggestions(@NotNull CommandContext<S> context, SuggestionsBuilder builder) {
         TDIS.stream()
                 .filter(t -> t.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
                 .forEach(builder::suggest);

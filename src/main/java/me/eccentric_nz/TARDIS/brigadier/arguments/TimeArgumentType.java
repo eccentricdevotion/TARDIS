@@ -27,6 +27,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 import io.papermc.paper.command.brigadier.argument.CustomArgumentType;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 import java.util.Set;
@@ -44,12 +45,12 @@ public class TimeArgumentType implements CustomArgumentType<String, String> {
     );
 
     @Override
-    public String parse(StringReader reader) {
+    public @NotNull String parse(@NotNull StringReader reader) {
         return "";
     }
 
     @Override
-    public <S> String parse(StringReader reader, S source) throws CommandSyntaxException {
+    public <S> @NotNull String parse(StringReader reader, @NotNull S source) throws CommandSyntaxException {
         String input = reader.readUnquotedString();
         if (!TIMES.contains(input)) {
             throw ERROR_INVALID_TIME.create();
@@ -58,12 +59,12 @@ public class TimeArgumentType implements CustomArgumentType<String, String> {
     }
 
     @Override
-    public ArgumentType<String> getNativeType() {
+    public @NotNull ArgumentType<String> getNativeType() {
         return StringArgumentType.word();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public @NotNull <S> CompletableFuture<Suggestions> listSuggestions(@NotNull CommandContext<S> context, SuggestionsBuilder builder) {
         TIMES.stream()
                 .filter(t -> t.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
                 .forEach(builder::suggest);
