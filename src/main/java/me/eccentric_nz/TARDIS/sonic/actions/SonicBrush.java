@@ -18,7 +18,6 @@ package me.eccentric_nz.TARDIS.sonic.actions;
 
 import com.google.common.collect.Iterables;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.TARDISConstants;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
@@ -47,7 +46,7 @@ public class SonicBrush {
                     if (table != null) {
                         // generate loot
                         LootContext.Builder builder = new LootContext.Builder(b.getLocation());
-                        Collection<ItemStack> col = table.populateLoot(TARDISConstants.RANDOM, builder.build());
+                        Collection<ItemStack> col = table.populateLoot(builder.build());
                         if (!col.isEmpty()) {
                             is = Iterables.get(col, 0);
                             bb.setItem(is);
