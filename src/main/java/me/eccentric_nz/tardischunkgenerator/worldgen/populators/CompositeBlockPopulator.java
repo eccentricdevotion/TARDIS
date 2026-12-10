@@ -11,15 +11,15 @@ import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 
 public class CompositeBlockPopulator extends BlockPopulator {
 
-    private final Map<ChunkGenerator, List<BlockPopulator>> populatorCache = new HashMap<>();
+    private final Map<ChunkGenerator, List<BlockPopulator>> populatorCache = new ConcurrentHashMap<>();
     private final BiFunction<Integer, Integer, ChunkGenerator> generatorLookup;
 
     public CompositeBlockPopulator(BiFunction<Integer, Integer, ChunkGenerator> generatorLookup) {
