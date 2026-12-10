@@ -181,6 +181,11 @@ tasks {
             filter<ReplaceTokens>("tokens" to mapOf("buildNumber" to buildNumber))
         }
     }
+    withType<JavaCompile>().configureEach {
+        if (project.hasProperty("lint")) {
+            options.compilerArgs.add("-Xlint:deprecation")
+        }
+    }
 }
 
 // Helper methods

@@ -46,7 +46,7 @@ public class SonicBrush {
                     LootTable table = bb.getLootTable();
                     if (table != null) {
                         // generate loot
-                        LootContext.Builder builder = new LootContext.Builder(b.getLocation()).killer(p);
+                        LootContext.Builder builder = new LootContext.Builder(b.getLocation());
                         Collection<ItemStack> col = table.populateLoot(TARDISConstants.RANDOM, builder.build());
                         if (!col.isEmpty()) {
                             is = Iterables.get(col, 0);
