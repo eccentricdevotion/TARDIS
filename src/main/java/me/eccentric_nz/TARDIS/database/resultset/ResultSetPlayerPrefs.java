@@ -136,7 +136,13 @@ public class ResultSetPlayerPrefs {
                     artronLevel = rs.getInt("artron_level");
                     language = rs.getString("language");
                     wall = rs.getString("wall");
+                    if (rs.wasNull()) {
+                        wall = "ORANGE_WOOL";
+                    }
                     floor = rs.getString("floor");
+                    if (rs.wasNull()) {
+                        floor = "LIGHT_GRAY_WOOL";
+                    }
                     siegeWall = rs.getString("siege_wall");
                     siegeFloor = rs.getString("siege_floor");
                     buildOn = rs.getBoolean("build_on");
