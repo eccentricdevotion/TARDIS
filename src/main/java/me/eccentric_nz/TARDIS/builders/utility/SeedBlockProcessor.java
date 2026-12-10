@@ -23,10 +23,7 @@ import me.eccentric_nz.TARDIS.achievement.TARDISAchievementFactory;
 import me.eccentric_nz.TARDIS.api.event.TARDISCreationEvent;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.builders.exterior.BuildData;
-import me.eccentric_nz.TARDIS.builders.interior.Fade;
-import me.eccentric_nz.TARDIS.builders.interior.InteriorBuildRunnable;
-import me.eccentric_nz.TARDIS.builders.interior.TARDISBuildData;
-import me.eccentric_nz.TARDIS.builders.interior.TARDISInteriorPositioning;
+import me.eccentric_nz.TARDIS.builders.interior.*;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.database.data.Current;
 import me.eccentric_nz.TARDIS.database.resultset.*;
@@ -245,7 +242,10 @@ public class SeedBlockProcessor {
                 if (chunkworld != null) {
                     plugin.getPM().callEvent(new TARDISCreationEvent(player, lastInsertId, location));
                     if (schm.getPermission().equals("fade")) {
-                        new Fade(plugin, seed.getVariant(), location, lastInsertId, player).build(true);
+                        // get the correct location! the current one is the seed block location
+                        int[] coords = FadeStartLocation.get(plugin, slot, lastInsertId);
+                        Location interior = new Location(chunkworld, coords[0], schm.getStartY(), coords[1]);
+                        new Fade(plugin, seed.getVariant(), interior, lastInsertId, player).build(true);
                     } else {
                         InteriorBuildRunnable builder = new InteriorBuildRunnable(plugin, schm, chunkworld, lastInsertId, player, wall_type, floor_type, slot);
                         int task = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, builder, 1L, 3L);
