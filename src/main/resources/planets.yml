@@ -15,7 +15,9 @@ planets:
     gamerules:
       advance_weather: false
       advance_time: false
+      spawn_wandering_traders: false
       spawn_wardens: false
+      spawn_phantoms: false
     allow_portals: false
     alias: TimeVortex
     icon: CRYING_OBSIDIAN
