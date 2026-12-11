@@ -22,22 +22,6 @@
     "minecraft:wake_up_from_sleep": 0
   },
   "tracks": {
-    "minecraft:gameplay/baby_villager_activity": {
-      "keyframes": [
-        {
-          "ticks": 6500,
-          "value": "minecraft:play"
-        }
-      ]
-    },
-    "minecraft:gameplay/villager_activity": {
-      "keyframes": [
-        {
-          "ticks": 6500,
-          "value": "minecraft:work"
-        }
-      ]
-    },
     "minecraft:audio/firefly_bush_sounds": {
       "keyframes": [
         {
