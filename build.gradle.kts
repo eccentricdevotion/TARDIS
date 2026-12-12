@@ -117,7 +117,7 @@ dependencies {
     compileOnly("nl.rutgerkok:blocklocker:1.13") {
         isTransitive = false
     }
-    compileOnly("com.griefcraft:lwc:2.4.2") {
+    compileOnly("com.griefcraft:lwc:2.5.0") {
         isTransitive = false
     }
     compileOnly("com.github.retrooper:packetevents-api:2.13.0") {
