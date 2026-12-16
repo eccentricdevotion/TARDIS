@@ -45,6 +45,7 @@ public class SonicBrush {
                     LootTable table = bb.getLootTable();
                     if (table != null) {
                         // generate loot
+                        @SuppressWarnings("deprecation")
                         LootContext.Builder builder = new LootContext.Builder(b.getLocation());
                         Collection<ItemStack> col = table.populateLoot(builder.build());
                         if (!col.isEmpty()) {
