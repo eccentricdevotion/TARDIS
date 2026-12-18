@@ -14,7 +14,6 @@ planets:
     generator: TARDIS:void
     gamerules:
       advance_weather: false
-      advance_time: false
       spawn_wardens: false
     allow_portals: false
     alias: TimeVortex
@@ -130,7 +129,6 @@ planets:
     gamerules:
       spawn_wandering_traders: false
       spawn_patrols: false
-      advance_time: false
     allow_portals: false
     alias: Telos
     icon: PACKED_ICE
