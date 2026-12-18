@@ -85,7 +85,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.4.build.+")
+    paperweight.paperDevBundle("26.4.1.build.+")
     compileOnly("com.sk89q.worldedit:worldedit-core:7.4.7-SNAPSHOT") {
         isTransitive = false
     }
@@ -202,10 +202,8 @@ fun latestCommitMessage(): Provider<String> {
 // Map the changelog lazily and handle fallback logic
 // Prevents empty changelog 400 errors
 val changelogProvider: Provider<String> = latestCommitMessage().map { msg ->
-    if (msg.isNullOrBlank()) {
-        "Development snapshot build for version \${project.version}"
-    } else {
-        msg
+    msg.ifBlank {
+        $$"Development snapshot build for version ${project.version}"
     }
 }
 
