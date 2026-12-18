@@ -123,7 +123,6 @@ public class RandomDestinationAction {
             environment = "NORMAL";
         }
         if (repeaters[0] == 3) { // third position - nether
-            environment = "NORMAL";
             if (!plugin.getConfig().getBoolean("travel.nether")) {  // nether travel enabled
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "ANCIENT", "Nether");
                 return;
@@ -141,7 +140,6 @@ public class RandomDestinationAction {
             }
         }
         if (repeaters[0] == 4) { // last position - the end
-            environment = "NORMAL";
             if (!plugin.getConfig().getBoolean("travel.the_end")) {  // end travel enabled
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "ANCIENT", "End");
                 return;

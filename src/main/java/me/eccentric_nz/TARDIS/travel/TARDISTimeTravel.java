@@ -31,6 +31,8 @@ import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.utility.TARDISMaterials;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -42,6 +44,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 
@@ -360,7 +363,16 @@ public class TARDISTimeTravel {
             }
             default -> {
                 // Assume every non-nether/non-END world qualifies as NORMAL.
-                if (plugin.getPlanetsConfig().getBoolean("planets." + randworld.getKey().getKey() + ".false_nether")) {
+                if (randworld.getKey().getKey().equals("whoniverse")) {
+                    for (int n = 0; n < attempts; n++) {
+                        // choose a random region
+                        PlayableRegion region = CompositeGrid.PLAYABLE.get(TARDISConstants.RANDOM.nextInt(CompositeGrid.PLAYABLE.size()));
+                        Vector vector = WhoniverseFinder.getRandom(region);
+                        if (vector != null) {
+                           return new Location(randworld, vector.getBlockX(), vector.getBlockY(), vector.getBlockZ());
+                        }
+                    }
+                } else if (plugin.getPlanetsConfig().getBoolean("planets." + randworld.getKey().getKey() + ".false_nether")) {
                     for (int n = 0; n < attempts; n++) {
                         wherex = randomX(range, quarter, rx, ry, e, current);
                         wherez = randomZ(range, quarter, rz, ry, e, current);
