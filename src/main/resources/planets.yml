@@ -14,8 +14,9 @@ planets:
     generator: TARDIS:void
     gamerules:
       advance_weather: false
-      spawn_wandering_traders: false
       spawn_patrols: false
+      spawn_phantoms: false
+      spawn_wandering_traders: false
       spawn_wardens: false
     allow_portals: false
     alias: TimeVortex
@@ -34,8 +35,9 @@ planets:
       advance_weather: false
       advance_time: false
       show_advancement_messages: false
-      spawn_wandering_traders: false
       spawn_patrols: false
+      spawn_phantoms: false
+      spawn_wandering_traders: false
       spawn_wardens: false
     allow_portals: false
     alias: ZeroRoom
@@ -176,3 +178,22 @@ planets:
     allow_portals: true
     helmic_regulator_order: -1
     icon: SULFUR
+  whoniverse:
+    enabled: false
+    time_travel: true
+    false_nether: true
+    resource_pack: default
+    gamemode: SURVIVAL
+    world_type: NORMAL
+    environment: NORMAL
+    difficulty: NORMAL
+    generator: TARDIS:whoniverse
+    alias: Whoniverse
+    spawn_other_mobs: true
+    gamerules:
+      spawn_wandering_traders: false
+      spawn_patrols: false
+      spawn_wardens: false
+    allow_portals: true
+    helmic_regulator_order: -1
+    icon: CHISELED_SOULSHALE
