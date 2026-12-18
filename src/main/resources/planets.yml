@@ -14,10 +14,9 @@ planets:
     generator: TARDIS:void
     gamerules:
       advance_weather: false
-      advance_time: false
       spawn_wandering_traders: false
+      spawn_patrols: false
       spawn_wardens: false
-      spawn_phantoms: false
     allow_portals: false
     alias: TimeVortex
     icon: CRYING_OBSIDIAN
@@ -35,6 +34,8 @@ planets:
       advance_weather: false
       advance_time: false
       show_advancement_messages: false
+      spawn_wandering_traders: false
+      spawn_patrols: false
       spawn_wardens: false
     allow_portals: false
     alias: ZeroRoom
@@ -132,7 +133,6 @@ planets:
     gamerules:
       spawn_wandering_traders: false
       spawn_patrols: false
-      advance_time: false
     allow_portals: false
     alias: Telos
     icon: PACKED_ICE
