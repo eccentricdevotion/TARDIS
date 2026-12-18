@@ -220,6 +220,7 @@ public class TARDISUpdateListener implements Listener {
                     plugin.getQueryFactory().insertControl(id, 7, blockLocStr, secondary ? 1 : 0);
                     // add text to sign
                     Sign ks = (Sign) block.getState();
+                    ks.setWaxed(false);
                     SignSide front = ks.getSide(Side.FRONT);
                     front.line(0, Component.text(plugin.getSigns().getStringList("keyboard").getFirst()));
                     for (int i = 1; i < 4; i++) {
@@ -329,8 +330,8 @@ public class TARDISUpdateListener implements Listener {
                 // GENERATOR, DISPENSER, HANDBRAKE, ZERO, RELATIVITY_DIFFERENTIATOR
                 default -> plugin.getQueryFactory().insertControl(id, Control.getUPDATE_CONTROLS().get(updateable.getName()), blockLocStr, secondary ? 1 : 0);
             }
-            // wax any signs
-            if (Tag.SIGNS.isTagged(blockType)) {
+            // wax any signs, except the keyboard!
+            if (Tag.SIGNS.isTagged(blockType) && !updateable.equals(Updateable.KEYBOARD)) {
                 Sign s = (Sign) block.getState();
                 s.setWaxed(true);
                 s.update();
