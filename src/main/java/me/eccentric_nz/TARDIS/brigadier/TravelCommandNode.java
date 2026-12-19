@@ -34,12 +34,17 @@ import io.papermc.paper.registry.TypedKey;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.brigadier.arguments.AreasArgumentType;
+import me.eccentric_nz.TARDIS.brigadier.arguments.RegionTypeArgument;
 import me.eccentric_nz.TARDIS.commands.TARDISCommandHelper;
 import me.eccentric_nz.TARDIS.commands.travel.*;
 import me.eccentric_nz.TARDIS.commands.travel.cave.CaveCommand;
 import me.eccentric_nz.TARDIS.commands.travel.structure.StructureUtilities;
+import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.travel.WhoniverseFinder;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -347,7 +352,24 @@ public class TravelCommandNode {
                                 }
                             }
                             return Command.SINGLE_SUCCESS;
-                        }));
+                        }))
+                .then(Commands.literal("whoniverse")
+                        .requires(ctx -> plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled"))
+                        .then(Commands.argument("region", new RegionTypeArgument())
+                                .executes(ctx -> {
+                                    Player player = (Player) ctx.getSource().getSender();
+                                    int id = TravelUtilities.getId(plugin, player);
+                                    if (id > 0) {
+                                        String r = ctx.getArgument("region", String.class);
+                                        for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                                            if (region.id().equals(r)) {
+                                                // find travel location in region
+                                                WhoniverseFinder.setTravelLocation(plugin, player, region, id);
+                                            }
+                                        }
+                                    }
+                                    return Command.SINGLE_SUCCESS;
+                                })));
         return command.build();
     }
 }

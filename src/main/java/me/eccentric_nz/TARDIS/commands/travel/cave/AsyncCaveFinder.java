@@ -18,6 +18,7 @@ package me.eccentric_nz.TARDIS.commands.travel.cave;
 
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.utility.TARDISMaterials;
+import net.kyori.adventure.key.Key;
 import org.bukkit.*;
 
 import java.util.ArrayList;
@@ -59,6 +60,10 @@ public class AsyncCaveFinder {
         return findCaveIterative(location, maxChunkRadius, direction, 0);
     }
 
+    public static CompletableFuture<Location> getSafeCave(int chunkX, int chunkZ, COMPASS direction) {
+        return findCaveIterative(chunkX, chunkZ, direction, 0);
+    }
+
     private static CompletableFuture<Location> findCaveIterative(Location location, int chunkRadius, COMPASS direction, int attempt) {
         World world = location.getWorld();
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -81,6 +86,27 @@ public class AsyncCaveFinder {
             }
             // retry with a new random chunk iteration
             return findCaveIterative(location, chunkRadius, direction, attempt + 1);
+        });
+    }
+
+    private static CompletableFuture<Location> findCaveIterative(int randomX, int randomZ, COMPASS direction, int attempt) {
+        World world = Bukkit.getWorld(Key.key("whoniverse"));
+        // fetch chunk asynchronously
+        return world.getChunkAtAsync(randomX, randomZ).thenApply(chunk -> {
+            // capture lightweight chunk snapshot on the main thread (takes microsecond-level time)
+            return chunk.getChunkSnapshot(true, false, false);
+        }).thenApplyAsync(snapshot -> {
+            // scan the snapshot async
+            return scanSnapshotForCave(world, snapshot, direction);
+        }).thenCompose(optionalLoc -> {
+            if (optionalLoc != null) {
+                return CompletableFuture.completedFuture(optionalLoc);
+            }
+            // limit attempts to avoid infinite loops if no cave exists in the radius
+            if (attempt >= MAX_ATTEMPTS) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return CompletableFuture.completedFuture(null);
         });
     }
 
