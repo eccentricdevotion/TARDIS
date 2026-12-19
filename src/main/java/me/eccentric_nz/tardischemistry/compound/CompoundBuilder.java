@@ -18,6 +18,7 @@ package me.eccentric_nz.tardischemistry.compound;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.eccentric_nz.TARDIS.custommodels.keys.Whoniverse;
+import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -33,13 +34,13 @@ public class CompoundBuilder {
             case Charcoal -> is = ItemStack.of(Material.CHARCOAL, 1);
             case Rust -> {
                 is = ItemStack.of(Material.LAVA_BUCKET, 1);
-                is.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Rust Bucket"));
+                is.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Rust Bucket"));
                 is.setData(DataComponentTypes.ITEM_MODEL, Whoniverse.RUST_BUCKET.getKey());
             }
             case Sugar -> is = ItemStack.of(Material.SUGAR, 1);
             case Sulphuric_Acid -> {
                 is = ItemStack.of(Material.WATER_BUCKET, 1);
-                is.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Acid Bucket"));
+                is.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Acid Bucket"));
                 is.setData(DataComponentTypes.ITEM_MODEL, Whoniverse.ACID_BUCKET.getKey());
             }
             default -> {

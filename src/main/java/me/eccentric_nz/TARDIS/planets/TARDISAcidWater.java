@@ -17,10 +17,12 @@
 package me.eccentric_nz.TARDIS.planets;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
+import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -238,10 +240,16 @@ public class TARDISAcidWater implements Listener {
         Material type = event.getBlockClicked().getType();
         ItemStack bucket = event.getItemStack();
         if (type.equals(Material.WATER)) {
-            bucket.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Acid Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Acid Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                    .addString("Acid Bucket")
+                    .build());
         }
         if (type.equals(Material.LAVA)) {
-            bucket.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Rust Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Rust Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                    .addString("Rust Bucket")
+                    .build());
         }
         p.updateInventory();
     }

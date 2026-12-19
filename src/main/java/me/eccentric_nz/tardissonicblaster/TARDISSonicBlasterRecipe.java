@@ -47,7 +47,9 @@ public class TARDISSonicBlasterRecipe {
         // blaster battery
         ItemStack battery = ItemStack.of(Material.BUCKET, 1);
         battery.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Blaster Battery"));
-//        battery.setData(DataComponentTypes.ITEM_MODEL, RecipeItem.BLASTER_BATTERY.getModel());
+        battery.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addString("Blaster Battery")
+                .build());
         NamespacedKey batteryKey = new NamespacedKey(plugin, "blaster_battery");
         ShapedRecipe bbr = new ShapedRecipe(batteryKey, battery);
         bbr.shape("-S-", "-R-", "-B-");
@@ -70,6 +72,10 @@ public class TARDISSonicBlasterRecipe {
         sbr.shape("DTD", "TST", "EBE");
         ItemStack exact = ItemStack.of(Material.GLOWSTONE_DUST, 1);
         exact.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Sonic Oscillator"));
+        exact.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addFloats(CircuitVariant.SONIC.getFloats())
+                .addString("Sonic Oscillator")
+                .build());
         CustomModelData ecomponent = CustomModelData.customModelData()
                 .addFloats(CircuitVariant.SONIC.getFloats())
                 .build();
