@@ -154,7 +154,7 @@ public class GallifreyStructurePopulator extends BlockPopulator {
                                 if (level == 0) {
                                     // place red sand under block if it is AIR
                                     int yy = y - 1;
-                                    while (limitedRegion.getType(x, yy, z).isAir() || limitedRegion.getType(x, yy, z).equals(Material.WATER)) {
+                                    while (yy > limitedRegion.getWorld().getMinHeight() && limitedRegion.getType(x, yy, z).isAir() || limitedRegion.getType(x, yy, z).equals(Material.WATER)) {
                                         limitedRegion.setType(x, yy, z, Material.RED_SAND);
                                         yy--;
                                     }
