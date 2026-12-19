@@ -381,7 +381,7 @@ public class ComponentCommand {
                     // + 5 torch
                     writeFile(sender, "torch", Features.ANGEL_OF_LIBERTY_TORCH.getKey().getKey(), "Liberty Torch");
                 }
-                case "Clawrantula" -> {
+                case "Clawrantular" -> {
                     material = "iron_nugget";
                     key = Features.CLAWRANTULAR_HEAD.getKey();
                     // + 7, 8 left, right claws
