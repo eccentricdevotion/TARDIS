@@ -66,6 +66,9 @@ public class ArtronCapacitorRecipe {
         // exact choice
         ItemStack storage = ItemStack.of(Material.BUCKET, 1);
         storage.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Artron Storage Cell"));
+        storage.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addString("Artron Storage Cell")
+                .build());
         storage.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(
                 Component.text("Charge Level"),
                 Component.text("0")

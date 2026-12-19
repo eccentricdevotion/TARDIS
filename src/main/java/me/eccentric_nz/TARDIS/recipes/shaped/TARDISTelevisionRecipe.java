@@ -67,6 +67,9 @@ public class TARDISTelevisionRecipe {
         // exact choice
         ItemStack capacitor = ItemStack.of(Material.BUCKET, 1);
         capacitor.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Artron Capacitor"));
+        capacitor.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addString("Artron Capacitor")
+                .build());
         NamespacedKey key = new NamespacedKey(plugin, "tardis_television");
         ShapedRecipe r = new ShapedRecipe(key, is);
         if (plugin.getCraftingDifficulty() == CraftingDifficulty.HARD) {

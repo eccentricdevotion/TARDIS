@@ -62,6 +62,9 @@ public class ArtronCapacitorStorageRecipe {
         // exact choice
         ItemStack capacitor = ItemStack.of(Material.BUCKET, 1);
         capacitor.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Artron Capacitor"));
+        capacitor.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addString("Artron Capacitor")
+                .build());
         NamespacedKey key = new NamespacedKey(plugin, "artron_capacitor_storage");
         ShapedRecipe r = new ShapedRecipe(key, is);
         r.shape("RRR", "EDE", "CCC");

@@ -64,6 +64,9 @@ public class RiftManipulatorRecipe {
                 .build());
         ItemStack acid = ItemStack.of(Material.NETHER_BRICK, 1);
         acid.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Acid Battery"));
+        acid.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addString("Acid Battery")
+                .build());
         if (plugin.getCraftingDifficulty() == CraftingDifficulty.HARD) {
             r.shape(" A ", "ACA", "NAN");
             r.setIngredient('N', Material.NETHER_STAR);
