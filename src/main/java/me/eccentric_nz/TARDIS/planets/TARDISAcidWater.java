@@ -17,11 +17,12 @@
 package me.eccentric_nz.TARDIS.planets;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
-import me.eccentric_nz.TARDIS.move.TARDISMoveSession;
+import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -70,17 +71,13 @@ public class TARDISAcidWater implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onPlayerMove(PlayerMoveEvent e) {
-
-        Player player = e.getPlayer();
-        Location loc = player.getLocation();
-
-        TARDISMoveSession tms = plugin.getTrackerKeeper().getTARDISMoveSession(player);
-
-        // if the location is stale, ie: the player isn't actually moving xyz coords, they're looking around
-        if (tms.isStaleLocation()) {
+    public void onPlayerMove(PlayerMoveEvent event) {
+        // ignore pure head rotation or sub-block movement for performance
+        if (!event.hasChangedBlock()) {
             return;
         }
+        Player player = event.getPlayer();
+        Location loc = player.getLocation();
         // fast checks
         if (player.isDead()) {
             return;
@@ -243,10 +240,16 @@ public class TARDISAcidWater implements Listener {
         Material type = event.getBlockClicked().getType();
         ItemStack bucket = event.getItemStack();
         if (type.equals(Material.WATER)) {
-            bucket.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Acid Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Acid Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                    .addString("Acid Bucket")
+                    .build());
         }
         if (type.equals(Material.LAVA)) {
-            bucket.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Rust Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Rust Bucket"));
+            bucket.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                    .addString("Rust Bucket")
+                    .build());
         }
         p.updateInventory();
     }
