@@ -5,8 +5,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.File;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Optional;
@@ -181,5 +183,76 @@ public class RegionPreGenerator {
 
     private static int unpackZ(long key) {
         return (int) (key >>> 32);
+    }
+
+    public void resetRegion(PlayableRegion region, Runnable onComplete) {
+        if (running.get()) {
+            throw new IllegalStateException("Cannot reset a region while pre-generation is running!");
+        }
+        // evacuate any players inside this region (including its 2-chunk neighbor padding)
+        int pad = 2;
+        int minChunkX = region.minChunkX() - pad;
+        int maxChunkX = region.maxChunkX() + pad;
+        int minChunkZ = region.minChunkZ() - pad;
+        int maxChunkZ = region.maxChunkZ() + pad;
+        World fallbackWorld = Bukkit.getWorlds().getFirst();
+        for (Player player : world.getPlayers()) {
+            int px = player.getLocation().getBlockX() >> 4;
+            int pz = player.getLocation().getBlockZ() >> 4;
+            if (px >= minChunkX && px <= maxChunkX && pz >= minChunkZ && pz <= maxChunkZ) {
+                player.teleportAsync(fallbackWorld.getSpawnLocation());
+                player.sendMessage(Component.text("Evacuated from " + region.id() + " for region reset.", NamedTextColor.YELLOW));
+            }
+        }
+        // unload all loaded chunks in the region without saving
+        int unloaded = 0;
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (world.isChunkLoaded(cx, cz)) {
+                    world.unloadChunkRequest(cx, cz);
+                    unloaded++;
+                }
+            }
+        }
+        // force-unload any remaining chunks synchronously so Moonrise releases the .mca file locks
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (world.isChunkLoaded(cx, cz)) {
+                    world.unloadChunk(cx, cz, false);
+                }
+            }
+        }
+        plugin.getLogger().info("Unloaded " + unloaded + " chunks in " + region.id() + ". Deleting region files...");
+        // wait 20 ticks (1s) for Moonrise I/O workers to close open RegionFile handles, then delete .mca files async
+        int minRegX = Math.floorDiv(minChunkX, 32);
+        int maxRegX = Math.floorDiv(maxChunkX, 32);
+        int minRegZ = Math.floorDiv(minChunkZ, 32);
+        int maxRegZ = Math.floorDiv(maxChunkZ, 32);
+        Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, () -> {
+            File worldFolder = world.getWorldFolder();
+            String[] subDirs = {"region", "poi", "entities"};
+            int deletedCount = 0;
+            for (String subDir : subDirs) {
+                File dir = new File(worldFolder, subDir);
+                if (!dir.exists()) {
+                    continue;
+                }
+                for (int rx = minRegX; rx <= maxRegX; rx++) {
+                    for (int rz = minRegZ; rz <= maxRegZ; rz++) {
+                        File mca = new File(dir, "r." + rx + "." + rz + ".mca");
+                        if (mca.exists() && mca.delete()) {
+                            deletedCount++;
+                        }
+                    }
+                }
+            }
+            int finalDeleted = deletedCount;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                plugin.getLogger().info("Reset complete for " + region.id() + " (" + finalDeleted + " .mca files deleted).");
+                if (onComplete != null) {
+                    onComplete.run();
+                }
+            });
+        }, 20L);
     }
 }

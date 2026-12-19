@@ -16,6 +16,7 @@ import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public final class PreGenCommandNode {
@@ -40,6 +41,10 @@ public final class PreGenCommandNode {
                                 .executes(ctx -> stop(ctx, regionPreGenerator)))
                         .then(Commands.argument("region", new RegionTypeArgument())
                                 .executes(ctx -> startRegion(ctx, regionPreGenerator)))
+                )
+                .then(Commands.literal("reset")
+                        .then(Commands.argument("region", new RegionTypeArgument())
+                                .executes(ctx -> resetRegion(ctx, regionPreGenerator)))
                 )
                 .then(Commands.literal("tp")
                         .requires(source -> source.getSender() instanceof Player)
@@ -143,6 +148,26 @@ public final class PreGenCommandNode {
         }
         preGenerator.stop();
         plugin.getMessenger().message(sender, TardisModule.TARDIS, "Stopped pre-generation.");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int resetRegion(CommandContext<CommandSourceStack> ctx, RegionPreGenerator preGenerator) {
+        CommandSender sender = ctx.getSource().getSender();
+        if (preGenerator.isRunning()) {
+            plugin.getMessenger().message(sender, TardisModule.TARDIS, "Cannot reset while pre-generation is running. Use '/whoniverse pregen stop' first.");
+            return 0;
+        }
+        String name = ctx.getArgument("region", String.class);
+        Optional<PlayableRegion> regionOpt = RegionPreGenerator.findRegion(name);
+        if (regionOpt.isEmpty()) {
+            plugin.getMessenger().message(sender, TardisModule.TARDIS, "Unknown region: " + name);
+            return 0;
+        }
+        PlayableRegion region = regionOpt.get();
+        plugin.getMessenger().message(sender, TardisModule.TARDIS, "Unloading and resetting " + region.id() + "...");
+        preGenerator.resetRegion(region, () -> plugin.getMessenger().message(sender, TardisModule.TARDIS, "Region " + region.id()
+                + " wiped cleanly. Run '/whoniverse pregen "
+                + region.id().toLowerCase(Locale.ROOT) + "' to regenerate."));
         return Command.SINGLE_SUCCESS;
     }
 }
