@@ -39,10 +39,10 @@ import me.eccentric_nz.TARDIS.commands.TARDISCommandHelper;
 import me.eccentric_nz.TARDIS.commands.travel.*;
 import me.eccentric_nz.TARDIS.commands.travel.cave.CaveCommand;
 import me.eccentric_nz.TARDIS.commands.travel.structure.StructureUtilities;
-import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.travel.WhoniverseFinder;
+import me.eccentric_nz.TARDIS.utility.TARDISStringUtils;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.Location;
@@ -360,7 +360,7 @@ public class TravelCommandNode {
                                     Player player = (Player) ctx.getSource().getSender();
                                     int id = TravelUtilities.getId(plugin, player);
                                     if (id > 0) {
-                                        String r = ctx.getArgument("region", String.class);
+                                        String r = TARDISStringUtils.capitalise(ctx.getArgument("region", String.class));
                                         for (PlayableRegion region : CompositeGrid.PLAYABLE) {
                                             if (region.id().equals(r)) {
                                                 // find travel location in region
