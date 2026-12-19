@@ -61,7 +61,7 @@ public class DesktopThemeInventory implements InventoryHolder {
         ItemStack is = null;
         // get console
         Material m = Material.getMaterial(schematic.getSeed());
-        if (m != null && !m.equals(Material.COBBLESTONE)) {
+        if (m != null && !m.equals(Material.COBBLESTONE) && !m.equals(Material.ORANGE_POPLAR_LEAVES)) {
             is = ItemStack.of(m, 1);
             is.setData(DataComponentTypes.CUSTOM_NAME, Component.text(schematic.getDescription()));
             int cost = plugin.getArtronConfig().getInt("upgrades." + schematic.getPermission());
