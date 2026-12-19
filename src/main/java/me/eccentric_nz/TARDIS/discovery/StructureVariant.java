@@ -27,7 +27,7 @@ public record StructureVariant(
         // water features
         WeightedChoice<Material> floor, WeightedChoice<BlockData[]> column,
         // hanging features
-        BlockData hanging, BlockData hanging_light, BlockData hanging_end, Material decor,
+        BlockData hanging, BlockData hanging_light, BlockData hanging_end, BlockData decor,
         // floor carpet
         BlockData carpet
 ) {

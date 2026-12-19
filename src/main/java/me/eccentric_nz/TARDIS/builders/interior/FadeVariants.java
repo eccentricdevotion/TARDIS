@@ -38,7 +38,7 @@ public class FadeVariants {
                 Material.IRON_CHAIN.createBlockData(), // hanging
                 Material.IRON_CHAIN.createBlockData(), // light
                 Material.END_ROD.createBlockData("[facing=down]"), // end
-                Material.SPORE_BLOSSOM, // decor
+                Material.SPORE_BLOSSOM.createBlockData(), // decor
                 Material.WHITE_CARPET.createBlockData() // carpet
         ));
         lookup.put("DEAD_HORN_CORAL_BLOCK", new StructureVariant(
@@ -51,7 +51,7 @@ public class FadeVariants {
                 Material.WEEPING_VINES_PLANT.createBlockData(),
                 Material.WEEPING_VINES_PLANT.createBlockData(),
                 Material.SHROOMLIGHT.createBlockData(),
-                Material.HANGING_ROOTS,
+                Material.HANGING_ROOTS.createBlockData(),
                 Material.WARPED_ROOTS.createBlockData()
         ));
         lookup.put("COBBLESTONE", new StructureVariant(
@@ -64,7 +64,7 @@ public class FadeVariants {
                 Material.CAVE_VINES_PLANT.createBlockData(),
                 Material.CAVE_VINES_PLANT.createBlockData("[berries=true]"),
                 Material.CAVE_VINES.createBlockData(),
-                Material.SPORE_BLOSSOM,
+                Material.SPORE_BLOSSOM.createBlockData(),
                 Material.SCULK_VEIN.createBlockData("[down=true,up=false,east=false,north=false,south=false,west=false]")
         ));
         lookup.put("TUFF", new StructureVariant(
@@ -77,7 +77,7 @@ public class FadeVariants {
                 Material.CAVE_VINES_PLANT.createBlockData(),
                 Material.CAVE_VINES_PLANT.createBlockData("[berries=true]"),
                 Material.CAVE_VINES.createBlockData(),
-                Material.SPORE_BLOSSOM,
+                Material.SPORE_BLOSSOM.createBlockData(),
                 Material.MOSS_CARPET.createBlockData()
         ));
         lookup.put("SMOOTH_SANDSTONE", new StructureVariant(
@@ -90,7 +90,7 @@ public class FadeVariants {
                 Material.WAXED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                Material.HANGING_ROOTS,
+                Material.HANGING_ROOTS.createBlockData(),
                 Material.ORANGE_CARPET.createBlockData()
                 ));
         lookup.put("STRIPPED_PALE_OAK_WOOD", new StructureVariant(
@@ -103,7 +103,7 @@ public class FadeVariants {
                 Material.WAXED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                Material.PALE_HANGING_MOSS,
+                Material.PALE_HANGING_MOSS.createBlockData(),
                 Material.LIGHT_GRAY_CARPET.createBlockData()
                 ));
         lookup.put("NETHERRACK", new StructureVariant(
@@ -116,7 +116,7 @@ public class FadeVariants {
                 Material.IRON_CHAIN.createBlockData(),
                 Material.IRON_CHAIN.createBlockData(),
                 Material.LANTERN.createBlockData("[hanging=true]"),
-                Material.SPORE_BLOSSOM,
+                Material.SPORE_BLOSSOM.createBlockData(),
                 Material.PINK_CARPET.createBlockData()
                 ));
         lookup.put("MOSSY_COBBLESTONE", new StructureVariant(
@@ -129,7 +129,7 @@ public class FadeVariants {
                 Material.WAXED_WEATHERED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_WEATHERED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_WEATHERED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                Material.SPORE_BLOSSOM,
+                Material.SPORE_BLOSSOM.createBlockData(),
                 Material.GREEN_CARPET.createBlockData()
         ));
         lookup.put("WHITE_TERRACOTTA", new StructureVariant(
@@ -142,7 +142,7 @@ public class FadeVariants {
                 Material.WAXED_EXPOSED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_EXPOSED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_EXPOSED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                Material.SPORE_BLOSSOM,
+                Material.SPORE_BLOSSOM.createBlockData(),
                 Material.RED_CARPET.createBlockData()
         ));
         lookup.put("QUARTZ_BLOCK", new StructureVariant(
@@ -155,7 +155,7 @@ public class FadeVariants {
                 Material.IRON_CHAIN.createBlockData(),
                 Material.IRON_CHAIN.createBlockData(),
                 Material.SOUL_LANTERN.createBlockData("[hanging=true]"),
-                Material.PALE_HANGING_MOSS,
+                Material.PALE_HANGING_MOSS.createBlockData(),
                 Material.PALE_MOSS_CARPET.createBlockData()
        ));
         lookup.put("PRISMARINE", new StructureVariant(
@@ -168,7 +168,7 @@ public class FadeVariants {
                 Material.WAXED_EXPOSED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_EXPOSED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_EXPOSED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                Material.PALE_HANGING_MOSS,
+                Material.PALE_HANGING_MOSS.createBlockData(),
                 Material.CYAN_CARPET.createBlockData()
         ));
         lookup.put("CINNABAR", new StructureVariant(
@@ -181,7 +181,7 @@ public class FadeVariants {
                 Material.WAXED_EXPOSED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_EXPOSED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_EXPOSED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                Material.HANGING_ROOTS,
+                Material.HANGING_ROOTS.createBlockData(),
                 Material.BROWN_CARPET.createBlockData()
         ));
         lookup.put("SNOW_BLOCK", new StructureVariant(
@@ -194,8 +194,7 @@ public class FadeVariants {
                 Material.WAXED_WEATHERED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_WEATHERED_COPPER_CHAIN.createBlockData(),
                 Material.WAXED_WEATHERED_COPPER_LANTERN.createBlockData("[hanging=true]"),
-                // TODO may need BlockData here?
-                Material.ICICLE,
+                Material.ICE_CRYSTAL.createBlockData("[facing=down]"),
                 Material.LIGHT_BLUE_CARPET.createBlockData()
         ));
     }
