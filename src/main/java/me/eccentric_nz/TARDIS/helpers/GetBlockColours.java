@@ -39,7 +39,7 @@ public class GetBlockColours {
         Registry.BLOCK.stream().forEach(block -> {
             Material m = block.createBlockData().getMaterial();
             Color color = getColor(m);
-            TARDIS.plugin.getLogger().log(Level.INFO, String.format("%s(new Color(%d, %d, %d)),", m, color.getRed(), color.getGreen(), color.getBlue()));
+            TARDIS.plugin.getLogger().log(Level.INFO, String.format("%s(%d, %d, %d),", m, color.getRed(), color.getGreen(), color.getBlue()));
         });
     }
 }
