@@ -45,9 +45,9 @@ public class PlanetsConfigUpdater {
 
     public void checkPlanetsConfig() {
         int save = 0;
-        // add colour_skies
-        if (!planets_config.contains("colour_skies")) {
-            planets_config.set("colour_skies", true);
+        // remove colour_skies
+        if (planets_config.contains("colour_skies")) {
+            planets_config.set("colour_skies", null);
             save++;
         }
         Set<String> worlds = planets_config.getConfigurationSection("planets").getKeys(false);
@@ -261,6 +261,23 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.rooms.allow_portals", true);
             planets_config.set("planets.rooms.helmic_regulator_order", -1);
             planets_config.set("planets.rooms.icon", "SULFUR");
+            save++;
+        }
+        if (!planets_config.contains("planets.whoniverse")) {
+            planets_config.set("planets.whoniverse.enabled", false);
+            planets_config.set("planets.whoniverse.resource_pack", "default");
+            planets_config.set("planets.whoniverse.gamemode", "SURVIVAL");
+            planets_config.set("planets.whoniverse.time_travel", true);
+            planets_config.set("planets.whoniverse.world_type", "NORMAL");
+            planets_config.set("planets.whoniverse.environment", "NORMAL");
+            planets_config.set("planets.whoniverse.generator", "TARDIS:whoniverse");
+            planets_config.set("planets.whoniverse.spawn_other_mobs", true);
+            planets_config.set("planets.whoniverse.gamerules.spawn_wandering_traders", false);
+            planets_config.set("planets.whoniverse.gamerules.spawn_patrols", false);
+            planets_config.set("planets.whoniverse.gamerules.spawn_wardens", false);
+            planets_config.set("planets.whoniverse.allow_portals", false);
+            planets_config.set("planets.whoniverse.alias", "Whoniverse");
+            planets_config.set("planets.whoniverse.icon", "CHISELED_SOULSHALE");
             save++;
         }
         // convert game rules to 1.21.11+

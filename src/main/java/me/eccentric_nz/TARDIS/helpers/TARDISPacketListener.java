@@ -18,25 +18,12 @@ package me.eccentric_nz.TARDIS.helpers;
 
 import io.netty.channel.*;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiseTracker;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiser;
-import me.eccentric_nz.tardischunkgenerator.custombiome.BiomeHelper;
-import me.eccentric_nz.tardischunkgenerator.custombiome.CustomBiome;
-import net.minecraft.core.Registry;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.ticks.LevelChunkTicks;
 import org.bukkit.Bukkit;
-import org.bukkit.craftbukkit.CraftChunk;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -85,50 +72,11 @@ public class TARDISPacketListener {
                         }
                     }
                 }
-                if (TARDISHelper.colourSkies && packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
-                    String world = player.getWorld().getKey().getKey();
-                    if (world.equals("gallifrey") || world.equals("karn") || world.equals("skaro")) {
-                        LevelChunk levelChunk = cloneChunk((LevelChunk) ((CraftChunk) player.getWorld().getChunkAt(chunkPacket.x(), chunkPacket.z())).getHandle(ChunkStatus.BIOMES));
-                        String key = (world.endsWith("gallifrey")) ? "gallifrey_badlands" : (world.endsWith("skaro")) ? "skaro_desert" : "karn_wastelands";
-                        // get biome from registry
-                        Biome biome = CustomBiome.get(key);
-                        Registry<Biome> registry = BiomeHelper.getRegistry();
-                        if (biome != null) {
-                            for (LevelChunkSection section : levelChunk.getSections()) {
-                                for (int x = 0; x < 4; ++x) {
-                                    for (int z = 0; z < 4; ++z) {
-                                        for (int y = 0; y < 4; ++y) {
-                                            section.setBiome(x, y, z, registry.wrapAsHolder(biome));
-                                        }
-                                    }
-                                }
-                            }
-//                            packet = new ClientboundLevelChunkWithLightPacket(levelChunk, levelChunk.getLevel().getLightEngine(), null, null, true);
-                        } else {
-                            TARDIS.plugin.getMessenger().message(TARDIS.plugin.getConsole(), TardisModule.WARNING, "biome was null");
-                        }
-                    }
-                }
                 super.write(channelHandlerContext, packet, channelPromise);
             }
         };
         Connection connection = getConnection(((CraftPlayer) player).getHandle().connection);
         ChannelPipeline pipeline = connection.channel.pipeline();
         pipeline.addBefore("packet_handler", player.getName() + "_tcg", channelDuplexHandler);
-    }
-
-    private static LevelChunk cloneChunk(LevelChunk chunk) {
-
-        return new LevelChunk(
-                chunk.getLevel(),
-                chunk.getPos(),
-                chunk.getUpgradeData(),
-                (LevelChunkTicks<Block>) chunk.getBlockTicks(),
-                (LevelChunkTicks<Fluid>) chunk.getFluidTicks(),
-                chunk.getInhabitedTime(),
-                chunk.getSections(),
-                null,
-                chunk.getBlendingData()
-        );
     }
 }

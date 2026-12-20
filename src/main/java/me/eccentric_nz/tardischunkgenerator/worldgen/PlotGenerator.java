@@ -27,6 +27,7 @@ import org.bukkit.block.data.type.Wall;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 import java.util.Random;
@@ -101,7 +102,7 @@ public class PlotGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void generateSurface(WorldInfo worldInfo, Random random, int x, int z, ChunkData chunkData) {
+    public void generateSurface(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull ChunkData chunkData) {
         if (chunkData.getMinHeight() == worldInfo.getMinHeight()) {
             boolean isTopLeft = Math.floorMod(x, size) == 0 && Math.floorMod(z, size) == 0;
             for (int bx = 0; bx < 16; bx++) {
@@ -228,7 +229,7 @@ public class PlotGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void generateBedrock(WorldInfo worldInfo, Random random, int x, int z, ChunkData chunkData) {
+    public void generateBedrock(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull ChunkData chunkData) {
         if (chunkData.getMinHeight() == worldInfo.getMinHeight()) {
             for (int bx = 0; bx < 16; bx++) {
                 for (int bz = 0; bz < 16; bz++) {
@@ -245,7 +246,7 @@ public class PlotGenerator extends ChunkGenerator {
      * @return a biome provider with just PLAINS
      */
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         return new FlatBiomeProvider();
     }
 

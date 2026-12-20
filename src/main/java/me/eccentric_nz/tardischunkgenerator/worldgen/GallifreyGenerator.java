@@ -19,15 +19,13 @@ package me.eccentric_nz.tardischunkgenerator.worldgen;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.GallifreyBiomeProvider;
 import me.eccentric_nz.tardischunkgenerator.worldgen.feature.TARDISTree;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.DarkStarAlloyPopulator;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.GallifreyGrassPopulator;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.GallifreyStructurePopulator;
-import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TARDISTreeBlockPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.*;
 import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -82,18 +80,19 @@ public class GallifreyGenerator extends ChunkGenerator {
      * @return the Gallifrey biome provider
      */
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         return new GallifreyBiomeProvider();
     }
 
     @Override
-    public List<BlockPopulator> getDefaultPopulators(World world) {
+    public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new GallifreyGrassPopulator());
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.GALLIFREY_SAND, 4));
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.GALLIFREY_TERRACOTTA, 4));
         populators.add(new GallifreyStructurePopulator(plugin));
         populators.add(new DarkStarAlloyPopulator());
+        populators.add(new CustomBiomeSetter(plugin, "gallifrey_badlands"));
         return populators;
     }
 }

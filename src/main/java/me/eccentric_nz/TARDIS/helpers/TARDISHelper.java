@@ -47,6 +47,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.Directional;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.block.CraftBlock;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.entity.CraftVillager;
 import org.bukkit.entity.*;
 import org.bukkit.map.MapView;
@@ -61,7 +62,6 @@ import java.util.UUID;
 
 public class TARDISHelper {
 
-    public static boolean colourSkies;
     private final TARDIS plugin;
 
     public TARDISHelper(TARDIS plugin) {
@@ -76,21 +76,6 @@ public class TARDISHelper {
             plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Starting filtered logging for TARDIS...");
             plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Log file located at 'plugins/TARDIS/filtered.log'");
         }
-        // load custom biomes if they are enabled
-        boolean aPlanetIsEnabled = false;
-        if (plugin.getPlanetsConfig().getBoolean("planets.gallifrey.enabled")) {
-            plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Adding custom biome for planet Gallifrey...");
-            aPlanetIsEnabled = true;
-        }
-        if (plugin.getPlanetsConfig().getBoolean("planets.skaro.enabled")) {
-            plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Adding custom biome for planet Skaro...");
-            aPlanetIsEnabled = true;
-        }
-        if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
-            plugin.getMessenger().message(plugin.getConsole(), TardisModule.HELPER, "Adding custom biome for planet Karn...");
-            aPlanetIsEnabled = true;
-        }
-        colourSkies = (aPlanetIsEnabled && plugin.getPlanetsConfig().getBoolean("colour_skies"));
         // register disguise listener
         plugin.getServer().getPluginManager().registerEvents(new TARDISDisguiseListener(plugin), plugin);
     }
@@ -259,7 +244,7 @@ public class TARDISHelper {
         tile.getBlock().setType(Material.AIR);
     }
 
-    public void setPowerableBlockInteract(Block block) {
+    public void setPowerableBlockInteract(Block block, Player player) {
         Direction direction = Direction.NORTH;
         if (block.getBlockData() instanceof Directional directional) {
             direction = Direction.byName(directional.getFacing().toString().toLowerCase(Locale.ROOT));
@@ -267,7 +252,7 @@ public class TARDISHelper {
         BlockState data = ((CraftBlock) block).getBlockState();
         net.minecraft.world.level.Level world = ((CraftWorld) block.getWorld()).getHandle();
         BlockPos position = ((CraftBlock) block).getPosition();
-        data.useWithoutItem(world, null, BlockHitResult.miss(data.getOffset(position), direction, position));
+        data.useWithoutItem(world, ((CraftPlayer) player).getHandle(), BlockHitResult.miss(data.getOffset(position), direction, position));
     }
 
     public void growTree(String tree, Location location) {

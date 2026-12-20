@@ -16,6 +16,7 @@
  */
 package me.eccentric_nz.TARDIS;
 
+import io.papermc.paper.network.ChannelInitializeListenerHolder;
 import me.eccentric_nz.TARDIS.ARS.ARSListener;
 import me.eccentric_nz.TARDIS.ARS.ARSMapListener;
 import me.eccentric_nz.TARDIS.ARS.RoomWallFloorMenuListener;
@@ -148,7 +149,10 @@ import me.eccentric_nz.tardischemistry.product.GlowStickListener;
 import me.eccentric_nz.tardischemistry.product.ProductGUIListener;
 import me.eccentric_nz.tardischemistry.product.SparklerListener;
 import me.eccentric_nz.tardischemistry.reducer.ReducerGUIListener;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.DimensionPacketInterceptor;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.RegionBorderManager;
 import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 
 /**
@@ -456,6 +460,21 @@ class TARDISListenerRegisterer {
             if (gallifrey) {
                 plugin.getPM().registerEvents(new DarkStarAlloyListener(plugin), plugin);
             }
+        }
+        if (plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
+            plugin.debug("Whoniverse enabled, registering region border listener");
+            World whoniverse = plugin.getServer().getWorld(NamespacedKey.minecraft("whoniverse"));
+            // turn on region borders
+            plugin.getPM().registerEvents(new RegionBorderManager(whoniverse), plugin);
+            // inject packet interceptor into every player's Netty pipeline when they connect
+            ChannelInitializeListenerHolder.addListener(
+                    Key.key("tardis", "dimension_faker"),
+                    channel -> channel.pipeline().addBefore(
+                            "packet_handler",
+                            "multiregion_dim_faker",
+                            new DimensionPacketInterceptor()
+                    )
+            );
         }
         if (plugin.getPlanetsConfig().getBoolean("switch_resource_packs")) {
             plugin.getPM().registerEvents(new TARDISResourcePackSwitcher(plugin), plugin);

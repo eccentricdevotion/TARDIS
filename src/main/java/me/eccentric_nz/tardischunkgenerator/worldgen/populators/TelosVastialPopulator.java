@@ -25,13 +25,14 @@ import org.bukkit.craftbukkit.CraftRegionAccessor;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
 public class TelosVastialPopulator extends BlockPopulator {
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int x, int z, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull LimitedRegion limitedRegion) {
         if (isFeatureChunk(random, 30)) {
             int grassX = x * 16;
             int grassZ = z * 16;

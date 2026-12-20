@@ -92,10 +92,10 @@ public class SonicStandard {
                         if (rsc.resultSet()) {
                             new SonicHandbrake(plugin).process(rsc.getTardis_id(), player, targetBlock);
                         } else {
-                            powerSurroundingBlock(targetBlock);
+                            powerSurroundingBlock(targetBlock, player);
                         }
                     } else {
-                        powerSurroundingBlock(targetBlock);
+                        powerSurroundingBlock(targetBlock, player);
                     }
                 }
                 if (Tag.FENCE_GATES.isTagged(blockType)) {
@@ -109,7 +109,7 @@ public class SonicStandard {
         }
     }
 
-    private static void powerSurroundingBlock(Block block) {
-        TARDIS.plugin.getTardisHelper().setPowerableBlockInteract(block);
+    private static void powerSurroundingBlock(Block block, Player player) {
+        TARDIS.plugin.getTardisHelper().setPowerableBlockInteract(block, player);
     }
 }

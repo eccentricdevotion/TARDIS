@@ -77,8 +77,8 @@ public class WorldProcessor implements Runnable {
                 plugin.getMonstersConfig().set("clawrantular.worlds." + n, m);
                 i++;
             }
-            if (!config.contains("clockwork_droid.worlds." + n, true)) {
-                plugin.getMonstersConfig().set("cybermen.worlds." + n, m);
+            if (!config.contains("clockwork_droids.worlds." + n, true)) {
+                plugin.getMonstersConfig().set("clockwork_droids.worlds." + n, m);
                 i++;
             }
             if (!config.contains("daleks.worlds." + n, true)) {

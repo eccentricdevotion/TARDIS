@@ -156,7 +156,7 @@ public class TARDISInteriorPositioning {
                 for (Entity e : u.getEntities()) {
                     removeEntity(e, exitLocation);
                 }
-                if (s.getPermission().equals("mechanical") || s.getPermission().equals("cursed")) {
+                if (s.getPermission().equals("mechanical") || s.getPermission().equals("cursed") || s.getPermission().equals("fade")) {
                     // remove lower console blocks
                     int cx = u.getX() * 16;
                     int cz = u.getZ() * 16;

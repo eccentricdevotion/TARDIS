@@ -34,6 +34,7 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.bukkit.util.BlockVector;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.InputStream;
 import java.util.List;
@@ -49,7 +50,7 @@ public class GallifreyStructurePopulator extends BlockPopulator {
     }
 
     @Override
-    public void populate(WorldInfo worldInfo, Random random, int x, int z, LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull LimitedRegion limitedRegion) {
         if (isFeatureChunk(worldInfo.getSeed(), x, z)) {
             int startX = x * 16;
             int startY = 128;
@@ -153,7 +154,7 @@ public class GallifreyStructurePopulator extends BlockPopulator {
                                 if (level == 0) {
                                     // place red sand under block if it is AIR
                                     int yy = y - 1;
-                                    while (limitedRegion.getType(x, yy, z).isAir() || limitedRegion.getType(x, yy, z).equals(Material.WATER)) {
+                                    while (yy > limitedRegion.getWorld().getMinHeight() && limitedRegion.getType(x, yy, z).isAir() || limitedRegion.getType(x, yy, z).equals(Material.WATER)) {
                                         limitedRegion.setType(x, yy, z, Material.RED_SAND);
                                         yy--;
                                     }

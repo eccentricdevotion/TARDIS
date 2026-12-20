@@ -16,8 +16,11 @@
  */
 package me.eccentric_nz.TARDIS.commands.travel.cave;
 
+import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.utility.TARDISMaterials;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
+import net.kyori.adventure.key.Key;
 import org.bukkit.*;
 
 import java.util.ArrayList;
@@ -59,6 +62,10 @@ public class AsyncCaveFinder {
         return findCaveIterative(location, maxChunkRadius, direction, 0);
     }
 
+    public static CompletableFuture<Location> getSafeCave(PlayableRegion region, COMPASS direction) {
+        return findCaveIterative(region, direction, 0);
+    }
+
     private static CompletableFuture<Location> findCaveIterative(Location location, int chunkRadius, COMPASS direction, int attempt) {
         World world = location.getWorld();
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -84,6 +91,29 @@ public class AsyncCaveFinder {
         });
     }
 
+    private static CompletableFuture<Location> findCaveIterative(PlayableRegion region, COMPASS direction, int attempt) {
+        World world = Bukkit.getWorld(Key.key("whoniverse"));
+        int cx = TARDISConstants.RANDOM.nextInt(region.minChunkX(), region.maxChunkX());
+        int cz = TARDISConstants.RANDOM.nextInt(region.minChunkZ(), region.maxChunkZ());
+        // fetch chunk asynchronously
+        return world.getChunkAtAsync(cx, cz).thenApply(chunk -> {
+            // capture lightweight chunk snapshot on the main thread (takes microsecond-level time)
+            return chunk.getChunkSnapshot(true, false, false);
+        }).thenApplyAsync(snapshot -> {
+            // scan the snapshot async
+            return scanSnapshotForCave(world, snapshot, direction);
+        }).thenCompose(optionalLoc -> {
+            if (optionalLoc != null) {
+                return CompletableFuture.completedFuture(optionalLoc);
+            }
+            // limit attempts to avoid infinite loops if no cave exists in the chunk
+            if (attempt >= MAX_ATTEMPTS) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return findCaveIterative(region, direction, attempt + 1);
+        });
+    }
+
     public static Location scanSnapshotForCave(World world, ChunkSnapshot snapshot, COMPASS direction) {
         int chunkWorldX = snapshot.getX() << 4;
         int chunkWorldZ = snapshot.getZ() << 4;
@@ -91,8 +121,8 @@ public class AsyncCaveFinder {
         int maxY = 50;
         // step through the chunk by footprint size
         for (int y = maxY; y >= minY; y -= HEIGHT) {
-            for (int x = 0; x <= 16 - WIDTH; x += WIDTH) {
-                for (int z = 0; z <= 16 - WIDTH; z += WIDTH) {
+            for (int x = 1; x <= 16 - WIDTH - 1; x += WIDTH) {
+                for (int z = 1; z <= 16 - WIDTH - 1; z += WIDTH) {
                     if (isSafeSpace(snapshot, x, y, z, direction)) {
                         // return center base location of the 3x3 footprint
                         return new Location(world, chunkWorldX + x + 1, y, chunkWorldZ + z + 1);
@@ -155,7 +185,7 @@ public class AsyncCaveFinder {
                 }
             }
         }
-        return true;
+        return false;
     }
 }
 

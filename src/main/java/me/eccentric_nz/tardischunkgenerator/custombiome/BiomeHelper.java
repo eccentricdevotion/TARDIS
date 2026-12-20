@@ -16,6 +16,7 @@
  */
 package me.eccentric_nz.tardischunkgenerator.custombiome;
 
+import me.eccentric_nz.TARDIS.TARDIS;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -23,7 +24,6 @@ import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -31,7 +31,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
-import org.bukkit.Location;
 import org.bukkit.craftbukkit.CraftChunk;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
@@ -42,8 +41,9 @@ import java.util.Locale;
 public class BiomeHelper {
 
     public static Registry<Biome> getRegistry() {
-        DedicatedServer dedicatedServer = ((CraftServer) Bukkit.getServer()).getServer();
-        return dedicatedServer.registryAccess().lookup(Registries.BIOME).get();
+        return ((CraftServer) Bukkit.getServer()).getServer()
+                .registryAccess()
+                .lookupOrThrow(Registries.BIOME);
     }
 
     public static void refreshChunk(Chunk chunk) {
@@ -60,20 +60,11 @@ public class BiomeHelper {
      */
     public void setCustomBiome(String newBiomeName, Chunk chunk, int startY) {
         WritableRegistry<Biome> registryWritable = (WritableRegistry<Biome>) getRegistry();
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("tardis", newBiomeName.toLowerCase(Locale.ROOT)));
-        Biome base = registryWritable.getValueOrThrow(key);
-        if (base == null) {
-            if (newBiomeName.contains(":")) {
-                ResourceKey<Biome> newKey = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(newBiomeName.split(":")[0].toLowerCase(Locale.ROOT), newBiomeName.split(":")[1].toLowerCase(Locale.ROOT)));
-                base = registryWritable.getValueOrThrow(newKey);
-                if (base == null) {
-                    return;
-                }
-            } else {
-                return;
-            }
-        }
-        Holder<Biome> biomeHolder = registryWritable.wrapAsHolder(base);
+        ResourceKey<Biome> biomeKey = ResourceKey.create(
+                Registries.BIOME,
+                Identifier.fromNamespaceAndPath("tardis", newBiomeName.toLowerCase(Locale.ROOT))
+        );
+        Holder<Biome> biomeHolder = registryWritable.getOrThrow(biomeKey);
         Level w = ((CraftWorld) chunk.getWorld()).getHandle();
         int cx = chunk.getX() * 16;
         int cz = chunk.getZ() * 16;
@@ -88,40 +79,37 @@ public class BiomeHelper {
     }
 
     /**
-     * Set a location to a custom biome
+     * Set a cube to a custom biome - the bounds or the cube are the chunk borders and 16 blocks from startY.
      *
      * @param newBiomeName the name of the custom biome to set (such as tardis:skaro_lakes)
-     * @param location     the location to set the biome for
-     * @return true if the biome was set
+     * @param chunk        the chunk to set the biome for
      */
-    public boolean setCustomBiome(String newBiomeName, Location location) {
-        Biome base;
-        WritableRegistry<Biome> registrywritable = (WritableRegistry<Biome>) getRegistry();
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(newBiomeName.toLowerCase(Locale.ROOT)));
-        base = registrywritable.getValueOrThrow(key);
-        if (base == null) {
-            if (newBiomeName.contains(":")) {
-                ResourceKey<Biome> newKey = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(newBiomeName.split(":")[0].toLowerCase(Locale.ROOT), newBiomeName.split(":")[1].toLowerCase(Locale.ROOT)));
-                base = registrywritable.getValueOrThrow(newKey);
-                if (base == null) {
-                    return false;
+    public void setCustomBiome(String newBiomeName, Chunk chunk) {
+        TARDIS.plugin.debug("Setting custom biome to " + newBiomeName);
+        WritableRegistry<Biome> registryWritable = (WritableRegistry<Biome>) getRegistry();
+        ResourceKey<Biome> biomeKey = ResourceKey.create(
+                Registries.BIOME,
+                Identifier.fromNamespaceAndPath("tardis", newBiomeName.toLowerCase(Locale.ROOT))
+        );
+        Holder<Biome> biomeHolder = registryWritable.getOrThrow(biomeKey);
+        Level w = ((CraftWorld) chunk.getWorld()).getHandle();
+        int cx = chunk.getX() * 16;
+        int cz = chunk.getZ() * 16;
+        for (int x = 0; x <= 15; x++) {
+            for (int z = 0; z <= 15; z++) {
+                for (int y = w.getMinY(); y < w.getMaxY(); y++) {
+                    setCustomBiome(cx + x, y, cz + z, w, biomeHolder);
                 }
-            } else {
-                return false;
             }
         }
-        setCustomBiome(location.getBlockX(), location.getBlockY(), location.getBlockZ(), ((CraftWorld) location.getWorld()).getHandle(), registrywritable.wrapAsHolder(base));
-        refreshChunk(location.getChunk());
-        return true;
+        refreshChunk(chunk);
     }
 
-    private void setCustomBiome(int x, int y, int z, Level w, Holder<Biome> bb) {
+    private void setCustomBiome(int x, int y, int z, Level w, Holder<Biome> biome) {
         BlockPos pos = new BlockPos(x, 0, z);
         if (w.isLoaded(pos)) {
             ChunkAccess chunk = w.getChunk(pos);
-            if (chunk != null) {
-                chunk.setBiome(x >> 2, y >> 2, z >> 2, bb);
-            }
+            chunk.setBiome(x >> 2, y >> 2, z >> 2, biome);
         }
     }
 }

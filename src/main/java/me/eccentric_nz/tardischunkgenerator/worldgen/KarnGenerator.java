@@ -24,6 +24,7 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -78,18 +79,19 @@ public class KarnGenerator extends ChunkGenerator {
      * @return the Karn biome provider
      */
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         return new KarnBiomeProvider();
     }
 
     @Override
-    public List<BlockPopulator> getDefaultPopulators(World world) {
+    public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new BlockSwapPopulator());
         populators.add(new RidgePopulator());
         populators.add(new KarnSpaceWreckPopulator(plugin));
         populators.add(new KarnSisterhoodMazePopulator(plugin));
         populators.add(new KarnTanglePopulator());
+        populators.add(new CustomBiomeSetter(plugin, "karn_wastelands"));
         return populators;
     }
 }

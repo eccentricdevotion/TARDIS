@@ -52,7 +52,7 @@ public class Placer {
         int r = TARDISConstants.RANDOM.nextInt(length);
         if (r < 1) {
             // set decor
-            below.setType(variant.decor());
+            below.setBlockData(variant.decor());
         } else {
             BlockState state = below.getState();
             state.setBlockData(variant.hanging());

@@ -29,6 +29,7 @@ import io.papermc.paper.command.brigadier.argument.CustomArgumentType;
 import me.eccentric_nz.tardischunkgenerator.custombiome.CubicMaterial;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.Locale;
@@ -49,12 +50,12 @@ public class TreeBlockArgumentType implements CustomArgumentType<String, String>
     }
 
     @Override
-    public String parse(StringReader reader) {
+    public @NotNull String parse(@NotNull StringReader reader) {
         return "";
     }
 
     @Override
-    public <S> String parse(StringReader reader, S source) throws CommandSyntaxException {
+    public <S> @NotNull String parse(StringReader reader, @NotNull S source) throws CommandSyntaxException {
         String input = reader.readUnquotedString();
         if (!BLOCKS.contains(input)) {
             throw ERROR_INVALID_BLOCK.create();
@@ -63,12 +64,12 @@ public class TreeBlockArgumentType implements CustomArgumentType<String, String>
     }
 
     @Override
-    public ArgumentType<String> getNativeType() {
+    public @NotNull ArgumentType<String> getNativeType() {
         return StringArgumentType.word();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public @NotNull <S> CompletableFuture<Suggestions> listSuggestions(@NotNull CommandContext<S> context, SuggestionsBuilder builder) {
         BLOCKS.stream()
                 .filter(b -> b.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
                 .forEach(builder::suggest);

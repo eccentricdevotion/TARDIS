@@ -51,7 +51,7 @@ public class Mutator {
         BlockData hanging;
         BlockData light;
         BlockData end;
-        Material decor;
+        BlockData decor;
         BlockData carpet;
         switch (environment) {
             case NETHER -> {
@@ -64,7 +64,7 @@ public class Mutator {
                 hanging = Material.WEEPING_VINES_PLANT.createBlockData();
                 light = hanging;
                 end = Material.SHROOMLIGHT.createBlockData();
-                decor = Material.HANGING_ROOTS;
+                decor = Material.HANGING_ROOTS.createBlockData();
                 carpet = Material.WARPED_ROOTS.createBlockData();
             }
             case THE_END -> {
@@ -77,7 +77,7 @@ public class Mutator {
                 hanging = Material.IRON_CHAIN.createBlockData();
                 light = hanging;
                 end = Material.END_ROD.createBlockData("[facing=down]");
-                decor = Material.SPORE_BLOSSOM;
+                decor = Material.SPORE_BLOSSOM.createBlockData();
                 carpet = Material.WHITE_CARPET.createBlockData();
             }
             default -> {
@@ -91,7 +91,7 @@ public class Mutator {
                     hanging = Material.CAVE_VINES_PLANT.createBlockData();
                     light = Material.CAVE_VINES_PLANT.createBlockData("[berries=true]");
                     end = Material.CAVE_VINES.createBlockData();
-                    decor = Material.SPORE_BLOSSOM;
+                    decor = Material.SPORE_BLOSSOM.createBlockData();
                     carpet = Material.SCULK_VEIN.createBlockData("[down=true,up=false,east=false,north=false,south=false,west=false]");
                 } else {
                     gradient = TARDIS.plugin.getBuildKeeper().getFade().getGradients().get(Material.TUFF);
@@ -103,7 +103,7 @@ public class Mutator {
                     hanging = Material.CAVE_VINES_PLANT.createBlockData();
                     light = Material.CAVE_VINES_PLANT.createBlockData("[berries=true]");
                     end = Material.CAVE_VINES.createBlockData();
-                    decor = Material.SPORE_BLOSSOM;
+                    decor = Material.SPORE_BLOSSOM.createBlockData();
                     carpet = Material.MOSS_CARPET.createBlockData();
                 }
             }

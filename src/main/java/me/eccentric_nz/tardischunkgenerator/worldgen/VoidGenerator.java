@@ -22,6 +22,7 @@ import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
@@ -38,31 +39,6 @@ public class VoidGenerator extends ChunkGenerator {
         return false;
     }
 
-    @Override
-    public boolean shouldGenerateSurface() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateCaves() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateDecorations() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateMobs() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateStructures() {
-        return false;
-    }
-
     /**
      * Sets the entire world to the VOID biome
      *
@@ -70,7 +46,7 @@ public class VoidGenerator extends ChunkGenerator {
      * @return the Void biome provider
      */
     @Override
-    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+    public BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
         return new TARDISVoidBiomeProvider();
     }
 
@@ -82,7 +58,7 @@ public class VoidGenerator extends ChunkGenerator {
      * @return the spawn location of the world
      */
     @Override
-    public Location getFixedSpawnLocation(World world, Random random) {
+    public Location getFixedSpawnLocation(@NotNull World world, @NotNull Random random) {
         return new Location(world, 0, 70, 0);
     }
 }

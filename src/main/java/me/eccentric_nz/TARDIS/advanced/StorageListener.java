@@ -205,7 +205,7 @@ public class StorageListener extends TARDISMenuListener {
     public void onPlayerDropAreaDisk(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
         ItemStack is = event.getItemDrop().getItemStack();
-        if (is == null || !is.getType().equals(Material.MUSIC_DISC_BLOCKS)) {
+        if (is.isEmpty() || !is.getType().equals(Material.MUSIC_DISC_BLOCKS)) {
             return;
         }
         if (!ComponentUtils.isNamed(is, "Area Storage Disk")) {
