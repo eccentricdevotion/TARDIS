@@ -294,6 +294,13 @@ public class PlanetsConfigUpdater {
             }
             save++;
         }
+        // remove `advance_time` gamerule from tardis_timevortex as player time is set to night
+        // and villagers need an active timeline
+        if (planets_config.contains("planets.tardis_timevortex.gamerules.advance_time")) {
+            planets_config.set("planets.tardis_timevortex.gamerules.advance_time", null);
+            // also remove from telos as it is covered by `planets.telos.twilight`
+            planets_config.set("planets.telos.gamerules.advance_time", null);
+        }
         if (save > 0) {
             try {
                 String planetsPath = plugin.getDataFolder() + File.separator + "planets.yml";

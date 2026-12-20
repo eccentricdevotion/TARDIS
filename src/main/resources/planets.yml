@@ -14,8 +14,9 @@ planets:
     generator: TARDIS:void
     gamerules:
       advance_weather: false
-      spawn_wandering_traders: false
       spawn_patrols: false
+      spawn_phantoms: false
+      spawn_wandering_traders: false
       spawn_wardens: false
     allow_portals: false
     alias: TimeVortex
@@ -34,8 +35,9 @@ planets:
       advance_weather: false
       advance_time: false
       show_advancement_messages: false
-      spawn_wandering_traders: false
       spawn_patrols: false
+      spawn_phantoms: false
+      spawn_wandering_traders: false
       spawn_wardens: false
     allow_portals: false
     alias: ZeroRoom
