@@ -45,9 +45,9 @@ public class PlanetsConfigUpdater {
 
     public void checkPlanetsConfig() {
         int save = 0;
-        // add colour_skies
-        if (!planets_config.contains("colour_skies")) {
-            planets_config.set("colour_skies", true);
+        // remove colour_skies
+        if (planets_config.contains("colour_skies")) {
+            planets_config.set("colour_skies", null);
             save++;
         }
         Set<String> worlds = planets_config.getConfigurationSection("planets").getKeys(false);

@@ -59,12 +59,12 @@ public class SkaroStructurePopulator extends BlockPopulator {
     }
 
     @Override
-    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull LimitedRegion limitedRegion) {
+    public void populate(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull LimitedRegion limitedRegion) {
         // get a chunk position
-        if (isFeatureChunk(worldInfo.getSeed(), x, z)) {
-            int xx = x * 16;
+        if (isFeatureChunk(worldInfo.getSeed(), chunkX, chunkZ)) {
+            int xx = chunkX * 16;
             int y = 128;
-            int zz = z * 16;
+            int zz = chunkZ * 16;
             for (int i = 128; i > 60; i--) {
                 if (!limitedRegion.getType(xx, y, zz).equals(Material.SAND) && !limitedRegion.getType(xx, y, zz).equals(Material.WATER)) {
                     y--;

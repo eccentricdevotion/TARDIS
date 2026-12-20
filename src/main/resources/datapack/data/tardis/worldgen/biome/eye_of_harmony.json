@@ -20,24 +20,37 @@
         "sound": "minecraft:music.nether.crimson_forest"
       }
     },
-    "minecraft:visual/ambient_particles": [
-      {
-        "particle": {
-          "type": "minecraft:crimson_spore"
-        },
-        "probability": 0.025
-      }
-    ],
-    "minecraft:visual/sky_color": 16744448,
-    "minecraft:visual/fog_color": 16744448,
-    "minecraft:visual/water_fog_color": 16744448
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "creature": [],
+          "monster": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:crimson_spore"
+          },
+          "probability": 0.025
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/sky_color": "#ff8000",
+    "minecraft:visual/fog_color": "#ff8000",
+    "minecraft:visual/water_fog_color": "#ff8000"
   },
   "carvers": "minecraft:nether_cave",
   "downfall": 0,
   "effects": {
-    "water_color": 16744448,
-    "grass_color": 16744448,
-    "foliage_color": 16744448
+    "water_color": "#ff8000",
+    "grass_color": "#ff8000",
+    "foliage_color": "#ff8000"
   },
   "features": [
     [],
@@ -52,16 +65,5 @@
     []
   ],
   "has_precipitation": false,
-  "spawn_costs": {},
-  "spawners": {
-    "ambient": [],
-    "axolotls": [],
-    "creature": [],
-    "misc": [],
-    "monster": [],
-    "underground_water_creature": [],
-    "water_ambient": [],
-    "water_creature": []
-  },
   "temperature": 2
 }

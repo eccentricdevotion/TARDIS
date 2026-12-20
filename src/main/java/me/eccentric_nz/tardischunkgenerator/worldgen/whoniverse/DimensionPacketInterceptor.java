@@ -3,8 +3,6 @@ package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
-import me.eccentric_nz.TARDIS.TARDIS;
-import net.kyori.adventure.key.Key;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -21,18 +19,11 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.bukkit.Location;
-import org.bukkit.craftbukkit.CraftWorld;
 
 import java.util.Locale;
 import java.util.Optional;
 
 public class DimensionPacketInterceptor extends ChannelDuplexHandler {
-
-    private final CraftWorld whoniverse;
-
-    public DimensionPacketInterceptor(TARDIS plugin) {
-        this.whoniverse = ((CraftWorld) plugin.getServer().getWorld(Key.key("whoniverse")));
-    }
 
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
@@ -94,7 +85,7 @@ public class DimensionPacketInterceptor extends ChannelDuplexHandler {
     private CommonPlayerSpawnInfo fakeSpawnInfo(ServerPlayer player, CommonPlayerSpawnInfo originalInfo) {
         ServerLevel level = player.level();
         // check if the player is in our multi-region world
-        if (!level.getWorld().equals(whoniverse)) {
+        if (!level.getWorld().getKey().getKey().equals("whoniverse")) {
             return originalInfo;
         }
         // look up which of the 6 regions the player's current/spawn coordinates are in
@@ -106,7 +97,11 @@ public class DimensionPacketInterceptor extends ChannelDuplexHandler {
         RegionAtmosphereConfig atmosphere = atmosphereOpt.get();
         // fetch the custom DimensionType Holder from the server's registry
         Registry<DimensionType> dimRegistry = level.registryAccess().lookup(Registries.DIMENSION_TYPE).get();
-        Holder<DimensionType> customDimHolder = dimRegistry.getOrThrow(atmosphere.dimensionTypeKey());
+        Optional<Holder.Reference<DimensionType>> customDimOpt = dimRegistry.get(atmosphere.dimensionTypeKey());
+        if (customDimOpt.isEmpty()) {
+            return originalInfo;
+        }
+        Holder<DimensionType> customDimHolder = customDimOpt.get();
         ResourceKey<Level> fakeLevelKey = ResourceKey.create(Registries.DIMENSION, atmosphere.fakeDimensionId());
         return new CommonPlayerSpawnInfo(
                 customDimHolder,

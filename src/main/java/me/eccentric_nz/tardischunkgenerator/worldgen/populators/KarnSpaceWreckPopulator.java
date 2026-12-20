@@ -163,7 +163,6 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         int endX = Math.min(chunkMaxX, shipMaxX);
         int startZ = Math.max(chunkMinZ, originZ);
         int endZ = Math.min(chunkMaxZ, shipMaxZ);
-        plugin.debug("dalek ship (" + (submerge ? "vertical" : "ridge") + ") at: " + startX + ", " + startZ);
         for (int worldX = startX; worldX <= endX; worldX++) {
             int localX = worldX - originX;
             for (int worldZ = startZ; worldZ <= endZ; worldZ++) {
@@ -195,12 +194,10 @@ public class KarnSpaceWreckPopulator extends BlockPopulator {
         int minX = (rx * REGION_SIZE) + REGION_MARGIN;
         int minZ = (rz * REGION_SIZE) + REGION_MARGIN;
         int span = REGION_SIZE - (REGION_MARGIN * 2);
-
-        // Try up to 60 deterministic spots in this region to find a ridge >= 16 blocks tall
+        // try up to 60 deterministic spots in this region to find a ridge >= 16 blocks tall
         for (int attempt = 0; attempt < 60; attempt++) {
             int testX = minX + regRand.nextInt(span);
             int testZ = minZ + regRand.nextInt(span);
-
             if (RidgeMath.getRidgeHeightAt(seed, testX, testZ) >= 16) {
                 return new int[]{testX, testZ};
             }

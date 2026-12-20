@@ -20,24 +20,10 @@ import io.netty.channel.*;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiseTracker;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiser;
-import me.eccentric_nz.tardischunkgenerator.custombiome.BiomeHelper;
-import me.eccentric_nz.tardischunkgenerator.custombiome.CustomBiome;
-import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
-import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
-import net.minecraft.core.Registry;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.ticks.LevelChunkTicks;
 import org.bukkit.Bukkit;
-import org.bukkit.craftbukkit.CraftChunk;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -86,76 +72,11 @@ public class TARDISPacketListener {
                         }
                     }
                 }
-                if (TARDISHelper.colourSkies && packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
-                    String world = player.getWorld().getKey().getKey();
-                    if (world.equals("gallifrey") || world.equals("karn") || world.equals("skaro") || world.equals("whoniverse")) {
-                        LevelChunk levelChunk = cloneChunk((LevelChunk) ((CraftChunk) player.getWorld().getChunkAt(chunkPacket.x(), chunkPacket.z())).getHandle(ChunkStatus.BIOMES));
-                        String key;
-                        switch (world) {
-                            case "gallifrey" -> key = "gallifrey_badlands";
-                            case "skaro" -> key = "skaro_desert";
-                            case "karn" -> key = "karn_wastelands";
-                            // whoniverse
-                            default -> {
-                                // get the region
-                                switch (getRegionAt(chunkPacket.x(), chunkPacket.z())) {
-                                    case "Gallifrey" -> key = "gallifrey_badlands";
-                                    case "Skaro" -> key = "skaro_desert";
-                                    case "Karn" -> key = "karn_wastelands";
-                                    default -> key = "";
-                                }
-                            }
-                        }
-                        if (!key.isEmpty()) {
-                            // get biome from registry
-                            Biome biome = CustomBiome.get(key);
-                            Registry<Biome> registry = BiomeHelper.getRegistry();
-                            for (LevelChunkSection section : levelChunk.getSections()) {
-                                for (int x = 0; x < 4; ++x) {
-                                    for (int z = 0; z < 4; ++z) {
-                                        for (int y = 0; y < 4; ++y) {
-                                            section.setBiome(x, y, z, registry.wrapAsHolder(biome));
-                                        }
-                                    }
-                                }
-                            }
-                            packet = new ClientboundLevelChunkWithLightPacket(levelChunk, levelChunk.getLevel().getLightEngine(), null, null, true);
-//                            Identifier typeLocation = Identifier.fromNamespaceAndPath("tardis", world);
-//                            ResourceKey<DimensionType> dimensionTypeKey = ResourceKey.create(Registries.DIMENSION_TYPE, typeLocation);
-//                            Identifier fakeDimensionId = Identifier.fromNamespaceAndPath("tardis", "region_" + world);
-//                            Bukkit.getScheduler().runTask(TARDIS.plugin, () -> DimensionAtmosphereSender.fakeDimensionEffects(player, dimensionTypeKey, fakeDimensionId));
-                        }
-                    }
-                }
                 super.write(channelHandlerContext, packet, channelPromise);
             }
         };
         Connection connection = getConnection(((CraftPlayer) player).getHandle().connection);
         ChannelPipeline pipeline = connection.channel.pipeline();
         pipeline.addBefore("packet_handler", player.getName() + "_tcg", channelDuplexHandler);
-    }
-
-    private static LevelChunk cloneChunk(LevelChunk chunk) {
-
-        return new LevelChunk(
-                chunk.getLevel(),
-                chunk.getPos(),
-                chunk.getUpgradeData(),
-                (LevelChunkTicks<Block>) chunk.getBlockTicks(),
-                (LevelChunkTicks<Fluid>) chunk.getFluidTicks(),
-                chunk.getInhabitedTime(),
-                chunk.getSections(),
-                null,
-                chunk.getBlendingData()
-        );
-    }
-
-    public static String getRegionAt(int cx, int cz) {
-        for (PlayableRegion region : CompositeGrid.PLAYABLE) {
-            if (region.contains(cx, cz)) {
-                return region.id();
-            }
-        }
-        return "";
     }
 }

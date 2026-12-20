@@ -1,10 +1,17 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
-import me.eccentric_nz.tardischunkgenerator.worldgen.CaveGenerator;
-import me.eccentric_nz.tardischunkgenerator.worldgen.VoidGenerator;
+import me.eccentric_nz.tardischunkgenerator.custombiome.BiomeHelper;
+import me.eccentric_nz.tardischunkgenerator.custombiome.CustomBiome;
+import me.eccentric_nz.tardischunkgenerator.worldgen.*;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.LimitedRegionChunkData;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.generator.CraftLimitedRegion;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.LimitedRegion;
@@ -45,6 +52,32 @@ public class CompositeBlockPopulator extends BlockPopulator {
         List<BlockPopulator> populators = populatorCache.computeIfAbsent(gen, g -> g.getDefaultPopulators(Bukkit.getWorld(worldInfo.getUID())));
         for (BlockPopulator populator : populators) {
             populator.populate(worldInfo, random, chunkX, chunkZ, limitedRegion);
+        }
+        // set custom biomes
+        String customBiomeKey = "";
+        if (gen instanceof GallifreyGenerator) {
+            customBiomeKey = "gallifrey_badlands";
+        }
+        if (gen instanceof SkaroGenerator) {
+            customBiomeKey = "skaro_desert";
+        }
+        if (gen instanceof KarnGenerator) {
+            customBiomeKey = "karn_wastelands";
+        }
+        if (!customBiomeKey.isEmpty()) {
+            net.minecraft.world.level.biome.Biome nmsBiome = CustomBiome.get(customBiomeKey);
+            Registry<Biome> registry = BiomeHelper.getRegistry();
+            Holder<Biome> holder = registry.wrapAsHolder(nmsBiome);
+            ChunkAccess chunkAccess = ((CraftLimitedRegion) limitedRegion).getHandle().getChunk(chunkX, chunkZ);
+            for (LevelChunkSection section : chunkAccess.getSections()) {
+                for (int bx = 0; bx < 4; bx++) {
+                    for (int bz = 0; bz < 4; bz++) {
+                        for (int by = 0; by < 4; by++) {
+                            section.setBiome(bx, by, bz, holder);
+                        }
+                    }
+                }
+            }
         }
     }
 

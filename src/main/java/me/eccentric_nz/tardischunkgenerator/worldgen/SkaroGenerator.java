@@ -19,6 +19,7 @@ package me.eccentric_nz.tardischunkgenerator.worldgen;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.SkaroBiomeProvider;
 import me.eccentric_nz.tardischunkgenerator.worldgen.feature.TARDISTree;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.CustomBiomeSetter;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.SkaroStructurePopulator;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TARDISTreeBlockPopulator;
 import org.bukkit.World;
@@ -90,6 +91,7 @@ public class SkaroGenerator extends ChunkGenerator {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.SKARO, 4));
         populators.add(new SkaroStructurePopulator(plugin));
+        populators.add(new CustomBiomeSetter(plugin, "skaro_desert"));
         return populators;
     }
 }

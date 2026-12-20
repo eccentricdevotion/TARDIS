@@ -46,7 +46,8 @@ public class RegionBorderManager implements Listener {
 
     public void updateBorderFor(Player player, Location targetLocation) {
         if (!targetWorld.equals(targetLocation.getWorld())) {
-            player.setWorldBorder(null); // Revert to default world border in other worlds
+            // revert to default world border in other worlds
+            player.setWorldBorder(null);
             return;
         }
         getRegionAt(targetLocation).ifPresentOrElse(

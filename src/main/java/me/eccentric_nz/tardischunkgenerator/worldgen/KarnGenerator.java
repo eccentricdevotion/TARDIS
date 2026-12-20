@@ -91,6 +91,7 @@ public class KarnGenerator extends ChunkGenerator {
         populators.add(new KarnSpaceWreckPopulator(plugin));
         populators.add(new KarnSisterhoodMazePopulator(plugin));
         populators.add(new KarnTanglePopulator());
+        populators.add(new CustomBiomeSetter(plugin, "karn_wastelands"));
         return populators;
     }
 }
