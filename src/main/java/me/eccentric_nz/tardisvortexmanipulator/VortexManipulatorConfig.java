@@ -53,15 +53,6 @@ public class VortexManipulatorConfig {
         intOptions.put("block_travel_malfunction_chance", 0);
         // string
         strOptions.put("date_format", "dd/MM/YY HH:mm");
-        strOptions.put("recipe.ingredients.B", "STONE_BUTTON");
-        strOptions.put("recipe.ingredients.C", "COMPASS");
-        strOptions.put("recipe.ingredients.G", "GLASS");
-        strOptions.put("recipe.ingredients.I", "IRON_INGOT");
-        strOptions.put("recipe.ingredients.O", "GOLD_INGOT");
-        strOptions.put("recipe.ingredients.W", "CLOCK");
-        strOptions.put("recipe.lore", "Cheap and nasty time travel");
-        strOptions.put("recipe.result", "CLOCK");
-        strOptions.put("recipe.shape", "BBG,WOC,III");
     }
 
     /**
@@ -91,11 +82,16 @@ public class VortexManipulatorConfig {
                 i++;
             }
         }
+        // remove unused configurable recipe
+        if (config.contains("recipe")) {
+            plugin.getVortexConfig().set("recipe", null);
+            i++;
+        }
         if (i > 0) {
             try {
                 String handlesPath = plugin.getDataFolder() + File.separator + "vortex_manipulator.yml";
                 plugin.getVortexConfig().save(new File(handlesPath));
-                plugin.getMessenger().message(plugin.getConsole(), TardisModule.VORTEX_MANIPULATOR, "Added " + i + " new items to config");
+                plugin.getMessenger().message(plugin.getConsole(), TardisModule.VORTEX_MANIPULATOR, "Added " + i + " new items to vortex_manipulator.yml");
             } catch (IOException io) {
                 plugin.debug("Could not save vortex_manipulator.yml, " + io.getMessage());
             }

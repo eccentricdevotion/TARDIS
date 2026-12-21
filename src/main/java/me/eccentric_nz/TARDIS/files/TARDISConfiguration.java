@@ -537,7 +537,7 @@ public class TARDISConfiguration {
             plugin.getConfig().setComments(entry.getKey(), entry.getValue());
         }
         if (i > 0) {
-            plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Added " + i + " new items to config");
+            plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Added " + i + " new items to config.yml");
         }
         // worlds
         new TARDISWorlds(plugin).doWorlds();
