@@ -23,6 +23,8 @@ import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -83,8 +85,16 @@ public class TARDISAcidWater implements Listener {
             return;
         }
         // check that they are in the Skaro world
-        if (!player.getWorld().getKey().getKey().equalsIgnoreCase("skaro")) {
+        String key = player.getWorld().getKey().getKey();
+        if (!key.equals("skaro") && !key.equals("whoniverse")) {
             return;
+        }
+        if (key.equals("whoniverse")) {
+            for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                if (region.contains(player.getLocation()) && !region.id().equals("Skaro")) {
+                    return;
+                }
+            }
         }
         // return if players are immune
         if (TARDISPermission.hasPermission(player, "tardis.acid.bypass")) {

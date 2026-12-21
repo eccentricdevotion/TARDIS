@@ -18,6 +18,8 @@ package me.eccentric_nz.TARDIS.planets;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -42,7 +44,8 @@ public class TARDISSkaroSpawnListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDalekSpawn(CreatureSpawnEvent event) {
-        if (!event.getLocation().getWorld().getKey().getKey().endsWith("skaro")) {
+        String key = event.getLocation().getWorld().getKey().getKey();
+        if (!key.equals("skaro") && !key.equals("whoniverse")) {
             return;
         }
         SpawnReason spawnReason = event.getSpawnReason();
@@ -54,6 +57,13 @@ public class TARDISSkaroSpawnListener implements Listener {
         if (spawnReason == SpawnReason.SPAWNER) {
             if (!event.getEntity().getType().equals(EntityType.SKELETON)) {
                 return;
+            }
+            if (key.equals("whoniverse")) {
+                for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                    if (region.contains(event.getLocation()) && !region.id().equals("Skaro")) {
+                        return;
+                    }
+                }
             }
             LivingEntity le = event.getEntity();
             // it's a Dalek - disguise it!

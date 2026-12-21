@@ -17,6 +17,8 @@
 package me.eccentric_nz.TARDIS.planets;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -38,7 +40,8 @@ public final class TARDISSiluriaSpawnListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSilurianSpawn(CreatureSpawnEvent event) {
-        if (!event.getLocation().getWorld().getKey().getKey().equalsIgnoreCase("siluria")) {
+        String key = event.getLocation().getWorld().getKey().getKey();
+        if (!key.equals("siluria") && !key.equals("whoniverse")) {
             return;
         }
         CreatureSpawnEvent.SpawnReason spawnReason = event.getSpawnReason();
@@ -50,6 +53,13 @@ public final class TARDISSiluriaSpawnListener implements Listener {
         if (spawnReason == SpawnReason.SPAWNER) {
             if (!event.getEntity().getType().equals(EntityType.SKELETON)) {
                 return;
+            }
+            if (key.equals("whoniverse")) {
+                for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                    if (region.contains(event.getLocation()) && !region.id().equals("Siluria")) {
+                        return;
+                    }
+                }
             }
             LivingEntity le = event.getEntity();
             // it's a Silurian - disguise it!

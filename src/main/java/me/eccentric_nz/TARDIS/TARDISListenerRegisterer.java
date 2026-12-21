@@ -200,7 +200,9 @@ class TARDISListenerRegisterer {
         plugin.getPM().registerEvents(buttonListener, plugin);
         plugin.getPM().registerEvents(new ARSListener(plugin), plugin);
         plugin.getPM().registerEvents(new ARSMapListener(plugin), plugin);
-        if (plugin.getConfig().getBoolean("modules.blueprints") || plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
+        if (plugin.getConfig().getBoolean("modules.blueprints")
+                || plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")
+                || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
             plugin.getPM().registerEvents(new MannequinTradeListener(plugin), plugin);
         }
         if (plugin.getConfig().getBoolean("modules.blueprints")) {
@@ -431,7 +433,8 @@ class TARDISListenerRegisterer {
                 telos.setTime(13000L);
             }
         }
-        if (plugin.getPlanetsConfig().getBoolean("planets.skaro.enabled")) {
+        if (plugin.getPlanetsConfig().getBoolean("planets.skaro.enabled")
+                || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
             plugin.debug("Skaro enabled, registering planet event listeners");
             if (plugin.getPlanetsConfig().getBoolean("planets.skaro.acid")) {
                 plugin.getPM().registerEvents(new TARDISAcidWater(plugin), plugin);
@@ -440,18 +443,22 @@ class TARDISListenerRegisterer {
                 plugin.getPM().registerEvents(new TARDISSkaroSpawnListener(plugin), plugin);
             }
         }
-        if (plugin.getPlanetsConfig().getBoolean("planets.siluria.enabled") && plugin.getConfig().getBoolean("modules.weeping_angels")) {
+        if ((plugin.getPlanetsConfig().getBoolean("planets.siluria.enabled")
+                || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled"))
+                && plugin.getConfig().getBoolean("modules.weeping_angels")) {
             plugin.debug("Siluria enabled, registering planet event listeners");
             plugin.getPM().registerEvents(new TARDISSiluriaSpawnListener(plugin), plugin);
         }
         boolean gallifrey = false;
-        if (plugin.getPlanetsConfig().getBoolean("planets.gallifrey.enabled")) {
+        if (plugin.getPlanetsConfig().getBoolean("planets.gallifrey.enabled")
+                || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
             plugin.debug("Gallifrey enabled, registering planet event listeners");
             plugin.getPM().registerEvents(new TARDISGallifreySpawnListener(plugin), plugin);
             plugin.getPM().registerEvents(new GallifreyTradeSelectListener(plugin), plugin);
             gallifrey = true;
         }
-        if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")) {
+        if (plugin.getPlanetsConfig().getBoolean("planets.karn.enabled")
+                || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
             plugin.debug("Karn enabled, adding Dalekanium & listeners");
             new Dalekanium().addRecipes(plugin);
             plugin.getPM().registerEvents(new DalekaniumEnchantListener(plugin), plugin);

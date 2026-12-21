@@ -17,6 +17,8 @@
 package me.eccentric_nz.TARDIS.planets;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -34,7 +36,8 @@ public class TARDISTelosSpawnListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCybermanSpawn(CreatureSpawnEvent event) {
-        if (!event.getLocation().getWorld().getKey().getKey().equalsIgnoreCase("telos")) {
+        String key = event.getLocation().getWorld().getKey().getKey();
+        if (!key.equals("telos") && !key.equals("whoniverse")) {
             return;
         }
         CreatureSpawnEvent.SpawnReason spawnReason = event.getSpawnReason();
@@ -46,6 +49,13 @@ public class TARDISTelosSpawnListener implements Listener {
         if (spawnReason == CreatureSpawnEvent.SpawnReason.SPAWNER) {
             if (!event.getEntity().getType().equals(EntityType.ZOMBIE)) {
                 return;
+            }
+            if (key.equals("whoniverse")) {
+                for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                    if (region.contains(event.getLocation()) && !region.id().equals("Telos")) {
+                        return;
+                    }
+                }
             }
             LivingEntity le = event.getEntity();
             // it's a Cyberman - disguise it!

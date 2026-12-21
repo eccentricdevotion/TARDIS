@@ -18,6 +18,8 @@ package me.eccentric_nz.TARDIS.planets;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
@@ -37,11 +39,19 @@ public class TARDISVastialListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onWhiteConcretePowderMine(BlockBreakEvent event) {
         Location location = event.getBlock().getLocation();
-        if (!location.getWorld().getKey().getKey().equalsIgnoreCase("telos")) {
+        String key = location.getWorld().getKey().getKey();
+        if (!key.equals("telos") && !key.equals("whoniverse")) {
             return;
         }
         if (!event.getBlock().getType().equals(Material.WHITE_CONCRETE_POWDER)) {
             return;
+        }
+        if (key.equals("whoniverse")) {
+            for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                if (region.contains(location) && !region.id().equals("Telos")) {
+                    return;
+                }
+            }
         }
         if (TARDISConstants.RANDOM.nextInt(100) < plugin.getPlanetsConfig().getInt("planets.telos.vastial.gunpowder_chance")) {
             int size = event.getBlock().getDrops().size();

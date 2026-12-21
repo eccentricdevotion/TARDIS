@@ -19,6 +19,8 @@ package me.eccentric_nz.TARDIS.planets;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.lazarus.LazarusVariants;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
+import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Villager;
@@ -42,7 +44,8 @@ public final class TARDISGallifreySpawnListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onGallifreyanSpawn(CreatureSpawnEvent event) {
-        if (!event.getLocation().getWorld().getKey().getKey().endsWith("gallifrey")) {
+        String key = event.getLocation().getWorld().getKey().getKey();
+        if (!key.equals("gallifrey") && !key.equals("whoniverse")) {
             return;
         }
         CreatureSpawnEvent.SpawnReason spawnReason = event.getSpawnReason();
@@ -54,6 +57,13 @@ public final class TARDISGallifreySpawnListener implements Listener {
         if (spawnReason == SpawnReason.SPAWNER) {
             if (!event.getEntity().getType().equals(EntityType.VILLAGER)) {
                 return;
+            }
+            if (key.equals("whoniverse")) {
+                for (PlayableRegion region : CompositeGrid.PLAYABLE) {
+                    if (region.contains(event.getLocation()) && !region.id().equals("Gallifrey")) {
+                        return;
+                    }
+                }
             }
             LivingEntity le = event.getEntity();
             // it's a Gallifreyan - give it a random profession and outfit!

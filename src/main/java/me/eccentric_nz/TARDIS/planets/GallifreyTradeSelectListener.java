@@ -77,7 +77,8 @@ public class GallifreyTradeSelectListener implements Listener {
     @EventHandler
     public void onVillagerTrade(PlayerInteractAtEntityEvent event) {
         if (event.getRightClicked() instanceof Villager villager) {
-            if (!villager.getLocation().getWorld().getKey().getKey().equals("gallifrey")) {
+            String key = villager.getLocation().getWorld().getKey().getKey();
+            if (!key.equals("gallifrey") && !key.equals("whoniverse")) {
                 return;
             }
             if (!villager.getPersistentDataContainer().has(plugin.getBlueprintKey(), PersistentDataType.BOOLEAN)) {
