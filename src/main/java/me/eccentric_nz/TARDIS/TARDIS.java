@@ -65,6 +65,7 @@ import me.eccentric_nz.tardischunkgenerator.worldgen.*;
 import me.eccentric_nz.tardisregeneration.TARDISRegenerationUpdater;
 import me.eccentric_nz.tardisshop.ShopSettings;
 import me.eccentric_nz.tardissonicblaster.BlasterSettings;
+import me.eccentric_nz.tardissonicblaster.TARDISSonicBlaster;
 import me.eccentric_nz.tardisvortexmanipulator.TVMSettings;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
@@ -206,6 +207,7 @@ public class TARDIS extends JavaPlugin {
     private ShopSettings shopSettings;
     private TVMSettings tvmSettings;
     private BlasterSettings blasterSettings;
+    private TARDISSonicBlaster sonicBlaster;
 
     /**
      * Constructor
@@ -264,6 +266,10 @@ public class TARDIS extends JavaPlugin {
                 debug("Updated Tag stats");
                 closeDatabase();
                 debug("Closing database");
+                if (sonicBlaster != null) {
+                    // close async ThreadExecutor
+                    sonicBlaster.disable();
+                }
             }
             debug("TARDIS disabled successfully!");
         }
@@ -1755,5 +1761,9 @@ public class TARDIS extends JavaPlugin {
     public void setVoiceChatEnabled() {
         voiceChatEnabled = true;
         getMessenger().handlesMessage(plugin.getConsole(), "Successfully connected TARDIS to Simple Voice Chat!");
+    }
+
+    public void setBlaster(TARDISSonicBlaster blaster) {
+        sonicBlaster = blaster;
     }
 }

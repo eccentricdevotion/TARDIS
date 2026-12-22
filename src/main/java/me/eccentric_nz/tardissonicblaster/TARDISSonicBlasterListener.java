@@ -24,17 +24,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.RayTraceResult;
 
-import java.util.UUID;
-
 /**
  * Left-click = blast (works at range, in air or on a block).
  * Right-click = restore the last cut.
- * Sneak + right-click with a Blaster Battery in the off-hand = recharge.
+ * Sneak + right-click with a Blaster Battery in the offhand = recharge.
  */
 public class TARDISSonicBlasterListener implements Listener {
 
@@ -43,7 +42,7 @@ public class TARDISSonicBlasterListener implements Listener {
 
     public TARDISSonicBlasterListener(TARDIS plugin, BlasterSettings settings) {
         this.settings = settings;
-        this.blaster = new TARDISSonicBlasterAction(settings);
+        this.blaster = new TARDISSonicBlasterAction(plugin, settings);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -80,8 +79,12 @@ public class TARDISSonicBlasterListener implements Listener {
     }
 
     @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        settings.getHistory().load(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        UUID uuid = event.getPlayer().getUniqueId();
-        settings.forget(uuid);
+        settings.forget(event.getPlayer().getUniqueId());
     }
 }

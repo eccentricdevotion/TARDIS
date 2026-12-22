@@ -85,17 +85,5 @@ public class TARDISSonicBlasterRecipe {
         sbr.setIngredient('B', Material.OAK_BUTTON);
         plugin.getServer().addRecipe(sbr);
         plugin.getFigura().getShapedRecipes().put("Sonic Blaster", sbr);
-
-        // landing pad
-        ItemStack pad = ItemStack.of(Material.SLIME_BLOCK, 1);
-        pad.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Landing Pad"));
-        NamespacedKey padKey = new NamespacedKey(plugin, "landing_pad");
-        ShapedRecipe lpr = new ShapedRecipe(padKey, pad);
-        lpr.shape("-C-", "-S-", "-R-");
-        lpr.setIngredient('C', Material.WHITE_CARPET);
-        lpr.setIngredient('S', Material.SLIME_BLOCK);
-        lpr.setIngredient('R', Material.REPEATER);
-        plugin.getServer().addRecipe(lpr);
-        plugin.getFigura().getShapedRecipes().put("Landing Pad", lpr);
     }
 }

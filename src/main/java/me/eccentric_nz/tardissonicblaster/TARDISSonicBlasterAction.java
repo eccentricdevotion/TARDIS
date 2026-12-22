@@ -16,6 +16,7 @@
  */
 package me.eccentric_nz.tardissonicblaster;
 
+import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardissonicblaster.BlasterHistory.BlockSnapshot;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -39,9 +40,11 @@ import java.util.UUID;
  */
 public class TARDISSonicBlasterAction {
 
+    private final TARDIS plugin;
     private final BlasterSettings settings;
 
-    public TARDISSonicBlasterAction(BlasterSettings settings) {
+    public TARDISSonicBlasterAction(TARDIS plugin, BlasterSettings settings) {
+        this.plugin = plugin;
         this.settings = settings;
     }
 
@@ -62,6 +65,7 @@ public class TARDISSonicBlasterAction {
         int tier = Math.clamp((long) Math.ceil(distance / settings.getTierStep()), 1, BlasterShape.TIERS);
         double incidence = Math.abs(eye.getDirection().dot(face.getDirection()));
         double power = (double) charge / settings.getMaxCharge();
+
         List<Block> candidates = BlasterShape.compute(origin, face, player.getFacing(), tier, incidence, power);
         List<Block> targets = new ArrayList<>(candidates.size());
         List<BlockSnapshot> snapshots = new ArrayList<>(candidates.size());
@@ -78,18 +82,20 @@ public class TARDISSonicBlasterAction {
             actionBar(player, "Nothing to blast there.", NamedTextColor.GRAY);
             return;
         }
-        // snapshot first (above), then remove
+        // snapshots were taken above; now remove
         boolean physics = settings.isApplyPhysics();
         for (Block block : targets) {
             block.setType(Material.AIR, physics);
         }
         UUID uuid = player.getUniqueId();
-        settings.getHistory().push(uuid, new BlasterHistory.Cut(origin.getWorld().getUID(), snapshots, System.currentTimeMillis()));
+        settings.getHistory().push(uuid, new BlasterHistory.Cut(UUID.randomUUID(), origin.getWorld().getUID(), snapshots, System.currentTimeMillis()));
         int remaining = charge - targets.size() * settings.getCostPerBlock();
         TARDISSonicBlasterUtils.setCharge(blaster, remaining);
         player.getInventory().setItemInMainHand(blaster);
         settings.markUsed(uuid);
-        effects(origin.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_BEACON_DEACTIVATE);
+        if (settings.isEffects()) {
+            BlasterEffects.blast(player, tier, hit.getHitPosition(), snapshots.getFirst().data(), targets);
+        }
         actionBar(player, "Blasted " + targets.size() + " blocks (tier " + tier + ")  |  Charge: " + remaining + "/" + settings.getMaxCharge(), NamedTextColor.GOLD);
     }
 
@@ -111,11 +117,11 @@ public class TARDISSonicBlasterAction {
             actionBar(player, "Too far from the last cut to restore it.", NamedTextColor.RED);
             return;
         }
-        // only fill holes that are still empty: never overwrite anything built since
+        // only fill holes that are still empty: never overwrite anything built (or landed) since
         List<BlockSnapshot> restorable = new ArrayList<>(cut.blocks().size());
         for (BlockSnapshot snapshot : cut.blocks()) {
             Block block = world.getBlockAt(snapshot.x(), snapshot.y(), snapshot.z());
-            if (block.getType().isAir() || block.isLiquid()) {
+            if ((block.getType().isAir() || block.isLiquid()) && !isTardisProtected(block)) {
                 restorable.add(snapshot);
             }
         }
@@ -139,12 +145,14 @@ public class TARDISSonicBlasterAction {
         TARDISSonicBlasterUtils.setCharge(blaster, remaining);
         player.getInventory().setItemInMainHand(blaster);
         settings.markUsed(uuid);
-        effects(new Location(world, first.x() + 0.5, first.y() + 0.5, first.z() + 0.5), Sound.BLOCK_BEACON_ACTIVATE);
+        if (settings.isEffects()) {
+            BlasterEffects.restore(world, restorable);
+        }
         actionBar(player, "Restored " + restorable.size() + " blocks  |  Charge: " + remaining + "/" + settings.getMaxCharge(), NamedTextColor.AQUA);
     }
 
     /**
-     * @return true if the off-hand held a battery (whether it was needed or not)
+     * @return true if the off-hand held a battery (whether or not it was needed)
      */
     public boolean recharge(Player player, ItemStack blaster) {
         ItemStack offHand = player.getInventory().getItemInOffHand();
@@ -169,7 +177,11 @@ public class TARDISSonicBlasterAction {
         if (type.isAir() || block.isLiquid() || type.getHardness() < 0 || settings.getBlockedMaterials().contains(type)) {
             return false;
         }
-        // containers, spawners, signs etc.: avoids item loss / duplication
+        // police box exteriors and other protected TARDIS blocks
+        if (isTardisProtected(block)) {
+            return false;
+        }
+        // containers, spawners, signs etc: avoids item loss / duplication
         if (block.getState(false) instanceof TileState) {
             return false;
         }
@@ -180,10 +192,8 @@ public class TARDISSonicBlasterAction {
         return event.callEvent();
     }
 
-    private void effects(Location location, Sound sound) {
-        World world = location.getWorld();
-        world.playSound(location, sound, 1.0f, 1.5f);
-        world.spawnParticle(Particle.ELECTRIC_SPARK, location, 25, 0.4, 0.4, 0.4, 0.05);
+    private boolean isTardisProtected(Block block) {
+        return plugin.getGeneralKeeper().getProtectBlockMap().containsKey(block.getLocation().toString());
     }
 
     private void actionBar(Player player, String message, NamedTextColor colour) {

@@ -16,6 +16,7 @@
  */
 package me.eccentric_nz.tardissonicblaster;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -35,6 +36,9 @@ public class BlasterSettings {
     private final int costPerBlock;
     private final int restoreCostPerBlock;
     private final boolean applyPhysics;
+    private final boolean effects;
+    private final boolean persistHistory;
+    private final long undoExpiry;
     private final Set<Material> blockedMaterials = EnumSet.noneOf(Material.class);
     private final Map<UUID, Long> lastUse = new HashMap<>();
     private final BlasterHistory history;
@@ -47,13 +51,22 @@ public class BlasterSettings {
         costPerBlock = Math.max(1, config.getInt("cost_per_block", 5));
         restoreCostPerBlock = Math.max(0, config.getInt("restore_cost_per_block", 2));
         applyPhysics = config.getBoolean("apply_physics", true);
-        for (String name : config.getStringList("blocked_materials")) {
+        effects = config.getBoolean("effects", true);
+        persistHistory = config.getBoolean("persist_history", true);
+        undoExpiry = config.getLong("undo_expiry", 600) * 1000L;
+        List<String> names = config.contains("blocked_materials")
+                ? config.getStringList("blocked_materials")
+                : List.of("OBSIDIAN", "CRYING_OBSIDIAN", "REINFORCED_DEEPSLATE");
+        for (String name : names) {
             Material material = Material.matchMaterial(name);
             if (material != null) {
                 blockedMaterials.add(material);
+            } else {
+                Bukkit.getLogger().warning("[TARDISSonicBlaster] Unknown material in blocked_materials: " + name);
             }
         }
-        history = new BlasterHistory(config.getInt("history_size", 5), config.getLong("undo_expiry", 600) * 1000L);
+        Bukkit.getLogger().info("[TARDISSonicBlaster] Loaded " + blockedMaterials.size() + " blocked materials: " + blockedMaterials);
+        history = new BlasterHistory(config.getInt("history_size", 5), undoExpiry);
     }
 
     public double getMaxDistance() {
@@ -87,6 +100,21 @@ public class BlasterSettings {
         return applyPhysics;
     }
 
+    public boolean isEffects() {
+        return effects;
+    }
+
+    public boolean isPersistHistory() {
+        return persistHistory;
+    }
+
+    /**
+     * Milliseconds; 0 means never expire.
+     */
+    public long getUndoExpiry() {
+        return undoExpiry;
+    }
+
     public Set<Material> getBlockedMaterials() {
         return blockedMaterials;
     }
@@ -105,10 +133,10 @@ public class BlasterSettings {
     }
 
     /**
-     * Free everything held for a player (call on quit).
+     * Free everything held in memory for a player (call on quit). Saved history stays in the database.
      */
     public void forget(UUID uuid) {
         lastUse.remove(uuid);
-        history.clear(uuid);
+        history.unload(uuid);
     }
 }
