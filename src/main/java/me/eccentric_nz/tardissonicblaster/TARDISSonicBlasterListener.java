@@ -60,6 +60,7 @@ public class TARDISSonicBlasterListener implements Listener {
         Action action = event.getAction();
         if (action.isLeftClick()) {
             if (settings.isCoolingDown(player.getUniqueId())) {
+                blaster.showCooldown(player);
                 return;
             }
             // our own ray trace so the gun works beyond normal reach and when swinging at air
@@ -72,6 +73,7 @@ public class TARDISSonicBlasterListener implements Listener {
                 return;
             }
             if (settings.isCoolingDown(player.getUniqueId())) {
+                blaster.showCooldown(player);
                 return;
             }
             blaster.restore(player, item);

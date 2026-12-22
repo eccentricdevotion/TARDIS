@@ -38,6 +38,7 @@ public class BlasterSettings {
     private final boolean applyPhysics;
     private final boolean effects;
     private final boolean persistHistory;
+    private final boolean readyPing;
     private final long undoExpiry;
     private final Set<Material> blockedMaterials = EnumSet.noneOf(Material.class);
     private final Map<UUID, Long> lastUse = new HashMap<>();
@@ -53,6 +54,7 @@ public class BlasterSettings {
         applyPhysics = config.getBoolean("apply_physics", true);
         effects = config.getBoolean("effects", true);
         persistHistory = config.getBoolean("persist_history", true);
+        readyPing = config.getBoolean("ready_ping", true);
         undoExpiry = config.getLong("undo_expiry", 600) * 1000L;
         List<String> names = config.contains("blocked_materials")
                 ? config.getStringList("blocked_materials")
@@ -108,9 +110,12 @@ public class BlasterSettings {
         return persistHistory;
     }
 
-    /**
-     * Milliseconds; 0 means never expire.
-     */
+    /** Play a chime when the cooldown finishes. */
+    public boolean isReadyPing() {
+        return readyPing;
+    }
+
+    /** Milliseconds; 0 means never expire. */
     public long getUndoExpiry() {
         return undoExpiry;
     }
@@ -126,6 +131,15 @@ public class BlasterSettings {
     public boolean isCoolingDown(UUID uuid) {
         Long last = lastUse.get(uuid);
         return last != null && System.currentTimeMillis() < last + cooldown;
+    }
+
+    /** Milliseconds of cooldown left, 0 if ready. */
+    public long getRemaining(UUID uuid) {
+        Long last = lastUse.get(uuid);
+        if (last == null) {
+            return 0L;
+        }
+        return Math.max(0L, last + cooldown - System.currentTimeMillis());
     }
 
     public void markUsed(UUID uuid) {

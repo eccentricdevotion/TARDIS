@@ -19,10 +19,12 @@ package me.eccentric_nz.tardissonicblaster;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import io.papermc.paper.datacomponent.item.UseCooldown;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.custommodels.keys.CircuitVariant;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -66,6 +68,9 @@ public class TARDISSonicBlasterRecipe {
         blaster.lore(List.of(Component.text("The Squareness Gun")));
         blaster.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
                 .addHiddenComponents(TARDISConstants.HIDE)
+                .build());
+        blaster.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(1.0f)
+                .cooldownGroup(Key.key("tardis", "sonic_blaster"))
                 .build());
         TARDISSonicBlasterUtils.markBlaster(blaster);
         NamespacedKey key = new NamespacedKey(TARDIS.plugin, "sonic_blaster");

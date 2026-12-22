@@ -92,7 +92,7 @@ public class TARDISSonicBlasterAction {
         int remaining = charge - targets.size() * settings.getCostPerBlock();
         TARDISSonicBlasterUtils.setCharge(blaster, remaining);
         player.getInventory().setItemInMainHand(blaster);
-        settings.markUsed(uuid);
+        startCooldown(player, blaster);
         if (settings.isEffects()) {
             BlasterEffects.blast(player, tier, hit.getHitPosition(), snapshots.getFirst().data(), targets);
         }
@@ -144,7 +144,7 @@ public class TARDISSonicBlasterAction {
         int remaining = charge - cost;
         TARDISSonicBlasterUtils.setCharge(blaster, remaining);
         player.getInventory().setItemInMainHand(blaster);
-        settings.markUsed(uuid);
+        startCooldown(player, blaster);
         if (settings.isEffects()) {
             BlasterEffects.restore(world, restorable);
         }
@@ -170,6 +170,34 @@ public class TARDISSonicBlasterAction {
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 1.2f);
         actionBar(player, "Blaster recharged: " + settings.getMaxCharge() + "/" + settings.getMaxCharge(), NamedTextColor.GREEN);
         return true;
+    }
+
+    /** Tell the player how long until the blaster can be used again. */
+    public void showCooldown(Player player) {
+        double seconds = settings.getRemaining(player.getUniqueId()) / 1000.0d;
+        actionBar(player, String.format("Blaster recharging... %.1fs", seconds), NamedTextColor.GRAY);
+    }
+
+    /**
+     * Records the use, shows the vanilla cooldown sweep over the item in the hotbar and,
+     * when it finishes, pings the player so they know it's ready.
+     */
+    private void startCooldown(Player player, ItemStack blaster) {
+        settings.markUsed(player.getUniqueId());
+        int ticks = (int) (settings.getCooldown() / 50L);
+        if (ticks < 1) {
+            return;
+        }
+        // uses the blaster's own cooldown group (see recipe), so ordinary golden hoes aren't affected
+        player.setCooldown(blaster, ticks);
+        if (settings.isReadyPing()) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && TARDISSonicBlasterUtils.isBlaster(player.getInventory().getItemInMainHand())) {
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 2.0f);
+                    actionBar(player, "Blaster ready", NamedTextColor.GREEN);
+                }
+            }, ticks);
+        }
     }
 
     private boolean canBlast(Player player, Block block) {

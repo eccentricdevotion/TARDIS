@@ -14,10 +14,16 @@ restore_cost_per_block: 20
 history_size: 5
 # seconds before a cut can no longer be restored (0 = never)
 undo_expiry: 600
+# keep undo history in the database across restarts
+persist_history: true
+# per-tier sounds, beam, particles and hole outline
+effects: true
 # true: gravel falls, water flows, torches pop. false: clean cut
 apply_physics: true
 # blocks the blaster will not remove
 blocked_materials:
-    - OBSIDIAN
-    - CRYING_OBSIDIAN
-    - REINFORCED_DEEPSLATE
+  - OBSIDIAN
+  - CRYING_OBSIDIAN
+  - REINFORCED_DEEPSLATE
+# chime + "Blaster ready" when the cooldown ends
+ready_ping: true

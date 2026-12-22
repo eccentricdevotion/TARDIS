@@ -35,11 +35,17 @@ public class BlasterConfigUpdater {
             blasterConfig.set("history_size", 5);
             blasterConfig.setComments("history_size", List.of("undo steps kept per player"));
             blasterConfig.set("undo_expiry", 600);
+            blasterConfig.set("persist_history", true);
+            blasterConfig.setComments("persist_history", List.of("keep undo history in the database across restarts"));
+            blasterConfig.set("effects", true);
+            blasterConfig.setComments("effects", List.of("per-tier sounds, beam, particles and hole outline"));
             blasterConfig.setComments("undo_expiry", List.of("seconds before a cut can no longer be restored (0 = never)"));
             blasterConfig.set("apply_physics", true);
             blasterConfig.setComments("apply_physics", List.of("true, gravel falls, water flows, torches pop. false, clean cut"));
             blasterConfig.set("blocked_materials", List.of("OBSIDIAN", "CRYING_OBSIDIAN", "REINFORCED_DEEPSLATE"));
             blasterConfig.setComments("blocked_materials", List.of("blocks the blaster will not remove"));
+            blasterConfig.set("ready_ping", true);
+            blasterConfig.setComments("ready_ping", List.of("chime + 'Blaster ready' when the cooldown ends"));
             // remove recipes, tachyon_use & max_blocks
             blasterConfig.set("max_blocks", null);
             blasterConfig.set("recipes", null);
