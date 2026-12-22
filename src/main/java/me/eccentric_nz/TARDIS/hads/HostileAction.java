@@ -54,8 +54,7 @@ public class HostileAction {
             if (rsp.resultSet()) {
                 if (rsp.isHadsOn() && poweredOn) {
                     switch (rsp.getHadsType()) {
-                        case DISPLACEMENT ->
-                                new HostileDisplacement(plugin).moveTARDIS(id, uuid, hostile, preset);
+                        case DISPLACEMENT -> new HostileDisplacement(plugin).moveTARDIS(id, uuid, hostile, preset);
                         case DISPERSAL -> new HostileDispersal(plugin).disperseTARDIS(id, uuid, hostile, preset);
                         default -> {
                         }
