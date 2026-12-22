@@ -19,6 +19,7 @@ package me.eccentric_nz.TARDIS.destroyers;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.builders.utility.FadeSequence;
 import me.eccentric_nz.TARDIS.builders.utility.Phase;
+import me.eccentric_nz.TARDIS.builders.utility.Style;
 import me.eccentric_nz.TARDIS.chameleon.construct.ConstructColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.ChameleonColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.CustomPreset;
@@ -81,7 +82,7 @@ class DematerialiseBlockPreset implements Runnable {
         this.plugin = plugin;
         this.dd = dd;
         loops = dd.getThrottle().getLoops();
-        sequence = FadeSequence.dematerialise(loops);
+        sequence = FadeSequence.dematerialise(Style.fromConfig(plugin.getConfig().getString("police_box.materialisation_style")), dd.getThrottle());
         this.preset = preset;
         i = 0;
         this.cham_id = cham_id;

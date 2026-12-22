@@ -75,6 +75,7 @@ police_box:
     type: maps
     use_console_size: false
   materialise: true
+  materialisation_style: PHASE
   sign_colour: WHITE
   rebuild_cooldown: 10000
   load_shells: false

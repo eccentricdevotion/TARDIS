@@ -20,6 +20,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.builders.utility.FadeSequence;
 import me.eccentric_nz.TARDIS.builders.utility.Phase;
+import me.eccentric_nz.TARDIS.builders.utility.Style;
 import me.eccentric_nz.TARDIS.chameleon.construct.ConstructColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.ChameleonColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.CustomPreset;
@@ -109,7 +110,7 @@ public class MaterialiseBlockPreset implements Runnable {
         i = 0;
         // the first-run block (doors, sign, lamp, remembered blocks) is built from the first frame's data,
         // and was written against the stained column, so start on stained
-        sequence = FadeSequence.materialise(loops, Phase.STAINED);
+        sequence = FadeSequence.materialise(Style.fromConfig(plugin.getConfig().getString("police_box.materialisation_style")), this.bd.getThrottle(), true);
         this.preset = preset;
         this.data = data;
         this.adapt = adapt;

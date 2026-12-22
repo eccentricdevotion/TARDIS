@@ -16,13 +16,15 @@
  */
 package me.eccentric_nz.TARDIS.builders.utility;
 
+import me.eccentric_nz.TARDIS.enumeration.SpaceTimeThrottle;
+
 /**
  * Works out which model to show on each tick-slot of a (de)materialisation.
  * <p>
  * The repeating task keeps its fixed period and loop count, so the total duration still matches
- * the landing / take-off sounds. Only the model shown in each slot changes. The default is an
- * alternating "phasing" pulse, e.g. for 15 loops: {@code GSGSGSGSCSCSCSC}
- * (G = glass, S = stained, C = closed/solid). Dematerialising is the same sequence played backwards.
+ * the landing / take-off sounds. Only the model shown in each slot changes. Which sequence is used
+ * is chosen by the {@code police_box.materialisation_style} config option (see {@link Style}).
+ * (G = glass, S = stained, C = closed/solid.)
  * <p>
  * ASSUMPTION: GLASS ("transparent clear") is fainter than STAINED ("transparent coloured").
  * If your models are the other way round, swap the two constants where they are used below.
@@ -30,19 +32,30 @@ package me.eccentric_nz.TARDIS.builders.utility;
 public final class FadeSequence {
 
     /**
-     * Phasing pulse: the faint and partial models alternate, then the solid and partial models
-     * alternate, ending on solid, e.g. {@code GSGSGSGSCSCSCSC}. Always ends on CLOSED.
+     * @param startOnStained the block presets build their doors and sign from the first frame's column data,
+     *                       which was written against the stained column, so they must start on STAINED
      */
-    public static Phase[] materialise(int loops) {
-        return pulse(loops, Phase.GLASS);
+    public static Phase[] materialise(Style style, SpaceTimeThrottle throttle, boolean startOnStained) {
+        int loops = throttle.getLoops();
+        return switch (style) {
+            case PHASE -> pulse(loops, startOnStained ? Phase.STAINED : Phase.GLASS);
+            case FADE -> startOnStained ? startingOnStained(fade(loops)) : fade(loops);
+            case ANIMATED -> animated(loops, solidSlots(throttle, 1.0d));
+            case ORIGINAL -> original(loops);
+        };
     }
 
     /**
-     * As {@link #materialise(int)}, but the first frame is {@code first} (GLASS or STAINED).
-     * The block presets build their doors and sign from the first frame's column, so they start on STAINED.
+     * Take-off. Every style except ORIGINAL is the fade-in played backwards.
      */
-    public static Phase[] materialise(int loops, Phase first) {
-        return pulse(loops, first);
+    public static Phase[] dematerialise(Style style, SpaceTimeThrottle throttle) {
+        int loops = throttle.getLoops();
+        return switch (style) {
+            case PHASE -> reverse(pulse(loops, Phase.GLASS));
+            case FADE -> reverse(fade(loops));
+            case ANIMATED -> reverse(animated(loops, solidSlots(throttle, 2.0d)));
+            case ORIGINAL -> original(loops); // the old code used the same forward pattern for both
+        };
     }
 
     /**
@@ -50,7 +63,7 @@ public final class FadeSequence {
      * alternates CLOSED/STAINED backwards from the end so it always finishes on CLOSED. The split point
      * is nudged so that two identical frames never sit side by side at the join.
      */
-    private static Phase[] pulse(int loops, Phase first) {
+    public static Phase[] pulse(int loops, Phase first) {
         if (loops <= 1) {
             return new Phase[]{Phase.CLOSED};
         }
@@ -74,9 +87,8 @@ public final class FadeSequence {
     }
 
     /**
-     * The earlier "ghostly fade" style: a long faint hold with blips that get closer together,
-     * a quick run through the partial model, then solid with one or two flickers back.
-     * Kept in case you want it as a config option.
+     * Ghostly fade: a long faint hold with blips of STAINED that get closer together,
+     * a quick run through the partial model, then solid with one or two flickers back. Always ends on CLOSED.
      */
     public static Phase[] fade(int loops) {
         if (loops <= 1) {
@@ -85,16 +97,14 @@ public final class FadeSequence {
         if (loops == 2) {
             return new Phase[]{Phase.STAINED, Phase.CLOSED};
         }
-        if (loops == 3) { // e.g. warp throttle
+        if (loops == 3) {
             return new Phase[]{Phase.GLASS, Phase.STAINED, Phase.CLOSED};
         }
         int flickers = loops >= 16 ? 2 : (loops >= 8 ? 1 : 0);
         int tail = 1 + 2 * flickers;          // CLOSED, then (STAINED, CLOSED) per flicker
         int solidify = loops >= 6 ? 2 : 1;    // short run of STAINED before going solid
         int head = loops - tail - solidify;   // always >= 2 here
-
         Phase[] sequence = new Phase[loops];
-        // head: long faint hold, with blips of STAINED that get closer together towards the end
         Phase[] faint = new Phase[head];
         java.util.Arrays.fill(faint, Phase.GLASS);
         int pos = head - 2; // keep the slot before the solidify run faint
@@ -120,21 +130,32 @@ public final class FadeSequence {
     }
 
     /**
-     * Fade out: the fade-in played backwards (starts on CLOSED).
+     * Two states: STAINED (the phasing model) then CLOSED for the last {@code solidSlots} slots.
      */
-    public static Phase[] dematerialise(int loops) {
-        return reverse(materialise(loops));
+    public static Phase[] animated(int loops, int solidSlots) {
+        int length = Math.max(1, loops);
+        int solid = Math.clamp(solidSlots, 1, length);
+        Phase[] sequence = new Phase[length];
+        for (int i = 0; i < length; i++) {
+            sequence[i] = i >= length - solid ? Phase.CLOSED : Phase.STAINED;
+        }
+        return sequence;
     }
 
     /**
-     * Two-state alternative (see GitHub issue #894): hold one "phasing" model, using the same animated
-     * texture for both transparent models, then switch to solid for the last {@code solidSlots} slots.
+     * The original pattern, exactly as it was hard-coded: stained, glass, stained, closed, repeating.
+     * Like the original it only ends on CLOSED when loops is a multiple of 4.
      */
-    public static Phase[] animated(int loops, int solidSlots) {
-        int solid = Math.clamp(solidSlots, 1, Math.max(1, loops));
+    public static Phase[] original(int loops) {
         Phase[] sequence = new Phase[Math.max(1, loops)];
         for (int i = 0; i < sequence.length; i++) {
-            sequence[i] = i >= sequence.length - solid ? Phase.CLOSED : Phase.STAINED;
+            if (i % 2 == 0) {
+                sequence[i] = Phase.STAINED;
+            } else if (i % 4 == 1) {
+                sequence[i] = Phase.GLASS;
+            } else {
+                sequence[i] = Phase.CLOSED;
+            }
         }
         return sequence;
     }
@@ -145,5 +166,22 @@ public final class FadeSequence {
             reversed[i] = sequence[sequence.length - 1 - i];
         }
         return reversed;
+    }
+
+    private static Phase[] startingOnStained(Phase[] sequence) {
+        if (sequence.length > 1 && sequence[0] == Phase.GLASS) {
+            sequence[0] = Phase.STAINED;
+        }
+        return sequence;
+    }
+
+    /**
+     * How many slots {@code seconds} of solid takes at this throttle. The throttle's delay is the task period in
+     * ticks (REBUILD's 0 and JUNK's -1 are treated as 1). Capped at half the loops so there is always some phasing.
+     */
+    private static int solidSlots(SpaceTimeThrottle throttle, double seconds) {
+        int period = Math.max(1, throttle.getDelay());
+        int slots = (int) Math.round(seconds * 20.0d / period);
+        return Math.clamp(slots, 1, Math.max(1, throttle.getLoops() / 2));
     }
 }

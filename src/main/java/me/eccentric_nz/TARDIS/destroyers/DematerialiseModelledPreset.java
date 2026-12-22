@@ -22,6 +22,7 @@ import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.builders.exterior.BuilderUtility;
 import me.eccentric_nz.TARDIS.builders.utility.FadeSequence;
 import me.eccentric_nz.TARDIS.builders.utility.Phase;
+import me.eccentric_nz.TARDIS.builders.utility.Style;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.custommodels.keys.ChameleonVariant;
 import me.eccentric_nz.TARDIS.custommodels.keys.ColouredVariant;
@@ -67,7 +68,7 @@ public class DematerialiseModelledPreset implements Runnable {
         this.dd = dd;
         loops = dd.getThrottle().getLoops();
         this.preset = preset;
-        sequence = FadeSequence.dematerialise(loops);
+        sequence = FadeSequence.dematerialise(Style.fromConfig(plugin.getConfig().getString("police_box.materialisation_style")), dd.getThrottle());
     }
 
     @Override
