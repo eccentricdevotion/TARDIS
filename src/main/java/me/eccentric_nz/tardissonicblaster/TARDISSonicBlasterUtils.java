@@ -16,32 +16,66 @@
  */
 package me.eccentric_nz.tardissonicblaster;
 
-import me.eccentric_nz.TARDIS.utility.ComponentUtils;
-import org.bukkit.Location;
+import me.eccentric_nz.TARDIS.TARDIS;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
+ * Item helpers. Identity and charge live in the item's PersistentDataContainer, so
+ * renaming a golden hoe in an anvil can't fake a blaster, and no database lookup is
+ * needed on every click.
  *
  * @author eccentric_nz
  */
 public class TARDISSonicBlasterUtils {
 
-    public static boolean checkBlasterInHand(Player p) {
-        ItemStack is = p.getInventory().getItemInMainHand();
-        if (is == null || !is.getType().equals(Material.GOLDEN_HOE)) {
+    private static NamespacedKey blasterKey;
+    private static NamespacedKey batteryKey;
+    private static NamespacedKey chargeKey;
+
+    /**
+     * Must be called before any recipe is built or any item is checked.
+     */
+    public static void init(TARDIS plugin) {
+        blasterKey = new NamespacedKey(plugin, "is_sonic_blaster");
+        batteryKey = new NamespacedKey(plugin, "is_blaster_battery");
+        chargeKey = new NamespacedKey(plugin, "blaster_charge");
+    }
+
+    public static void markBlaster(ItemStack item) {
+        item.editMeta(meta -> meta.getPersistentDataContainer().set(blasterKey, PersistentDataType.BYTE, (byte) 1));
+    }
+
+    public static void markBattery(ItemStack item) {
+        item.editMeta(meta -> meta.getPersistentDataContainer().set(batteryKey, PersistentDataType.BYTE, (byte) 1));
+    }
+
+    public static boolean isBlaster(ItemStack item) {
+        if (item.getType() != Material.GOLDEN_HOE || !item.hasItemMeta()) {
             return false;
         }
-        return ComponentUtils.isNamed(is, "Sonic Blaster");
+        return item.getItemMeta().getPersistentDataContainer().has(blasterKey, PersistentDataType.BYTE);
     }
 
-    public static float getLineOfSightAngle(Player p) {
-        return p.getLocation().getPitch();
+    public static boolean isBattery(ItemStack item) {
+        if (item.getType() != Material.BUCKET || !item.hasItemMeta()) {
+            return false;
+        }
+        return item.getItemMeta().getPersistentDataContainer().has(batteryKey, PersistentDataType.BYTE);
     }
 
-    public static double getDistanceToTargetBlock(Location b, Player p) {
-        Location l = p.getLocation();
-        return b.distance(l);
+    public static int getCharge(ItemStack blaster) {
+        ItemMeta meta = blaster.getItemMeta();
+        if (meta == null) {
+            return 0;
+        }
+        return meta.getPersistentDataContainer().getOrDefault(chargeKey, PersistentDataType.INTEGER, 0);
+    }
+
+    public static void setCharge(ItemStack blaster, int charge) {
+        blaster.editMeta(meta -> meta.getPersistentDataContainer().set(chargeKey, PersistentDataType.INTEGER, Math.max(0, charge)));
     }
 }

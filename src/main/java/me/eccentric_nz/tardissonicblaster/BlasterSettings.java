@@ -16,33 +16,99 @@
  */
 package me.eccentric_nz.tardissonicblaster;
 
-import java.util.HashMap;
-import java.util.UUID;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+
+import java.util.*;
 
 /**
+ * All blaster tuning values, read once from the blaster config.
  *
  * @author eccentric_nz
  */
 public class BlasterSettings {
 
-    private final double maxUsableDistance;
+    private final double maxDistance;
+    private final double tierStep;
     private final long cooldown;
-    private final HashMap<UUID, Long> isBlasting = new HashMap<>();
+    private final int maxCharge;
+    private final int costPerBlock;
+    private final int restoreCostPerBlock;
+    private final boolean applyPhysics;
+    private final Set<Material> blockedMaterials = EnumSet.noneOf(Material.class);
+    private final Map<UUID, Long> lastUse = new HashMap<>();
+    private final BlasterHistory history;
 
-    public BlasterSettings(double maxUsableDistance, long cooldown) {
-        this.maxUsableDistance = maxUsableDistance;
-        this.cooldown = cooldown;
+    public BlasterSettings(ConfigurationSection config) {
+        maxDistance = config.getDouble("max_distance", 10.0d);
+        tierStep = Math.max(0.5d, config.getDouble("tier_step", 2.0d));
+        cooldown = config.getLong("cooldown", 2) * 1000L;
+        maxCharge = Math.max(1, config.getInt("max_charge", 1000));
+        costPerBlock = Math.max(1, config.getInt("cost_per_block", 5));
+        restoreCostPerBlock = Math.max(0, config.getInt("restore_cost_per_block", 2));
+        applyPhysics = config.getBoolean("apply_physics", true);
+        for (String name : config.getStringList("blocked_materials")) {
+            Material material = Material.matchMaterial(name);
+            if (material != null) {
+                blockedMaterials.add(material);
+            }
+        }
+        history = new BlasterHistory(config.getInt("history_size", 5), config.getLong("undo_expiry", 600) * 1000L);
     }
 
-    public double getMaxUsableDistance() {
-        return maxUsableDistance;
+    public double getMaxDistance() {
+        return maxDistance;
     }
 
-    public HashMap<UUID, Long> getIsBlasting() {
-        return isBlasting;
+    /**
+     * Distance (in blocks) that each "distance tier" covers.
+     */
+    public double getTierStep() {
+        return tierStep;
     }
 
     public long getCooldown() {
         return cooldown;
+    }
+
+    public int getMaxCharge() {
+        return maxCharge;
+    }
+
+    public int getCostPerBlock() {
+        return costPerBlock;
+    }
+
+    public int getRestoreCostPerBlock() {
+        return restoreCostPerBlock;
+    }
+
+    public boolean isApplyPhysics() {
+        return applyPhysics;
+    }
+
+    public Set<Material> getBlockedMaterials() {
+        return blockedMaterials;
+    }
+
+    public BlasterHistory getHistory() {
+        return history;
+    }
+
+    public boolean isCoolingDown(UUID uuid) {
+        Long last = lastUse.get(uuid);
+        return last != null && System.currentTimeMillis() < last + cooldown;
+    }
+
+    public void markUsed(UUID uuid) {
+        lastUse.put(uuid, System.currentTimeMillis());
+    }
+
+    /**
+     * Free everything held for a player (call on quit).
+     */
+    public void forget(UUID uuid) {
+        lastUse.remove(uuid);
+        history.clear(uuid);
     }
 }

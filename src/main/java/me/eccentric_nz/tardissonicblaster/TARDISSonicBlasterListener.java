@@ -17,55 +17,71 @@
 package me.eccentric_nz.tardissonicblaster;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.enumeration.COMPASS;
-import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
-import me.eccentric_nz.tardissonicblaster.database.ResultSetBlaster;
-import org.bukkit.Location;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
 
 import java.util.UUID;
 
+/**
+ * Left-click = blast (works at range, in air or on a block).
+ * Right-click = restore the last cut.
+ * Sneak + right-click with a Blaster Battery in the off-hand = recharge.
+ */
 public class TARDISSonicBlasterListener implements Listener {
 
-    private final TARDIS plugin;
+    private final BlasterSettings settings;
+    private final TARDISSonicBlasterAction blaster;
 
-    public TARDISSonicBlasterListener(TARDIS plugin) {
-        this.plugin = plugin;
+    public TARDISSonicBlasterListener(TARDIS plugin, BlasterSettings settings) {
+        this.settings = settings;
+        this.blaster = new TARDISSonicBlasterAction(settings);
     }
 
-    @EventHandler(priority = EventPriority.NORMAL)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
-        final Player player = event.getPlayer();
-        if (event.getAction().equals(Action.RIGHT_CLICK_BLOCK)) {
-            if (TARDISSonicBlasterUtils.checkBlasterInHand(player)) {
-                UUID uuid = player.getUniqueId();
-                if (!player.isSneaking()) {
-                    // remove blocks
-                    long time = System.currentTimeMillis();
-                    long lastuse = (plugin.getBlasterSettings().getIsBlasting().containsKey(uuid)) ? plugin.getBlasterSettings().getIsBlasting().get(uuid) : 0;
-                    if (time > lastuse + plugin.getBlasterSettings().getCooldown()) {
-                        // get distance
-                        Location target = event.getClickedBlock().getLocation();
-                        double distance = TARDISSonicBlasterUtils.getDistanceToTargetBlock(target, player);
-                        double angle = TARDISSonicBlasterUtils.getLineOfSightAngle(player);
-                        COMPASS direction = COMPASS.valueOf(TARDISStaticUtils.getPlayersDirection(player, false));
-                        // TODO store power level in blaster item's PDC
-                        ResultSetBlaster rsb = new ResultSetBlaster(plugin, uuid);
-                        if (rsb.resultSet()) {
-                            // get power
-                            double power = rsb.getTachyonLevel() / 10.0d;
-                            new TARDISSonicBlasterAction(plugin).blast(target, direction, angle, distance, power, uuid);
-                        }
-                    }
-                } else {
-                    // TODO restore blocks
-                }
-            }
+        if (event.getHand() != EquipmentSlot.HAND || event.getAction() == Action.PHYSICAL) {
+            return;
         }
+        Player player = event.getPlayer();
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (!TARDISSonicBlasterUtils.isBlaster(item)) {
+            return;
+        }
+        // stop block breaking, hoe tilling and block interaction while holding the blaster
+        event.setCancelled(true);
+        Action action = event.getAction();
+        if (action.isLeftClick()) {
+            if (settings.isCoolingDown(player.getUniqueId())) {
+                return;
+            }
+            // our own ray trace so the gun works beyond normal reach and when swinging at air
+            RayTraceResult hit = player.rayTraceBlocks(settings.getMaxDistance(), FluidCollisionMode.NEVER);
+            if (hit != null) {
+                blaster.blast(player, item, hit);
+            }
+        } else if (action.isRightClick()) {
+            if (player.isSneaking() && blaster.recharge(player, item)) {
+                return;
+            }
+            if (settings.isCoolingDown(player.getUniqueId())) {
+                return;
+            }
+            blaster.restore(player, item);
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
+        settings.forget(uuid);
     }
 }

@@ -16,130 +16,177 @@
  */
 package me.eccentric_nz.tardissonicblaster;
 
-import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.enumeration.COMPASS;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
+import me.eccentric_nz.tardissonicblaster.BlasterHistory.BlockSnapshot;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.*;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.TileState;
+import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
+ * Blast (remove), restore (undo) and recharge.
  *
  * @author eccentric_nz
  */
 public class TARDISSonicBlasterAction {
 
-    private final TARDIS plugin;
+    private final BlasterSettings settings;
 
-    public TARDISSonicBlasterAction(TARDIS plugin) {
-        this.plugin = plugin;
+    public TARDISSonicBlasterAction(BlasterSettings settings) {
+        this.settings = settings;
     }
 
-    // TODO power should affect area and distance
-    public void blast(Location target, COMPASS direction, double angle, double distance, double power, UUID uuid) {
-        if (distance > plugin.getBlasterSettings().getMaxUsableDistance()) {
+    public void blast(Player player, ItemStack blaster, RayTraceResult hit) {
+        Block origin = hit.getHitBlock();
+        BlockFace face = hit.getHitBlockFace();
+        if (origin == null || face == null) {
             return;
         }
-        switch ((int) distance) {
-            case 1 -> {
-                // 1x2x13
-                drill(target, direction, angle, uuid);
+        int charge = TARDISSonicBlasterUtils.getCharge(blaster);
+        int affordable = charge / settings.getCostPerBlock();
+        if (affordable < 1) {
+            actionBar(player, "Battery depleted! Sneak + right-click with a Blaster Battery in your off hand.", NamedTextColor.RED);
+            return;
+        }
+        Location eye = player.getEyeLocation();
+        double distance = eye.toVector().distance(hit.getHitPosition());
+        int tier = Math.clamp((long) Math.ceil(distance / settings.getTierStep()), 1, BlasterShape.TIERS);
+        double incidence = Math.abs(eye.getDirection().dot(face.getDirection()));
+        double power = (double) charge / settings.getMaxCharge();
+        List<Block> candidates = BlasterShape.compute(origin, face, player.getFacing(), tier, incidence, power);
+        List<Block> targets = new ArrayList<>(candidates.size());
+        List<BlockSnapshot> snapshots = new ArrayList<>(candidates.size());
+        for (Block block : candidates) {
+            if (targets.size() >= affordable) {
+                break;
             }
-            case 2 -> {
-                // 2x2x6
-            }
-            case 3 -> {
-                // 3x3x3
-            }
-            case 4 -> {
-                // 4x4 + 3x3
-            }
-            default -> {
-                // 5x5x1
+            if (canBlast(player, block)) {
+                targets.add(block);
+                snapshots.add(new BlockSnapshot(block.getX(), block.getY(), block.getZ(), block.getBlockData()));
             }
         }
-        plugin.getBlasterSettings().getIsBlasting().remove(uuid);
+        if (targets.isEmpty()) {
+            actionBar(player, "Nothing to blast there.", NamedTextColor.GRAY);
+            return;
+        }
+        // snapshot first (above), then remove
+        boolean physics = settings.isApplyPhysics();
+        for (Block block : targets) {
+            block.setType(Material.AIR, physics);
+        }
+        UUID uuid = player.getUniqueId();
+        settings.getHistory().push(uuid, new BlasterHistory.Cut(origin.getWorld().getUID(), snapshots, System.currentTimeMillis()));
+        int remaining = charge - targets.size() * settings.getCostPerBlock();
+        TARDISSonicBlasterUtils.setCharge(blaster, remaining);
+        player.getInventory().setItemInMainHand(blaster);
+        settings.markUsed(uuid);
+        effects(origin.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_BEACON_DEACTIVATE);
+        actionBar(player, "Blasted " + targets.size() + " blocks (tier " + tier + ")  |  Charge: " + remaining + "/" + settings.getMaxCharge(), NamedTextColor.GOLD);
     }
 
-    private void drill(Location target, COMPASS direction, double angle, UUID uuid) {
-        int max_blocks = plugin.getBlasterConfig().getInt("max_blocks");
-        int block_count = 0;
-        int depth = determineHorizontalSectionDepth(angle);
-        System.out.println("depth: " + depth);
-        int ax = getAddX(direction);
-        int az = getAddZ(direction);
-        int x = target.getBlockX();
-        int y = target.getBlockY();
-        int z = target.getBlockZ();
-        int l = 0;
-        World w = target.getWorld();
-        if (depth == 1) {
-            // vertical
-        } else {
-            // horizontal
-            end:
-            while (block_count <= max_blocks) {
-                for (int i = 0; i < depth; i++) {
-                    // calculate x,z
-                    int xx = x + (i * ax);
-                    int yy = y - l;
-                    int zz = z + (i * az);
-//                    System.out.println("x:" + xx + ", y:" + yy + ", z:" + zz);
-                    w.getBlockAt(xx, yy, zz).setType(Material.AIR);
-                    w.getBlockAt(xx, yy - 1, zz).setType(Material.AIR);
-                    if ((block_count += 2) > max_blocks) {
-                        // track last use
-                        plugin.getBlasterSettings().getIsBlasting().put(uuid, System.currentTimeMillis());
-                        break end;
-                    }
-                }
-                // level down
-                l++;
-                // come back one block
-                switch (direction) {
-                    case NORTH -> z -= (depth - 1);
-                    case EAST -> x += (depth - 1);
-                    case SOUTH -> z += (depth - 1);
-                    default -> x -= (depth - 1);
-                }
+    public void restore(Player player, ItemStack blaster) {
+        UUID uuid = player.getUniqueId();
+        BlasterHistory.Cut cut = settings.getHistory().peek(uuid);
+        if (cut == null) {
+            actionBar(player, "Nothing to restore.", NamedTextColor.GRAY);
+            return;
+        }
+        World world = Bukkit.getWorld(cut.world());
+        if (world == null) {
+            settings.getHistory().pop(uuid);
+            return;
+        }
+        BlockSnapshot first = cut.blocks().getFirst();
+        if (!player.getWorld().equals(world)
+                || player.getLocation().distanceSquared(new Location(world, first.x(), first.y(), first.z())) > Math.pow(settings.getMaxDistance() * 2, 2)) {
+            actionBar(player, "Too far from the last cut to restore it.", NamedTextColor.RED);
+            return;
+        }
+        // only fill holes that are still empty: never overwrite anything built since
+        List<BlockSnapshot> restorable = new ArrayList<>(cut.blocks().size());
+        for (BlockSnapshot snapshot : cut.blocks()) {
+            Block block = world.getBlockAt(snapshot.x(), snapshot.y(), snapshot.z());
+            if (block.getType().isAir() || block.isLiquid()) {
+                restorable.add(snapshot);
             }
         }
-    }
-
-    private int determineHorizontalSectionDepth(double angle) {
-        if (angle < -52 || angle > 52) {
-            return 1;
-        } else if ((angle < -44 && angle > -53) || (angle > 44 && angle < 53)) {
-            return 2;
-        } else if ((angle < -36 && angle > -45) || (angle > 36 && angle < 45)) {
-            return 3;
-        } else if ((angle < -28 && angle > -37) || (angle > 28 && angle < 37)) {
-            return 4;
-        } else if ((angle < -20 && angle > -29) || (angle > 20 && angle < 29)) {
-            return 5;
-        } else if ((angle < -12 && angle > -21) || (angle > 12 && angle < 21)) {
-            return 6;
-        } else if ((angle < -4 && angle > -13) || (angle > 4 && angle < 13)) {
-            return 7;
-        } else {
-            return 8;
+        if (restorable.isEmpty()) {
+            settings.getHistory().pop(uuid);
+            actionBar(player, "The hole has already been filled.", NamedTextColor.GRAY);
+            return;
         }
+        int charge = TARDISSonicBlasterUtils.getCharge(blaster);
+        int cost = restorable.size() * settings.getRestoreCostPerBlock();
+        if (charge < cost) {
+            actionBar(player, "Not enough charge to restore (need " + cost + ", have " + charge + ").", NamedTextColor.RED);
+            return;
+        }
+        // no physics: put everything back exactly as it was, no cascades
+        for (BlockSnapshot snapshot : restorable) {
+            world.getBlockAt(snapshot.x(), snapshot.y(), snapshot.z()).setBlockData(snapshot.data(), false);
+        }
+        settings.getHistory().pop(uuid);
+        int remaining = charge - cost;
+        TARDISSonicBlasterUtils.setCharge(blaster, remaining);
+        player.getInventory().setItemInMainHand(blaster);
+        settings.markUsed(uuid);
+        effects(new Location(world, first.x() + 0.5, first.y() + 0.5, first.z() + 0.5), Sound.BLOCK_BEACON_ACTIVATE);
+        actionBar(player, "Restored " + restorable.size() + " blocks  |  Charge: " + remaining + "/" + settings.getMaxCharge(), NamedTextColor.AQUA);
     }
 
-    private int getAddX(COMPASS direction) {
-        return switch (direction) {
-            case EAST -> 1;
-            case WEST -> -1;
-            default -> 0;
-        };
+    /**
+     * @return true if the off-hand held a battery (whether it was needed or not)
+     */
+    public boolean recharge(Player player, ItemStack blaster) {
+        ItemStack offHand = player.getInventory().getItemInOffHand();
+        if (!TARDISSonicBlasterUtils.isBattery(offHand)) {
+            return false;
+        }
+        if (TARDISSonicBlasterUtils.getCharge(blaster) >= settings.getMaxCharge()) {
+            actionBar(player, "Blaster is already fully charged.", NamedTextColor.GRAY);
+            return true;
+        }
+        offHand.subtract(1);
+        player.getInventory().setItemInOffHand(offHand);
+        TARDISSonicBlasterUtils.setCharge(blaster, settings.getMaxCharge());
+        player.getInventory().setItemInMainHand(blaster);
+        player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 1.2f);
+        actionBar(player, "Blaster recharged: " + settings.getMaxCharge() + "/" + settings.getMaxCharge(), NamedTextColor.GREEN);
+        return true;
     }
 
-    private int getAddZ(COMPASS direction) {
-        return switch (direction) {
-            case SOUTH -> 1;
-            case NORTH -> -1;
-            default -> 0;
-        };
+    private boolean canBlast(Player player, Block block) {
+        Material type = block.getType();
+        if (type.isAir() || block.isLiquid() || type.getHardness() < 0 || settings.getBlockedMaterials().contains(type)) {
+            return false;
+        }
+        // containers, spawners, signs etc.: avoids item loss / duplication
+        if (block.getState(false) instanceof TileState) {
+            return false;
+        }
+        // lets WorldGuard, Towny, GriefPrevention, CoreProtect etc. veto or log the removal
+        BlockBreakEvent event = new BlockBreakEvent(block, player);
+        event.setDropItems(false);
+        event.setExpToDrop(0);
+        return event.callEvent();
+    }
+
+    private void effects(Location location, Sound sound) {
+        World world = location.getWorld();
+        world.playSound(location, sound, 1.0f, 1.5f);
+        world.spawnParticle(Particle.ELECTRIC_SPARK, location, 25, 0.4, 0.4, 0.4, 0.05);
+    }
+
+    private void actionBar(Player player, String message, NamedTextColor colour) {
+        player.sendActionBar(Component.text(message, colour));
     }
 }

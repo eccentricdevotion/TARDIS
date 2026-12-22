@@ -27,10 +27,11 @@ public class TARDISSonicBlaster {
     }
 
     public void enable() {
-        plugin.getPM().registerEvents(new TARDISSonicBlasterListener(plugin), plugin);
+        // order matters: keys -> settings -> recipes (they mark items) -> listener
+        TARDISSonicBlasterUtils.init(plugin);
+        BlasterSettings settings = new BlasterSettings(plugin.getBlasterConfig());
+        plugin.setBlasterSettings(settings);
         new TARDISSonicBlasterRecipe(plugin).addShapedRecipes();
-        double maxUsableDistance = Math.sqrt(plugin.getBlasterConfig().getDouble("max_blocks"));
-        long cooldown = plugin.getBlasterConfig().getLong("cooldown") * 1000;
-        plugin.setBlasterSettings(new BlasterSettings(maxUsableDistance, cooldown));
+        plugin.getPM().registerEvents(new TARDISSonicBlasterListener(plugin, settings), plugin);
     }
 }

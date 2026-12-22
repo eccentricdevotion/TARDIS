@@ -50,6 +50,7 @@ public class TARDISSonicBlasterRecipe {
         battery.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
                 .addString("Blaster Battery")
                 .build());
+        TARDISSonicBlasterUtils.markBattery(battery);
         NamespacedKey batteryKey = new NamespacedKey(plugin, "blaster_battery");
         ShapedRecipe bbr = new ShapedRecipe(batteryKey, battery);
         bbr.shape("-S-", "-R-", "-B-");
@@ -66,6 +67,7 @@ public class TARDISSonicBlasterRecipe {
         blaster.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
                 .addHiddenComponents(TARDISConstants.HIDE)
                 .build());
+        TARDISSonicBlasterUtils.markBlaster(blaster);
         NamespacedKey key = new NamespacedKey(TARDIS.plugin, "sonic_blaster");
         ShapedRecipe sbr = new ShapedRecipe(key, blaster);
         // set shape
@@ -76,21 +78,17 @@ public class TARDISSonicBlasterRecipe {
                 .addFloats(CircuitVariant.SONIC.getFloats())
                 .addString("Sonic Oscillator")
                 .build());
-        CustomModelData ecomponent = CustomModelData.customModelData()
-                .addFloats(CircuitVariant.SONIC.getFloats())
-                .build();
-        exact.setData(DataComponentTypes.CUSTOM_MODEL_DATA, ecomponent);
         sbr.setIngredient('D', Material.DISPENSER);
         sbr.setIngredient('T', Material.TNT);
         sbr.setIngredient('S', RecipeChoice.exactChoice(exact));
         sbr.setIngredient('E', RecipeChoice.exactChoice(battery));
         sbr.setIngredient('B', Material.OAK_BUTTON);
+        plugin.getServer().addRecipe(sbr);
         plugin.getFigura().getShapedRecipes().put("Sonic Blaster", sbr);
 
         // landing pad
         ItemStack pad = ItemStack.of(Material.SLIME_BLOCK, 1);
         pad.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Landing Pad"));
-//        pad.setData(DataComponentTypes.ITEM_MODEL, RecipeItem.LANDING_PAD.getModel());
         NamespacedKey padKey = new NamespacedKey(plugin, "landing_pad");
         ShapedRecipe lpr = new ShapedRecipe(padKey, pad);
         lpr.shape("-C-", "-S-", "-R-");

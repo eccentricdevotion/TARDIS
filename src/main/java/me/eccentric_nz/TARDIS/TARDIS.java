@@ -1551,6 +1551,7 @@ public class TARDIS extends JavaPlugin {
         }
         if (getConfig().getBoolean("modules.sonic_blaster")) {
             blasterConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "blaster.yml"));
+            new BlasterConfigUpdater(this, blasterConfig).checkOptions();
         }
         customModelConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "custom_models.yml"));
         systemUpgradesConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "system_upgrades.yml"));
