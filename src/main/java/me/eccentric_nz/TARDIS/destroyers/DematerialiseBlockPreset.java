@@ -17,6 +17,8 @@
 package me.eccentric_nz.TARDIS.destroyers;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.builders.utility.FadeSequence;
+import me.eccentric_nz.TARDIS.builders.utility.Phase;
 import me.eccentric_nz.TARDIS.chameleon.construct.ConstructColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.ChameleonColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.CustomPreset;
@@ -55,6 +57,7 @@ class DematerialiseBlockPreset implements Runnable {
     private final TARDIS plugin;
     private final DestroyData dd;
     private final int loops;
+    private final Phase[] sequence;
     private final ChameleonPreset preset;
     private final BlockData cham_id;
     private final ChameleonColumn column;
@@ -78,6 +81,7 @@ class DematerialiseBlockPreset implements Runnable {
         this.plugin = plugin;
         this.dd = dd;
         loops = dd.getThrottle().getLoops();
+        sequence = FadeSequence.dematerialise(loops);
         this.preset = preset;
         i = 0;
         this.cham_id = cham_id;
@@ -124,13 +128,11 @@ class DematerialiseBlockPreset implements Runnable {
         World world = dd.getLocation().getWorld();
         if (i < loops) {
             // expand placed blocks to a police box
-            if (i % 2 == 0) {
-                data = stained_column.blockData(); // stained
-            } else if (i % 4 == 1) {
-                data = glass_column.blockData(); // glass
-            } else {
-                data = column.blockData(); // preset
-            }
+            data = switch (sequence[i]) {
+                case STAINED -> stained_column.blockData();
+                case GLASS -> glass_column.blockData();
+                case CLOSED -> column.blockData(); // preset
+            };
             i++;
             // first run - play sound
             if (i == 1) {

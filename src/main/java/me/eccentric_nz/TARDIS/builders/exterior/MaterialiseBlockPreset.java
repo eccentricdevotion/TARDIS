@@ -18,6 +18,8 @@ package me.eccentric_nz.TARDIS.builders.exterior;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
+import me.eccentric_nz.TARDIS.builders.utility.FadeSequence;
+import me.eccentric_nz.TARDIS.builders.utility.Phase;
 import me.eccentric_nz.TARDIS.chameleon.construct.ConstructColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.ChameleonColumn;
 import me.eccentric_nz.TARDIS.chameleon.utils.CustomPreset;
@@ -70,6 +72,7 @@ public class MaterialiseBlockPreset implements Runnable {
     private final BuildData bd;
     private final int loops;
     private final ChameleonPreset preset;
+    private final Phase[] sequence;
     private final BlockData data;
     private final Adaption adapt;
     private final ChameleonColumn column;
@@ -104,6 +107,9 @@ public class MaterialiseBlockPreset implements Runnable {
         this.bd = bd;
         loops = this.bd.getThrottle().getLoops();
         i = 0;
+        // the first-run block (doors, sign, lamp, remembered blocks) is built from the first frame's data,
+        // and was written against the stained column, so start on stained
+        sequence = FadeSequence.materialise(loops, Phase.STAINED);
         this.preset = preset;
         this.data = data;
         this.adapt = adapt;
@@ -176,13 +182,11 @@ public class MaterialiseBlockPreset implements Runnable {
                     datas = column.blockData();
                 } else {
                     // determine preset to use
-                    if (i % 2 == 0) {
-                        datas = stained_column.blockData(); // stained
-                    } else if (i % 4 == 1) {
-                        datas = glass_column.blockData(); // glass
-                    } else {
-                        datas = column.blockData(); // preset
-                    }
+                    datas = switch (sequence[i]) {
+                        case STAINED -> stained_column.blockData();
+                        case GLASS -> glass_column.blockData();
+                        case CLOSED -> column.blockData(); // preset
+                    };
                 }
                 i++;
                 // rescue player?

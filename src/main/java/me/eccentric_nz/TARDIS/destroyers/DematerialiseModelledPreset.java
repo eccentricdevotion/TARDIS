@@ -20,6 +20,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.builders.exterior.BuilderUtility;
+import me.eccentric_nz.TARDIS.builders.utility.FadeSequence;
+import me.eccentric_nz.TARDIS.builders.utility.Phase;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.custommodels.keys.ChameleonVariant;
 import me.eccentric_nz.TARDIS.custommodels.keys.ColouredVariant;
@@ -50,6 +52,7 @@ public class DematerialiseModelledPreset implements Runnable {
     private final DestroyData dd;
     private final int loops;
     private final ChameleonPreset preset;
+    private final Phase[] sequence;
     private int task;
     private int i = 0;
     private ItemFrame frame;
@@ -64,6 +67,7 @@ public class DematerialiseModelledPreset implements Runnable {
         this.dd = dd;
         loops = dd.getThrottle().getLoops();
         this.preset = preset;
+        sequence = FadeSequence.dematerialise(loops);
     }
 
     @Override
@@ -75,7 +79,8 @@ public class DematerialiseModelledPreset implements Runnable {
         }
         NamespacedKey model;
         if (i < loops) {
-            if (i % 2 == 0) { // stained
+            Phase phase = sequence[i];
+            if (phase == Phase.STAINED) { // stained
                 model = switch (dye) {
                     case BLACK_DYE -> ChameleonVariant.BLACK_STAINED.getKey();
                     case BLUE_DYE -> ChameleonVariant.BLUE_STAINED.getKey();
@@ -102,7 +107,7 @@ public class DematerialiseModelledPreset implements Runnable {
                     default -> new NamespacedKey(plugin, BuilderUtility.getCustomModelPath(dye.toString()) + "_stained");
                 };
                 light.setBlockData(TARDISConstants.AIR);
-            } else if (i % 4 == 1) { // glass
+            } else if (phase == Phase.GLASS) { // glass
                 model = switch (dye) {
                     case BLACK_DYE -> ChameleonVariant.BLACK_GLASS.getKey();
                     case BLUE_DYE -> ChameleonVariant.BLUE_GLASS.getKey();
