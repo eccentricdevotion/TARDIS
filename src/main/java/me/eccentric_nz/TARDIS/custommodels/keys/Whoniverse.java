@@ -46,6 +46,7 @@ public enum Whoniverse {
     ELIXIR_OF_LIFE(new NamespacedKey(TARDIS.plugin, "elixir_of_life")),
     HANDLES_OFF(new NamespacedKey(TARDIS.plugin, "handles_off")),
     HANDLES_ON(new NamespacedKey(TARDIS.plugin, "handles_on")),
+    HAZANDRA(new NamespacedKey(TARDIS.plugin, "hazandra")),
     COMMUNICATOR(new NamespacedKey(TARDIS.plugin, "handles_communicator")),
     COMMUNICATOR_OVERLAY(new NamespacedKey(TARDIS.plugin, "item/handles/handles_communicator_overlay")),
     LOCATOR(new NamespacedKey(TARDIS.plugin, "locator_16")),

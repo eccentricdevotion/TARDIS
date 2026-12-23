@@ -63,6 +63,7 @@ public class TARDISShapedRecipe {
         new GreenBowTieRecipe(plugin).addRecipe();
         new GreyBowTieRecipe(plugin).addRecipe();
         new HandlesRecipe(plugin).addRecipe();
+        new HazandraRecipe(plugin).addRecipe();
         new IgniteCircuitRecipe(plugin).addRecipe();
         new InteriorLightLevelSwitchRecipe(plugin).addRecipe();
         new JammyDodgerRecipe(plugin).addRecipe();
@@ -127,6 +128,7 @@ public class TARDISShapedRecipe {
         new TimeRotorTwelfthRecipe(plugin).addRecipe();
         new TimeRotorCustomRecipe(plugin).addRecipes();
         new TimeRotorRusticRecipe(plugin).addRecipe();
+        new TransmatCircuitRecipe(plugin).addRecipe();
         new WhiteBowTieRecipe(plugin).addRecipe();
         new YellowBowTieRecipe(plugin).addRecipe();
         new DoorCustomRecipe(plugin).addRecipes();

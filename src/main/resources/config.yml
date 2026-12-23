@@ -198,6 +198,7 @@ circuits:
 # restrictions
 # https://tardis.pages.dev/configuration/allow
 allow:
+  emergency_transmat: true
   flight: true
   mob_farming: true
   spawn_eggs: true

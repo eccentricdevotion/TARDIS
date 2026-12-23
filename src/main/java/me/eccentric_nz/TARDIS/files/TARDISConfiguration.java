@@ -61,6 +61,7 @@ public class TARDISConfiguration {
         booleanOptions.put("allow.chunk_tickets", false);
         booleanOptions.put("allow.dynamic_lamps", false);
         booleanOptions.put("allow.emergency_npc", true);
+        booleanOptions.put("allow.emergency_transmat", true);
         booleanOptions.put("allow.external_gravity", false);
         booleanOptions.put("allow.flight", true);
         booleanOptions.put("allow.guardians", false);

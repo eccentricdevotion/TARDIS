@@ -51,6 +51,7 @@ public enum RecipeItem {
     FISH_FINGER(Food.FISH_FINGER.getKey(), RecipeCategory.FOOD),
     FOB_WATCH(Whoniverse.FOB_WATCH.getKey(), RecipeCategory.ACCESSORIES),
     HANDLES(Whoniverse.HANDLES_OFF.getKey(), RecipeCategory.ACCESSORIES),
+    HAZANDRA(Whoniverse.HAZANDRA.getKey(), RecipeCategory.ACCESSORIES),
     IGNITE_CIRCUIT(CircuitVariant.IGNITE.getKey(), RecipeCategory.SONIC_CIRCUITS),
     INTERIOR_LIGHT_LEVEL_SWITCH(ModelledControl.LIGHT_0.getKey(), RecipeCategory.MISC),
     JAMMY_DODGER(Food.JAMMY_DODGER.getKey(), RecipeCategory.FOOD),
@@ -94,6 +95,7 @@ public enum RecipeItem {
     TARDIS_TELEPATHIC_CIRCUIT(CircuitVariant.TELEPATHIC.getKey(), RecipeCategory.CONSOLE_CIRCUITS),
     TARDIS_TELEVISION(Whoniverse.TV.getKey(), RecipeCategory.ITEMS),
     TARDIS_TEMPORAL_CIRCUIT(CircuitVariant.TEMPORAL.getKey(), RecipeCategory.CONSOLE_CIRCUITS),
+    TRANSMAT_CIRCUIT(CircuitVariant.TRANSMAT.getKey(), RecipeCategory.ITEM_CIRCUITS),
     // rotors
     TIME_ROTOR_CONSOLE(RotorVariant.TIME_ROTOR_CONSOLE_OFF.getKey(), RecipeCategory.ROTORS),
     TIME_ROTOR_RUSTIC(RotorVariant.TIME_ROTOR_RUSTIC_OFF.getKey(), RecipeCategory.ROTORS),

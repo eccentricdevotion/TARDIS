@@ -51,6 +51,8 @@ public enum CircuitVariant {
     STATTENHEIM(new NamespacedKey(TARDIS.plugin, "stattenheim"), List.of(124.0f)),
     TELEPATHIC(new NamespacedKey(TARDIS.plugin, "telepathic"), List.of(125.0f)),
     TEMPORAL(new NamespacedKey(TARDIS.plugin, "temporal"), List.of(126.0f)),
+    // 127.0f is the RecipeCategory icon
+    TRANSMAT(new NamespacedKey(TARDIS.plugin, "transmat"), List.of(132.0f)),
     TELEPATHIC_DAMAGED(new NamespacedKey(TARDIS.plugin, "telepathic_damaged"), List.of(225.0f)),
     STATTENHEIM_DAMAGED(new NamespacedKey(TARDIS.plugin, "stattenheim_damaged"), List.of(224.0f)),
     MATERIALISATION_DAMAGED(new NamespacedKey(TARDIS.plugin, "materialisation_damaged"), List.of(220.0f)),

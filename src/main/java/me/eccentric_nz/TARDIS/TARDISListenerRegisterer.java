@@ -123,6 +123,7 @@ import me.eccentric_nz.TARDIS.skins.SkinListener;
 import me.eccentric_nz.TARDIS.skins.tv.TVListener;
 import me.eccentric_nz.TARDIS.skins.tv.TVSkinListener;
 import me.eccentric_nz.TARDIS.sonic.*;
+import me.eccentric_nz.TARDIS.transmat.HazandraTransmatListener;
 import me.eccentric_nz.TARDIS.transmat.TransmatGUIListener;
 import me.eccentric_nz.TARDIS.travel.TARDISAreaSignListener;
 import me.eccentric_nz.TARDIS.travel.TARDISTerminalListener;
@@ -172,6 +173,9 @@ class TARDISListenerRegisterer {
      * Registers all the listeners for the various events required to use the TARDIS.
      */
     void registerListeners() {
+        if (plugin.getConfig().getBoolean("allow.emergency_transmat")) {
+            plugin.getPM().registerEvents(new HazandraTransmatListener(plugin), plugin);
+        }
         if (plugin.getConfig().getBoolean("allow.flight")) {
             plugin.getPM().registerEvents(new PlayerInputListener(plugin), plugin);
         }
