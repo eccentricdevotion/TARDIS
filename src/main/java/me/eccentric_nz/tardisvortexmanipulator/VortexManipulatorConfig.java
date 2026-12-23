@@ -38,7 +38,6 @@ public class VortexManipulatorConfig {
         // integer
         intOptions.put("lifesign_scan_distance", 16);
         intOptions.put("max_look_at_distance", 50);
-        intOptions.put("recipe.amount", 1);
         intOptions.put("tachyon_use.beacon", 1000);
         intOptions.put("tachyon_use.lifesigns", 15);
         intOptions.put("tachyon_use.max", 1000);
@@ -89,8 +88,8 @@ public class VortexManipulatorConfig {
         }
         if (i > 0) {
             try {
-                String handlesPath = plugin.getDataFolder() + File.separator + "vortex_manipulator.yml";
-                plugin.getVortexConfig().save(new File(handlesPath));
+                String path = plugin.getDataFolder() + File.separator + "vortex_manipulator.yml";
+                plugin.getVortexConfig().save(new File(path));
                 plugin.getMessenger().message(plugin.getConsole(), TardisModule.VORTEX_MANIPULATOR, "Added " + i + " new items to vortex_manipulator.yml");
             } catch (IOException io) {
                 plugin.debug("Could not save vortex_manipulator.yml, " + io.getMessage());
