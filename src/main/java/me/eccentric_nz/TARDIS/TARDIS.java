@@ -50,6 +50,7 @@ import me.eccentric_nz.TARDIS.perms.TARDISContexts;
 import me.eccentric_nz.TARDIS.placeholders.TARDISPlaceholderExpansion;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.planets.TradesConfigUpdater;
+import me.eccentric_nz.TARDIS.portal.PortalManager;
 import me.eccentric_nz.TARDIS.recipes.*;
 import me.eccentric_nz.TARDIS.rooms.eye.EyeLoader;
 import me.eccentric_nz.TARDIS.rotors.CustomTimeRotorLoader;
@@ -111,6 +112,7 @@ public class TARDIS extends JavaPlugin {
      */
     public static TARDIS plugin;
     private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
+    private PortalManager portals;
     private final TARDISArea tardisArea = new TARDISArea(this);
     private final TARDISBuilderInstanceKeeper buildKeeper = new TARDISBuilderInstanceKeeper();
     private final InteriorDestroyer interiorDestroyer = new InteriorDestroyer(this);
@@ -230,6 +232,7 @@ public class TARDIS extends JavaPlugin {
     @Override
     public void onDisable() {
         if (hasVersion) {
+            portals.shutdown();
             if (tardisMapper != null) {
                 tardisMapper.disable();
             }
@@ -279,6 +282,7 @@ public class TARDIS extends JavaPlugin {
     public void onEnable() {
         pm = getServer().getPluginManager();
         plugin = this;
+        portals = new PortalManager(this);
         headBlockKey = new NamespacedKey(this, "monster_head");
         oldBlockKey = new NamespacedKey(this, "customBlock");
         customBlockKey = new NamespacedKey(this, "custom_block");
@@ -558,6 +562,14 @@ public class TARDIS extends JavaPlugin {
      */
     public TARDISHelper getTardisHelper() {
         return tardisHelper;
+    }
+
+    /**
+     * Gets the portals manager for opening and closing BOTI views
+     * @return the portal manager
+     */
+    public PortalManager getPortalManager() {
+        return portals;
     }
 
     /**

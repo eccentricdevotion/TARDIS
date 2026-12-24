@@ -28,14 +28,9 @@ import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.mobfarming.PetsAndFollowers;
 import me.eccentric_nz.TARDIS.mobfarming.TARDISFarmer;
-import me.eccentric_nz.TARDIS.portal.Capture;
-import me.eccentric_nz.TARDIS.portal.Cast;
-import me.eccentric_nz.TARDIS.portal.CastData;
-import me.eccentric_nz.TARDIS.portal.MatrixUtils;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
 import me.eccentric_nz.TARDIS.utility.VoidUpdate;
 import org.bukkit.Location;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -72,59 +67,6 @@ public class MoveListener implements Listener {
         Location l = new Location(event.getTo().getWorld(), event.getTo().getBlockX(), event.getTo().getBlockY(), event.getTo().getBlockZ(), 0.0f, 0.0f);
         // grab Location
          Location loc = player.getLocation();
-        // are they casting?
-        if (plugin.getConfig().getBoolean("police_box.view_interior.enabled") && plugin.getTrackerKeeper().getCasters().containsKey(uuid)) {
-            CastData data = plugin.getTrackerKeeper().getCasters().get(uuid);
-            Location exterior = data.exterior();
-            if (exterior.getWorld() == loc.getWorld()) {
-                Location interior = data.interior();
-                // get distance from exterior
-                // only in the direction of the door!
-                double distance = l.distanceSquared(exterior);
-                double vx, vz;
-                switch (data.direction()) {
-                    case EAST -> {
-                        vx = exterior.getX() - 3;
-                        vz = exterior.getZ();
-                    }
-                    case WEST -> {
-                        vx = exterior.getX() + 3;
-                        vz = exterior.getZ();
-                    }
-                    case NORTH -> {
-                        vx = exterior.getX();
-                        vz = exterior.getZ() + 3;
-                    }
-                    default -> { // SOUTH
-                        vx = exterior.getX();
-                        vz = exterior.getZ() - 3;
-                    }
-                }
-                double angle = MatrixUtils.getPlayerAngle(l.getX(), l.getZ(), vx, vz, exterior.getX(), exterior.getZ());
-                if (angle >= 360) {
-                    angle -= 360;
-                }
-                Cast cast = new Cast(plugin, exterior);
-                if (distance <= 9 && angle < 26 && angle > -26) {
-                    Capture capture = new Capture();
-                    BlockData[][][] dataArr = capture.captureInterior(interior, (int) distance, data.rotor(), data.consoleSize());
-                    cast.castInterior(uuid, dataArr);
-                    if (capture.getRotorData().frame() != null) {
-                        // get vector of rotor
-                        cast.castRotor(capture.getRotorData().frame(), player, capture.getRotorData().offset(), data.direction());
-                    }
-                } else if (plugin.getTrackerKeeper().getCastRestore().containsKey(uuid)) {
-                    cast.restoreExterior(uuid);
-                    plugin.getTrackerKeeper().getCastRestore().remove(uuid);
-                    // remove fake item frame if necessary
-                    if (plugin.getTrackerKeeper().getRotorRestore().containsKey(uuid)) {
-                        int rotorId = plugin.getTrackerKeeper().getRotorRestore().get(uuid);
-                        plugin.getTardisHelper().removeFakeItemFrame(rotorId, player);
-                        plugin.getTrackerKeeper().getRotorRestore().remove(uuid);
-                    }
-                }
-            }
-        }
         // check the block they're on
         if (plugin.getTrackerKeeper().getPortals().containsKey(l)) {
             TARDISTeleportLocation tpl = plugin.getTrackerKeeper().getPortals().get(l);

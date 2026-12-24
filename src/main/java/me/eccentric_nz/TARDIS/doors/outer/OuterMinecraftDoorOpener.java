@@ -28,15 +28,12 @@ import me.eccentric_nz.TARDIS.enumeration.ConsoleSize;
 import me.eccentric_nz.TARDIS.monitor.MonitorSnapshot;
 import me.eccentric_nz.TARDIS.monitor.SnapshotData;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
-import me.eccentric_nz.TARDIS.portal.Capture;
-import me.eccentric_nz.TARDIS.portal.Cast;
 import me.eccentric_nz.TARDIS.portal.CastData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Openable;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemFrame;
@@ -112,23 +109,9 @@ public class OuterMinecraftDoorOpener {
                 }
                 if (plugin.getConfig().getBoolean("police_box.view_interior.enabled") && preset != null && !preset.usesArmourStand() && preset.hasDoor()) {
                     if (plugin.getConfig().getString("police_box.view_interior.type").equalsIgnoreCase("packets")) {
-                        UUID uuid = player.getUniqueId();
                         ConsoleSize consoleSize = tardis.getSchematic().getConsoleSize();
-                        plugin.getTrackerKeeper().getCasters().put(uuid, new CastData(resultSetPortal.getDoorLocation(), portal, current.direction(), tardis.getRotor(), consoleSize));
-                        // get distance from door
-                        Location location = player.getLocation();
-                        double distance = (location.getWorld() == portal.getWorld()) ? location.distanceSquared(portal) : 1; // or exdoor?
-                        if (distance <= 9) {
-                            // start casting
-                            Capture capture = new Capture();
-                            BlockData[][][] data = capture.captureInterior(resultSetPortal.getDoorLocation(), (int) distance, tardis.getRotor(), consoleSize);
-                            Cast cast = new Cast(plugin, portal);
-                            cast.castInterior(uuid, data);
-                            if (capture.getRotorData().frame() != null) {
-                                // get vector of rotor
-                                cast.castRotor(capture.getRotorData().frame(), player, capture.getRotorData().offset(), current.direction());
-                            }
-                        }
+                        CastData castData = new CastData(id, resultSetPortal.getDoorLocation(), portal, current.direction(), tardis.getRotor(), consoleSize);
+                        plugin.getPortalManager().open(id, castData);
                     } else {
                         // maps
                         Block bottom = portal.getBlock();

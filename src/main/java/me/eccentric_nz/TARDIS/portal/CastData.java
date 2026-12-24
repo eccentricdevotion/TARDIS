@@ -22,6 +22,6 @@ import org.bukkit.Location;
 
 import java.util.UUID;
 
-public record CastData(Location interior, Location exterior, COMPASS direction, UUID rotor, ConsoleSize consoleSize) {
+public record CastData(int id, Location interior, Location exterior, COMPASS direction, UUID rotor, ConsoleSize consoleSize) {
 
 }

@@ -59,20 +59,7 @@ public class OuterMinecraftDoorCloser {
         // hide the interior if it is being cast
         if (plugin.getConfig().getBoolean("police_box.view_interior.enabled")) {
             if (plugin.getConfig().getString("police_box.view_interior.type").equalsIgnoreCase("packets")) {
-                plugin.getTrackerKeeper().getCasters().remove(uuid);
-                // remove fake blocks
-                if (plugin.getTrackerKeeper().getCastRestore().containsKey(uuid)) {
-                    for (Block b : plugin.getTrackerKeeper().getCastRestore().get(uuid)) {
-                        b.getState().update();
-                    }
-                    plugin.getTrackerKeeper().getCastRestore().remove(uuid);
-                    // remove fake item frame if necessary
-                    if (plugin.getTrackerKeeper().getRotorRestore().containsKey(uuid)) {
-                        int rotorId = plugin.getTrackerKeeper().getRotorRestore().get(uuid);
-                        plugin.getTardisHelper().removeFakeItemFrame(rotorId, Bukkit.getPlayer(uuid));
-                        plugin.getTrackerKeeper().getRotorRestore().remove(uuid);
-                    }
-                }
+                plugin.getPortalManager().close(id);
             } else {
                 // maps
                 HashMap<String, Object> where = new HashMap<>();
