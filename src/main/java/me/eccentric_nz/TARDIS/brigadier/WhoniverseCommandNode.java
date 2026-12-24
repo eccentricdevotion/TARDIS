@@ -19,13 +19,13 @@ import org.bukkit.entity.Player;
 import java.util.Locale;
 import java.util.Optional;
 
-public final class PreGenCommandNode {
+public final class WhoniverseCommandNode {
 
     private final TARDIS plugin;
     private final World world;
     private final RegionPreGenerator regionPreGenerator;
 
-    public PreGenCommandNode(TARDIS plugin) {
+    public WhoniverseCommandNode(TARDIS plugin) {
         this.plugin = plugin;
         world = plugin.getServer().getWorld(Key.key("whoniverse"));
         regionPreGenerator = new RegionPreGenerator(plugin, world, 16);
