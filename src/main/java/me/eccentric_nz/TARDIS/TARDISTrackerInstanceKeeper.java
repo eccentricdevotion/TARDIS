@@ -26,7 +26,6 @@ import me.eccentric_nz.TARDIS.enumeration.Bind;
 import me.eccentric_nz.TARDIS.enumeration.Updateable;
 import me.eccentric_nz.TARDIS.flight.FlightReturnData;
 import me.eccentric_nz.TARDIS.flight.RegulatorRunnable;
-import me.eccentric_nz.TARDIS.info.TARDISInfoMenu;
 import me.eccentric_nz.TARDIS.info.TISCategory;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import me.eccentric_nz.TARDIS.portal.CastData;
@@ -113,7 +112,6 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, String> telepathicPlacements = new HashMap<>();
     private final HashMap<UUID, String> updatePlayers = new HashMap<>();
     private final HashMap<UUID, TARDISDisplayType> display = new HashMap<>();
-    private final HashMap<UUID, TARDISInfoMenu> infoMenu = new HashMap<>();
     private final HashMap<UUID, RegulatorRunnable> regulating = new HashMap<>();
     private final HashMap<UUID, RoomSeedData> roomSeed = new HashMap<>();
     private final HashMap<UUID, UpgradeData> upgrades = new HashMap<>();
@@ -694,15 +692,6 @@ public class TARDISTrackerInstanceKeeper {
      */
     public HashMap<UUID, TARDISDisplayType> getDisplay() {
         return display;
-    }
-
-    /**
-     * Tracks players using the TARDIS Information System
-     *
-     * @return a Map of player UUIDs and the TIS entry they are referencing
-     */
-    public HashMap<UUID, TARDISInfoMenu> getInfoMenu() {
-        return infoMenu;
     }
 
     /**

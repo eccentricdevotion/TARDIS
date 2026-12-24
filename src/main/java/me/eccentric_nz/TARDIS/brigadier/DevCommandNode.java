@@ -879,11 +879,6 @@ public class DevCommandNode {
                                             }
                                             return Command.SINGLE_SUCCESS;
                                         }))))
-                .then(Commands.literal("tis")
-                        .executes(ctx -> {
-                            new InfoCommand(plugin).test(ctx.getSource().getSender());
-                            return Command.SINGLE_SUCCESS;
-                        }))
                 .then(Commands.literal("tips")
                         .executes(ctx -> {
                             new TIPSPreviewSlotInfo(plugin).display();

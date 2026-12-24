@@ -55,6 +55,7 @@ public class SectionProcessor {
 
     private boolean isInfoDirect(TARDISInfoMenu tardisInfoMenu) {
         return tardisInfoMenu.isConsole() || tardisInfoMenu.isConsoleBlock()
-                || tardisInfoMenu.isTimeTravel() || tardisInfoMenu.isUpdateable();
+                || tardisInfoMenu.isTimeTravel() || tardisInfoMenu.isUpdateable()
+                || tardisInfoMenu == TARDISInfoMenu.DALEKANIUM_INFO;
     }
 }

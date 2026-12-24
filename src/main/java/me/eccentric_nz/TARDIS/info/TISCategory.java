@@ -33,6 +33,7 @@ public enum TISCategory {
     ACCESSORIES("Functional and~cosmetic items"),
     TIME_TRAVEL("How to fly~the TARDIS", true),
     PLANETS("Visit planets from~the Whoniverse"),
+    DALEKANIUM("Dalekanium tools,~weapons and armour"),
     MONSTERS("Monsters from~the Whoniverse");
 
     private final String name;

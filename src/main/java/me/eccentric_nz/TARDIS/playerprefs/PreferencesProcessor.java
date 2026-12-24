@@ -60,11 +60,11 @@ public class PreferencesProcessor {
 
     public void process(DialogResponseView response) {
         /* payload
-         {announce_repeaters_on:0b,auto_on:0b,auto_powerup_on:0b,auto_rescue_on:0b,auto_siege_on:0b,beacon_on:0b,
-         close_gui_on:1b,dialogs_on:1b,dnd_on:0b,dynamic_lamps_on:0b,eps_message:"",eps_on:0b,farm_on:1b,
-         flight:"NORMAL",forcefield:0b,hads_on:1b,hads_type:"DISPLACEMENT",hum:"ALIEN",info_on:1b,iso_on:0b,
-         junk_mode:0b,key:"TRIAL_KEY",minecart_on:0b,open_display_door_on:1b,quotes_on:0b,renderer_on:1b,sfx_on:0b,
-         sign_on:1b,submarine_on:0b,telepathy_on:0b,travelbar_on:1b}
+         * {announce_repeaters_on:0b,auto_on:0b,auto_powerup_on:0b,auto_rescue_on:0b,auto_siege_on:0b,beacon_on:0b,
+         * close_gui_on:1b,dialogs_on:1b,dnd_on:0b,dynamic_lamps_on:0b,eps_message:"",eps_on:0b,farm_on:1b,
+         * flight:"NORMAL",forcefield:0b,hads_on:1b,hads_type:"DISPLACEMENT",hum:"ALIEN",iso_on:0b,junk_mode:0b,
+         * key:"TRIAL_KEY",minecart_on:0b,open_display_door_on:1b,quotes_on:0b,renderer_on:1b,sfx_on:0b,
+         * sign_on:1b,submarine_on:0b,telepathy_on:0b,travelbar_on:1b}
         */
         String raw = response.payload().string();
 //        plugin.debug(raw);

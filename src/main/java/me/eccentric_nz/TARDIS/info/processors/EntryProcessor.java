@@ -37,7 +37,7 @@ public class EntryProcessor {
     public void showInfoOrRecipe(String entry) {
         try {
             TARDISInfoMenu tardisInfoMenu = TARDISInfoMenu.valueOf(entry);
-            if (entry.endsWith("RECIPE")) {
+            if (entry.endsWith("RECIPE") && tardisInfoMenu != TARDISInfoMenu.RUST_BUCKET_RECIPE && tardisInfoMenu != TARDISInfoMenu.ACID_BUCKET_RECIPE) {
                 new TISRecipe(plugin).show(player, tardisInfoMenu);
             } else {
                 Dialog dialog = new InfoDialog().create(plugin, tardisInfoMenu);

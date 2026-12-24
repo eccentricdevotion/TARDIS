@@ -70,6 +70,8 @@ public class SectionDialog {
                 actions.add(makeButton(tardisInfoMenu));
             } else if (category == TISCategory.MONSTERS && tardisInfoMenu.isMonster()) {
                 actions.add(makeButton(tardisInfoMenu));
+            } else if (category == TISCategory.DALEKANIUM && tardisInfoMenu.isDalekanium()) {
+                actions.add(makeButton(tardisInfoMenu));
             }
         }
         DialogAction action = DialogAction.staticAction(ClickEvent.callback(

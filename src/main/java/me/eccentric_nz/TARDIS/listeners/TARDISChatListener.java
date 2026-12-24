@@ -79,7 +79,7 @@ public class TARDISChatListener implements Listener {
                 plugin.getMessenger().send(player, TardisModule.TARDIS, message);
             }
         } else if (chat.equals("tardis call accept")) {
-            // process comehere request
+            // process come_here request
             event.setCancelled(true);
             if (plugin.getTrackerKeeper().getComehereRequests().containsKey(chatter)) {
                 ComehereRequest request = plugin.getTrackerKeeper().getComehereRequests().get(chatter);

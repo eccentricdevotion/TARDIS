@@ -108,7 +108,6 @@ public class TARDISGeneralPrefsInventory implements InventoryHolder {
         values.add(rsp.isCloseGUIOn()); // 13
         values.add(rsp.isHadsOn()); // 14
         values.add(rsp.getHadsType().equals(HADS.DISPERSAL)); // 15
-        values.add(rsp.isInfoOn()); // 16
         // get TARDIS preset
         Tardis tardis = null;
         HashMap<String, Object> wherep = new HashMap<>();
@@ -117,19 +116,19 @@ public class TARDISGeneralPrefsInventory implements InventoryHolder {
         boolean hasTARDIS = rst.resultSet();
         if (hasTARDIS) {
             tardis = rst.getTardis();
-            values.add(tardis.isIsomorphicOn()); // 17
-            values.add(rst.getTardis().getPreset().equals(ChameleonPreset.JUNK_MODE)); // junk mode - 18
+            values.add(tardis.isIsomorphicOn()); // 16
+            values.add(rst.getTardis().getPreset().equals(ChameleonPreset.JUNK_MODE)); // junk mode - 17
             ResultSetConsoleLabel rs = new ResultSetConsoleLabel(plugin, tardis.getTardisId());
             if (rs.resultSet()) {
                 boolean hasLabels = hasLabels(rs.getLocation());
-                values.add(hasLabels); // console labels - 19
+                values.add(hasLabels); // console labels - 18
             } else {
-                values.add(false); // 19
+                values.add(false); // 18
             }
         } else {
+            values.add(false); // 16
             values.add(false); // 17
             values.add(false); // 18
-            values.add(false); // 19
         }
         if (plugin.isWorldGuardOnServer()) {
             String chunk = tardis != null ? rst.getTardis().getChunk() : "minecraft:tardis_timevortex:1";
@@ -137,17 +136,17 @@ public class TARDISGeneralPrefsInventory implements InventoryHolder {
             World world = plugin.getServer().getWorld(Key.key(split[1]));
             values.add(!plugin.getWorldGuardUtils().queryContainers(world, player.getName())); // lock containers - 20
         } else {
-            values.add(false); // 20
+            values.add(false); // 19
         }
-        values.add(rsp.isMinecartOn()); // 21
-        values.add(rsp.isAutoPowerUp()); // 22
-        values.add(rsp.isQuotesOn()); // 23
-        values.add(rsp.isRendererOn()); // 24
-        values.add(rsp.isAutoSiegeOn()); // 25
-        values.add(rsp.isSignOn()); // 26
-        values.add(rsp.isSfxOn()); // 27
-        values.add(rsp.isSubmarineOn()); // 28
-        values.add(rsp.isTelepathyOn()); // 29
+        values.add(rsp.isMinecartOn()); // 20
+        values.add(rsp.isAutoPowerUp()); // 21
+        values.add(rsp.isQuotesOn()); // 22
+        values.add(rsp.isRendererOn()); // 23
+        values.add(rsp.isAutoSiegeOn()); // 24
+        values.add(rsp.isSignOn()); // 25
+        values.add(rsp.isSfxOn()); // 26
+        values.add(rsp.isSubmarineOn()); // 27
+        values.add(rsp.isTelepathyOn()); // 28
         ItemStack[] stack = new ItemStack[36];
         for (GUIPlayerPreferences pref : GUIPlayerPreferences.values()) {
             if (pref.getMaterial() == Material.REPEATER) {

@@ -126,7 +126,6 @@ public class PreferencesDialog {
                         Component.text("Interior hum"),
                         true
                 ));
-                inputs.add(DialogInput.bool("info_on", Component.text(TARDISStringUtils.rightPad("Info", 180)), rsp.isInfoOn(), "1", "0"));
                 inputs.add(DialogInput.bool("isomorphic", Component.text(TARDISStringUtils.rightPad("Isomorphic controls", 180)), tardis.isIsomorphicOn(), "1", "0"));
                 inputs.add(DialogInput.bool("junk_mode", Component.text(TARDISStringUtils.rightPad("Junk mode", 180)), tardis.getPreset().equals(ChameleonPreset.JUNK_MODE), "1", "0")); // junk mode
                 // key item

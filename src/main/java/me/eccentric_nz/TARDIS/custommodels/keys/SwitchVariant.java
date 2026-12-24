@@ -97,8 +97,6 @@ public enum SwitchVariant {
     HANDLES_ON(new NamespacedKey(TARDIS.plugin, "switch_handles_on"), List.of(235f)),
     HOSTILE_ACTION_DISPLACEMENT_SYSTEM_OFF(new NamespacedKey(TARDIS.plugin, "switch_hostile_action_displacement_system_off"), List.of(109f)),
     HOSTILE_ACTION_DISPLACEMENT_SYSTEM_ON(new NamespacedKey(TARDIS.plugin, "switch_hostile_action_displacement_system_on"), List.of(209f)),
-    INFO_OFF(new NamespacedKey(TARDIS.plugin, "switch_info_off"), List.of(125f)),
-    INFO_ON(new NamespacedKey(TARDIS.plugin, "switch_info_on"), List.of(225f)),
     ISOMORPHIC_OFF(new NamespacedKey(TARDIS.plugin, "switch_isomorphic_off"), List.of(157f)),
     ISOMORPHIC_ON(new NamespacedKey(TARDIS.plugin, "switch_isomorphic_on"), List.of(257f)),
     INTERIOR_SFX_OFF(new NamespacedKey(TARDIS.plugin, "switch_interior_sfx_off"), List.of(113f)),

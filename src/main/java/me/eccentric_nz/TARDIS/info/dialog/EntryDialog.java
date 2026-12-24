@@ -71,8 +71,9 @@ public class EntryDialog {
     private ActionButton makeButton(TARDISInfoMenu tardisInfoMenu) {
         DialogAction action = DialogAction.customClick((response, audience) -> {
                     Player player = audience instanceof Player ? (Player) audience : null;
-                    if (tardisInfoMenu.toString().endsWith("_ITEMS")) {
-                        new SectionProcessor(TARDIS.plugin, player).showDialog("SKARO_ITEMS");
+                    if (tardisInfoMenu.toString().endsWith("_ITEMS") || tardisInfoMenu.getParent().equals("SKARO_ITEMS")) {
+                        // could be GALLIFREY_ITEMS, KARN_ITEMS, or SKARO_ITEMS
+                        new SectionProcessor(TARDIS.plugin, player).showDialog(tardisInfoMenu.toString());
                     } else {
                         new EntryProcessor(TARDIS.plugin, player).showInfoOrRecipe(tardisInfoMenu.toString());
                     }

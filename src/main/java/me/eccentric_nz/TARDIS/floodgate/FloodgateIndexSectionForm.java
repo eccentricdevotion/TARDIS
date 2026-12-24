@@ -76,6 +76,8 @@ public class FloodgateIndexSectionForm {
                 builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
             } else if (category == TISCategory.MONSTERS && tim.isMonster()) {
                 builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+            } else if (category == TISCategory.DALEKANIUM && tim.isDalekanium()) {
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
             }
         }
         builder.validResultHandler(this::handleResponse);

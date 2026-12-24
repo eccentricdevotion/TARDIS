@@ -45,7 +45,7 @@ public class FloodgateIndexEntryForm {
     public void send() {
         SimpleForm.Builder builder = SimpleForm.builder();
         builder.title("TARDIS Info: " + TARDISStringUtils.capitalise(tardisInfoMenu.toString()));
-        for (String key : TARDISInfoMenu.getChildren(tardisInfoMenu.toString()).keySet()) {
+        for (String key : TARDISInfoMenu.getChildren(tardisInfoMenu.toString())) {
             builder.button(key, FormImage.Type.PATH, "textures/items/book.png");
         }
         builder.validResultHandler(this::handleResponse);
