@@ -68,4 +68,12 @@ public class RegenerationUtility {
         plugin.getQueryFactory().doUpdate("player_prefs", set, where);
         plugin.getMessenger().send(player, TardisModule.REGENERATION, "REGENERATION_BLOCK", o);
     }
+
+    public static void force(TARDIS plugin, CommandSender sender, Player player, boolean consume) {
+        if (!sender.hasPermission("tardis.admin")) {
+            plugin.getMessenger().send(sender, TardisModule.TARDIS, "CMD_ADMIN");
+            return;
+        }
+        new Regenerator().processPlayer(plugin, player, consume);
+    }
 }

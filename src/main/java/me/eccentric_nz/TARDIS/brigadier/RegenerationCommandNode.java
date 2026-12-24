@@ -17,6 +17,7 @@
 package me.eccentric_nz.TARDIS.brigadier;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -57,6 +58,16 @@ public class RegenerationCommandNode {
                                             Player player = targetResolver.resolve(ctx.getSource()).getFirst();
                                             int amount = IntegerArgumentType.getInteger(ctx, "amount");
                                             RegenerationUtility.set(plugin, ctx.getSource().getSender(), player, amount, false);
+                                            return Command.SINGLE_SUCCESS;
+                                        }))))
+                .then(Commands.literal("force")
+                        .then(Commands.argument("player", ArgumentTypes.player())
+                                .then(Commands.argument("consume_artron", BoolArgumentType.bool())
+                                        .executes(ctx -> {
+                                            PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
+                                            Player player = targetResolver.resolve(ctx.getSource()).getFirst();
+                                            boolean consume = BoolArgumentType.getBool(ctx, "consume_artron");
+                                            RegenerationUtility.force(plugin, ctx.getSource().getSender(), player, consume);
                                             return Command.SINGLE_SUCCESS;
                                         }))))
                 .then(Commands.literal("block")

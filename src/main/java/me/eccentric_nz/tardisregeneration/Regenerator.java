@@ -86,7 +86,7 @@ public class Regenerator {
         display(plugin, player, skin);
     }
 
-    public void processPlayer(TARDIS plugin, Player player) {
+    public void processPlayer(TARDIS plugin, Player player,boolean consume) {
         if (!TARDISPermission.hasPermission(player, "tardis.regenerate")) {
             plugin.getMessenger().send(player, TardisModule.REGENERATION, "NO_PERM_REGENERATION");
             return;

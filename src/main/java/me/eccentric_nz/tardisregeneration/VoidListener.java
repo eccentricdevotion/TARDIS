@@ -39,6 +39,6 @@ public class VoidListener implements Listener {
         Location location = player.getRespawnLocation();
         player.teleport(Objects.requireNonNullElseGet(location, () -> plugin.getServer().getWorlds().getFirst().getSpawnLocation()));
         // regenerate
-        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, ()-> new Regenerator().processPlayer(plugin, player), 10L);
+        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, ()-> new Regenerator().processPlayer(plugin, player, true), 10L);
     }
 }

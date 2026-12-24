@@ -42,7 +42,7 @@ public class ElixirOfLifeListener implements Listener {
         if (!ElixirOfLife.is(goblet)) {
             return;
         }
-        new Regenerator().processPlayer(plugin, event.getPlayer());
+        new Regenerator().processPlayer(plugin, event.getPlayer(), true);
     }
 
     @EventHandler
@@ -69,7 +69,7 @@ public class ElixirOfLifeListener implements Listener {
                 return;
             }
             // regenerate!
-            new Regenerator().processPlayer(plugin, player);
+            new Regenerator().processPlayer(plugin, player, true);
         }
     }
 
