@@ -458,7 +458,6 @@ public enum TARDISInfoMenu {
     FOB_WATCH_INFO("TIS|Food & Accessories|Chameleon Arch Fob Watch|Info", "FOB_WATCH"),
     FOB_WATCH_RECIPE("TIS|Food & Accessories|Chameleon Arch Fob Watch|Recipe", "FOB_WATCH"),
 
-    ELIXIR_OF_LIFE("TIS|Planets|Karn|Karn Items|Elixir of Life", "KARN_ITEMS"),
     DARK_STAR_ALLOY("TIS|Planets|Gallifrey|Gallifrey Items|Dark Star Alloy", "GALLIFREY_ITEMS"),
 
     DALEKANIUM("TIS|Dalekanium", ""),
@@ -493,6 +492,23 @@ public enum TARDISInfoMenu {
     DALEKANIUM_BOOTS("TIS|Dalekanium|Dalekanium Boots", "DALEKANIUM"),
     DALEKANIUM_BOOTS_INFO("TIS|Dalekanium|Dalekanium Boots|Info", "DALEKANIUM_BOOTS"),
     DALEKANIUM_BOOTS_RECIPE("TIS|Dalekanium|Dalekanium Boots|Recipe", "DALEKANIUM_BOOTS"),
+
+    HAZANDRA("TIS|Items|Hazandra", "ITEMS"),
+    HAZANDRA_INFO("TIS|Items|Hazandra|Info", "HAZANDRA"),
+    HAZANDRA_RECIPE("TIS|Items|Hazandra|Recipe", "HAZANDRA"),
+    TRANSMAT_CIRCUIT("TIS|Components|Transmat Circuit", "COMPONENTS"),
+    TRANSMAT_CIRCUIT_INFO("TIS|Components|Transmat Circuit|Info", "TRANSMAT_CIRCUIT"),
+    TRANSMAT_CIRCUIT_RECIPE("TIS|Components|Transmat Circuit|Recipe", "TRANSMAT_CIRCUIT"),
+    EMERGENCY_TRANSMAT_PORTAL("TIS|Food & Accessories|Emergency Transmat Portal", "FOOD_ACCESSORIES"),
+
+    REGENERATION("TIS|Regeneration", ""),
+    REGENERATION_INFO("TIS|Regeneration|Info", "REGENERATION"),
+    ELIXIR_OF_LIFE("TIS|Regeneration|Elixir of Life", "REGENERATION"),
+    ELIXIR_OF_LIFE_INFO("TIS|Regeneration|Elixir of Life|Info", "ELIXIR_OF_LIFE"),
+    ELIXIR_OF_LIFE_RECIPE("TIS|Regeneration|Elixir of Life|Recipe", "ELIXIR_OF_LIFE"),
+    UNTEMPERED_SCHISM("TIS|Regeneration|Untempered Schism", "REGENERATION"),
+    UNTEMPERED_SCHISM_INFO("TIS|Regeneration|Untempered Schism|Info", "UNTEMPERED_SCHISM"),
+    UNTEMPERED_SCHISM_RECIPE("TIS|Regeneration|Untempered Schism|Recipe", "UNTEMPERED_SCHISM"),
 
     COMMUNICATOR("TIS|Food & Accessories|TARDIS Communicator", "FOOD_ACCESSORIES"),
     COMMUNICATOR_INFO("TIS|Food & Accessories|TARDIS Communicator|Info", "COMMUNICATOR"),
@@ -658,8 +674,8 @@ public enum TARDISInfoMenu {
     public boolean isItem() {
         switch (this) {
             case KEY, SONIC_SCREWDRIVER, LOCATOR, STATTENHEIM_REMOTE, BIOME_READER, REMOTE_KEY, ARTRON_CAPACITOR,
-                 ARTRON_STORAGE_CELL,
-                 ARTRON_FURNACE, PERCEPTION_FILTER, SONIC_GENERATOR, SONIC_BLASTER, VORTEX_MANIPULATOR, HANDLES -> {
+                 ARTRON_STORAGE_CELL, HAZANDRA, ARTRON_FURNACE, PERCEPTION_FILTER, SONIC_GENERATOR, SONIC_BLASTER,
+                 VORTEX_MANIPULATOR, HANDLES -> {
                 return true;
             }
             default -> {
@@ -697,7 +713,7 @@ public enum TARDISInfoMenu {
         switch (this) {
             case ARS_CIRCUIT, CHAMELEON_CIRCUIT, INPUT_CIRCUIT, INVISIBILITY_CIRCUIT, LOCATOR_CIRCUIT,
                  MATERIALISATION_CIRCUIT, MEMORY_CIRCUIT, RANDOMISER_CIRCUIT, SCANNER_CIRCUIT, STATTENHEIM_CIRCUIT,
-                 TEMPORAL_CIRCUIT -> {
+                 TEMPORAL_CIRCUIT, TRANSMAT_CIRCUIT -> {
                 return true;
             }
             default -> {
@@ -721,9 +737,9 @@ public enum TARDISInfoMenu {
     public boolean isConsole() {
         switch (this) {
             case ARS, BIGGER, BONE, BUDGET, CAVE, COPPER_11TH, CORAL, CURSED, DELTA, DELUXE, DINER, DIVISION, EIGHTH,
-                 ELEVENTH, ENDER, FACTORY, FIFTEENTH, FUGITIVE, HOSPITAL, MASTER, MECHANICAL, PLANK, PYRAMID, REDSTONE,
-                 ROTOR, RUSTIC, STEAMPUNK, SIDRAT, THIRTEENTH, TOM, TWELFTH, WAR, WEATHERED, ORIGINAL, ANCIENT,
-                 CUSTOM -> {
+                 ELEVENTH, ENDER, FACTORY, FADE, FIFTEENTH, FUGITIVE, HOSPITAL, MASTER, MECHANICAL, PLANK, PYRAMID,
+                 REDSTONE, ROTOR, RUSTIC, STEAMPUNK, SIDRAT, THIRTEENTH, TOM, TWELFTH, WAR, WEATHERED, ORIGINAL,
+                 ANCIENT, CUSTOM -> {
                 return true;
             }
             default -> {
@@ -749,7 +765,7 @@ public enum TARDISInfoMenu {
 
     public boolean isAccessory() {
         switch (this) {
-            case BOW_TIE, THREE_D_GLASSES, FOB_WATCH, COMMUNICATOR -> {
+            case BOW_TIE, THREE_D_GLASSES, FOB_WATCH, COMMUNICATOR, EMERGENCY_TRANSMAT_PORTAL -> {
                 return true;
             }
             default -> {
@@ -809,12 +825,35 @@ public enum TARDISInfoMenu {
     public boolean isDalekanium() {
         switch (this) {
             case DALEKANIUM_INFO, DALEKANIUM_AXE, DALEKANIUM_PICKAXE, DALEKANIUM_HOE, DALEKANIUM_SHOVEL,
-                 DALEKANIUM_SWORD,
-                 DALEKANIUM_SPEAR, DALEKANIUM_HELMET, DALEKANIUM_CHESTPLATE, DALEKANIUM_LEGGINGS, DALEKANIUM_BOOTS -> {
+                 DALEKANIUM_SWORD, DALEKANIUM_SPEAR, DALEKANIUM_HELMET, DALEKANIUM_CHESTPLATE, DALEKANIUM_LEGGINGS,
+                 DALEKANIUM_BOOTS -> {
                 return true;
             }
             default -> {
                 return false;
+            }
+        }
+    }
+
+    public boolean isRegeneration() {
+        switch (this) {
+            case REGENERATION_INFO, ELIXIR_OF_LIFE, UNTEMPERED_SCHISM -> {
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    public boolean isInfoDirect() {
+        switch (this) {
+            case REGENERATION_INFO, DALEKANIUM_INFO, EMERGENCY_TRANSMAT_PORTAL, KARN_ITEMS -> {
+                return true;
+            }
+            default -> {
+                return this.isConsole() || this.isConsoleBlock() || this.isTimeTravel() || this.isUpdateable()
+                        || (this.isMonster() && this != TARDISInfoMenu.K9);
             }
         }
     }

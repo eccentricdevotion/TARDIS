@@ -17,6 +17,7 @@
 package me.eccentric_nz.TARDIS.info;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.handles.wiki.WikiLink;
 import org.bukkit.entity.Player;
 
 public class TISInfo {
@@ -28,8 +29,10 @@ public class TISInfo {
     }
 
     public void show(Player p, TARDISInfoMenu item) {
+        TARDISDescription description = TARDISDescription.valueOf(item.toString());
         plugin.getMessenger().message(p, "---");
         plugin.getMessenger().message(p, "[" + item.getName() + "]");
-        plugin.getMessenger().messageWithColour(p, TARDISDescription.valueOf(item.toString()).getDesc(), "#FFAA00");
+        plugin.getMessenger().messageWithColour(p, description.getDesc(), "#FFAA00");
+        plugin.getMessenger().sendWikiLink(p, new WikiLink("View on the TARDIS wiki", description.getUrl()));
     }
 }

@@ -34,6 +34,7 @@ public enum TISCategory {
     TIME_TRAVEL("How to fly~the TARDIS", true),
     PLANETS("Visit planets from~the Whoniverse"),
     DALEKANIUM("Dalekanium tools,~weapons and armour"),
+    REGENERATION("Time Lord~regeneration"),
     MONSTERS("Monsters from~the Whoniverse");
 
     private final String name;

@@ -72,6 +72,8 @@ public class SectionDialog {
                 actions.add(makeButton(tardisInfoMenu));
             } else if (category == TISCategory.DALEKANIUM && tardisInfoMenu.isDalekanium()) {
                 actions.add(makeButton(tardisInfoMenu));
+            } else if (category == TISCategory.REGENERATION && tardisInfoMenu.isRegeneration()) {
+                actions.add(makeButton(tardisInfoMenu));
             }
         }
         DialogAction action = DialogAction.staticAction(ClickEvent.callback(

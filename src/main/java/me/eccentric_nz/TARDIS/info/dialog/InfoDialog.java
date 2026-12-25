@@ -29,6 +29,9 @@ import me.eccentric_nz.TARDIS.info.TARDISInfoMenu;
 import me.eccentric_nz.TARDIS.utility.TARDISStringUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -46,8 +49,13 @@ public class InfoDialog {
                 // set custom name
                 body.add(DialogBody.item(icon, null, false, false, 16, 16));
             }
-            String description = TARDISDescription.valueOf(tardisInfoMenu.toString()).getDesc();
-            body.add(DialogBody.plainMessage(Component.text(description), 200));
+            TARDISDescription description = TARDISDescription.valueOf(tardisInfoMenu.toString());
+            body.add(DialogBody.plainMessage(Component.text(description.getDesc()), 200));
+            Component link = Component.text("View on the ")
+                    .append(Component.text("TARDIS Wiki", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
+                            .clickEvent(ClickEvent.openUrl("https://tardis.pages.dev/" + description.getUrl()))
+                            .hoverEvent(HoverEvent.showText(Component.text("Open link in browser"))));
+            body.add(DialogBody.plainMessage(link, 200));
             String title = TARDISStringUtils.capitalise(tardisInfoMenu.toString().replace("_INFO", ""));
             DialogBase dialogData = DialogBase.create(Component.text(title), null, true, true, DialogBase.DialogAfterAction.CLOSE, body, List.of());
             DialogAction action = DialogAction.staticAction(ClickEvent.callback(

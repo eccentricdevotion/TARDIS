@@ -44,18 +44,12 @@ public class SectionProcessor {
         } else if (tardisInfoMenu.isSonicUpgrade()) {
             tardisInfoMenu = TARDISInfoMenu.valueOf(entry + "_INFO");
             dialog = new InfoDialog().create(plugin, tardisInfoMenu);
-        } else if ((tardisInfoMenu.isMonster() && tardisInfoMenu != TARDISInfoMenu.K9) || isInfoDirect(tardisInfoMenu)) {
+        } else if (tardisInfoMenu.isInfoDirect()) {
             dialog = new InfoDialog().create(plugin, tardisInfoMenu);
         } else {
             TISCategory category = plugin.getTrackerKeeper().getInfoGUI().get(player.getUniqueId());
             dialog = new EntryDialog().create(tardisInfoMenu, category);
         }
         Audience.audience(player).showDialog(dialog);
-    }
-
-    private boolean isInfoDirect(TARDISInfoMenu tardisInfoMenu) {
-        return tardisInfoMenu.isConsole() || tardisInfoMenu.isConsoleBlock()
-                || tardisInfoMenu.isTimeTravel() || tardisInfoMenu.isUpdateable()
-                || tardisInfoMenu == TARDISInfoMenu.DALEKANIUM_INFO;
     }
 }
