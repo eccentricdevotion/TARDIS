@@ -39,6 +39,7 @@ public enum TARDISDescription {
     SONIC_KNOCKBACK_INFO("The Knockback Sonic Screwdriver Upgrade can be used to knockback hostile mobs.", "sonic-screwdriver#knockback"),
     SONIC_PICKUP_ARROWS_INFO("The Pickup Arrows Sonic Screwdriver Upgrade can be used change the status of fired arrows so that the player can pick them up.", "sonic-screwdriver#pickup-arrows"),
     SONIC_CONVERSION_INFO("The Conversion Sonic Screwdriver Upgrade can be used to sonically transform blocks from one state to another - you can turn concrete powder into concrete, dirt into mud, and mud into clay.", "sonic-screwdriver#conversion"),
+    SONIC_CHARM_INFO("The Charm Sonic Screwdriver Upgrade can be used to tempt mobs towards you. The item in your off hand sets the frequency, and so which mobs are attracted.", "sonic-screwdriver#charm"),
     LOCATOR_INFO("The TARDIS Locator is a craftable compass that will point the way towards a Time Lord's TARDIS.", "recipes/items/tardis-locator"),
     STATTENHEIM_REMOTE_INFO("The Stattenheim Remote is a craftable item used to summon a Time Lord's TARDIS.", "recipes/items/stattenheim-remote"),
     BIOME_READER_INFO("The TARDIS Biome Reader is a craftable item used to quickly create Biome Storage Disks. It is only available in Medium and Easy difficulty modes.", "recipes/items/tardis-biome-reader"),
@@ -50,6 +51,7 @@ public enum TARDISDescription {
     BIO_SCANNER_CIRCUIT_INFO("The Bio-scanner Circuit is used to upgrade the Sonic Screwdriver.", "recipes/sonic-circuits/bio-scanner-circuit"),
     BRUSH_CIRCUIT_INFO("The Brush Circuit is used to upgrade the Sonic Screwdriver.", "recipes/sonic-circuits/brush-circuit"),
     CONVERSION_CIRCUIT_INFO("The Conversion Circuit is used to upgrade the Sonic Screwdriver.", "recipes/sonic-circuits/conversion-circuit"),
+    CHARM_CIRCUIT_INFO("The Charm Circuit is used to upgrade the Sonic Screwdriver.", "recipes/sonic-circuits/charm-circuit"),
     REDSTONE_ACTIVATOR_CIRCUIT_INFO("The Redstone Activator Circuit is used to upgrade the Sonic Screwdriver.", "recipes/sonic-circuits/redstone-activator-circuit"),
     RANDOMISER_CIRCUIT_INFO("The Randomiser Circuit is used to generate random Time Travel destinations when placed in the Advanced Console.", "recipes/console-circuits/tardis-randomiser-circuit"),
     RIFT_CIRCUIT_INFO("The Rift Circuit is an ingredient in crafting a Rift Manipulator.", "recipes/planets/rift-circuit"),
@@ -104,6 +106,8 @@ public enum TARDISDescription {
     PLAYER_STORAGE_DISK_INFO("A Player Storage Disk is a craftable disk that lets you travel to players.", "advanced-console#storage-disks"),
     PRESET_STORAGE_DISK_INFO("A Preset Storage Disk is a craftable disk that lets you set the TARDIS exterior preset.", "advanced-console#storage-disks"),
     SAVE_STORAGE_DISK_INFO("A Save Storage Disk is a craftable disk that lets you travel to a saved location.", "advanced-console#storage-disks"),
+    BLUEPRINT_DISK_INFO("A Blueprint Disk grants plugin permissions. It is given by server admins or bought from the TARDIS Shop.", "modules/blueprints"),
+    HANDLES_DISK_INFO("A Handles Program Disk is generated from the Handles Program GUI.", "handles#programming-handles"),
     ARTRON_CAPACITOR_INFO("An Artron Capacitor lets you overcharge your TARDIS with Artron Energy.", "recipes/items/artron-capacitor"),
     ARTRON_CAPACITOR_STORAGE_INFO("An Artron Capacitor Storage block lets you charge an Artron Furnace using TARDIS energy. It is also found in the Eye of Harmony room, where you can store Artron Capacitors.", "artron-capacitor-storage"),
     ARTRON_STORAGE_CELL_INFO("An Artron Storage Cell lets you store and transfer Artron Energy.", "artron-cells"),
@@ -490,7 +494,9 @@ public enum TARDISDescription {
     HAZANDRA_INFO("Hazandra is an 'intuitive' gemstone that can draw energy from the nearest star to fulfil the desires of its owner. It is used in the crafting of a Transmat Circuit.", "recipes/misc/hazandra"),
     TRANSMAT_CIRCUIT_INFO("The Transmat Ciruit is used to activate the Emergency Transmat Portal.", "recipes/item-circuits/transmat-circuit"),
     EMERGENCY_TRANSMAT_PORTAL("The Emergency Transmat Portal, when activated by a Transmat Circuit, allows a time lord to enter the TARDIS in an emergency (such as it being hidden and powered down).", "recipes/item-circuits/transmat-circuit"),
+    ANGEL_OF_LIBERTY("A giant Weeping Angel. She's big, and she's dangerous!", "modules/weeping-angels#angel-of-liberty"),
     CLAWRANTULAR("Clawrantular are an arachnid-like species which were enslaved at some point by the Daleks. They are found on planet Karn.", "modules/weeping-angels#clawrantular"),
+    CLOCKWORK_DROID("Clockwork Droids are ticking automatons. Tick tock.", "modules/weeping-angels#clockwork-droids"),
     CYBERMAN("Cybermen will upgrade villagers and players when they have killed them (a new Cyberman) spawns in their place.", "modules/weeping-angels#cybermen"),
     DALEK("Daleks come in different colours, but mostly spawn in their typical bronze colour. Exterminate!", "modules/weeping-angels#daleks"),
     DALEK_SEC("Dalek Sec just looks fabulous! He's passive unless you annoy him.", "modules/weeping-angels#dalek-sec"),
@@ -498,22 +504,169 @@ public enum TARDISDescription {
     EMPTY_CHILD("If you are killed by an Empty Child you get a gas mask applied to your head when you respawn that you can't remove for 30 seconds.", "modules/weeping-angels#empty-children"),
     HATH("Hath don't do much yet, but they look pretty cool.", "modules/weeping-angels#hath"),
     HEADLESS_MONK("Headless Monks fire energy blasts from their hands as well as channelling that energy into their swords.", "modules/weeping-angels#headless-monk"),
+    HEAVENLY_HOST("Heavenly Hosts are service robots with murder on their minds.", "modules/weeping-angels#heavenly-hosts"),
     ICE_WARRIOR("Ice Warriors are really angry.", "modules/weeping-angels#ice-warriors"),
     JUDOON("Judoon are the police force of the Whoniverse. Left-click a Judoon to claim it as your own.", "modules/weeping-angels#judoon"),
     K9_INFO("You can either craft a K-9 or tame a wolf to get a K-9! Clicking a K-9 will toggle whether he will follow you or stay put.", "modules/weeping-angels#k-9"),
     MIRE("The Mire will distill you down to your essential nectar.", "modules/weeping-angels#mire"),
+    NIMON("The Nimon are a parasitic species.", "modules/weeping-angels#nimon"),
+    OMEGA("Omega, the first of the Time Lords, was lost to the anti-matter universe.", "modules/weeping-angels#omega"),
     OOD("Ood spawn randomly around villagers. Left-click an Ood to claim it as your own.", "modules/weeping-angels#ood"),
+    OSSIFIED_TIME_ZOMBIE("Ossified Time Zombies appear if you die in the Eye of Harmony room.", "modules/weeping-angels#ossified-time-zombies"),
     RACNOSS("Racnoss spawn randomly in the Nether.", "modules/weeping-angels#racnoss"),
+    SATURNYNIAN("Saturnynians are the true form of the Vampires of Venice, and sometimes spawn in their place.", "modules/weeping-angels#saturnynians"),
+    SCARECROW("Scarecrows are the animated henchmen of the Family of Blood.", "modules/weeping-angels#scarecrows"),
     SEA_DEVIL("Found in the sea and on land, best if they don't find you!", "modules/weeping-angels#sea-devils"),
     SILENT("Silent spawn anywhere. Beware their deadly energy discharges!", "modules/weeping-angels#silent"),
     SILURIAN("Only spawn underground in caves. Watch out for their Silurian guns!", "modules/weeping-angels#silurians"),
     SLITHEEN("A nasty flatulent surprise, best avoided if you want to survive.", "modules/weeping-angels#slitheen"),
+    SMILER("Keep Smilers smiling - you don't want to see their angry face!", "modules/weeping-angels#smilers"),
     SONTARAN("Sontarans will try to kill you (as any good Sontaran should). If you manage to right-click a Sontaran with a Weakness Potion before he kills you, he will transform into Strax.", "modules/weeping-angels#sontarans"),
     STRAX("If you right-click Strax he'll talk to you, and if you right-click him with an empty bucket, you'll be able to milk him.", "modules/weeping-angels#strax"),
+    SUTEKH("Sutekh brings the certainty of death.", "modules/weeping-angels#sutekh"),
+    SYCORAX("Sycorax are snarling space gangsters who smell like herrings.", "modules/weeping-angels#sycorax"),
+    THE_BEAST("The Beast is a horned terror.", "modules/weeping-angels#the-beast"),
     TOCLAFANE("Toclafane fly around passively until you hit them, then watch out as they get angry with you.", "modules/weeping-angels#toclafane"),
+    VAMPIRE_OF_VENICE("Vampires of Venice are Saturnynians who fled from a crack in time.", "modules/weeping-angels#vampires-of-venice"),
     VASHTA_NERADA("Vashta Nerada have a random chance of spawning when a bookshelf is broken.", "modules/weeping-angels#vashta-nerada"),
     WEEPING_ANGEL("Weeping Angels can only be killed with the configured weapon - by default a DIAMOND_PICKAXE. You can freeze them in place by looking at them and quickly pressing the sneak key.", "modules/weeping-angels#weeping-angels-1"),
-    ZYGON("Zygons don't do much yet (except try to kill you), but they look pretty cool.", "modules/weeping-angels#zygons");
+    ZYGON("Zygons don't do much yet (except try to kill you), but they look pretty cool.", "modules/weeping-angels#zygons"),
+    // additional entries
+    TELEPATHIC_CIRCUIT_INFO("The Telepathic Circuit lets you travel to caves, structures and biomes using the TARDIS Telepathic GUI.", "recipes/console-circuits/tardis-telepathic-circuit"),
+    UPDATEABLE_HAPPY("""
+            INFO: Updates the block that Happy Ghasts spawn on when entering the TARDIS.
+            USAGE: Right-click the block that Happy Ghasts are to spawn on.
+            UPDATING: /tardis update happy
+            BLOCK: any""", "farming"),
+    UPDATEABLE_SULPHUR("""
+            INFO: Updates the block that sulphur cubes spawn on when entering the TARDIS.
+            USAGE: Right-click the block that sulphur cubes are to spawn on.
+            UPDATING: /tardis update sulphur
+            BLOCK: any""", "farming"),
+    UPDATEABLE_NAUTILUS("""
+            INFO: Updates the location that nautilus spawn on when entering the TARDIS.
+            USAGE: Right-click the button.
+            UPDATING: /tardis update nautilus
+            BLOCK: POLISHED_BLACKSTONE_BUTTON""", "rooms/gallery#nautilus"),
+    THROTTLE("""
+            INFO: The Space Time Throttle controls how fast the TARDIS materialises.
+            USAGE: Right-click to change the speed.
+            UPDATING: /tardis update throttle
+            BLOCK: REPEATER""", "throttle"),
+    TELEPATHIC("""
+            INFO: The Telepathic Circuit control opens a GUI to find a cave, structure or biome to travel to.
+            USAGE: Right-click.
+            UPDATING: /tardis update telepathic
+            BLOCK: DAYLIGHT_DETECTOR""", "console#panel-6"),
+    BACK("""
+            INFO: Sets the destination to the last place you travelled to.
+            USAGE: Right-click.
+            UPDATING: /tardis update back
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "console#panel-6"),
+    BELL("""
+            INFO: Rings the Cloister Bell.
+            USAGE: Right-click.
+            UPDATING: /tardis update bell
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "update-blocks"),
+    FLIGHT("""
+            INFO: Selects the TARDIS flight mode.
+            USAGE: Right-click.
+            UPDATING: /tardis update flight
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "flight-modes"),
+    FORCEFIELD("""
+            INFO: Toggles the TARDIS force field.
+            USAGE: Right-click.
+            UPDATING: /tardis update forcefield
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "update-blocks"),
+    SIEGE("""
+            INFO: Toggles Siege Mode.
+            USAGE: Right-click.
+            UPDATING: /tardis update siege
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "siege-mode"),
+    WEATHER("""
+            INFO: Opens a GUI to give controls for the weather.
+            USAGE: Right-click.
+            UPDATING: /tardis update weather
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "update-blocks"),
+    UPDATEABLE_ZERO("""
+            INFO: Transmats you to the Zero Room.
+            USAGE: Right-click.
+            UPDATING: /tardis update zero
+            BLOCK: LEVER, BUTTON, PRESSURE_PLATE, WALL_SIGN or COMPARATOR""", "rooms/zero"),
+    BEACON("""
+            INFO: Updates the position of the TARDIS beacon.
+            UPDATING: /tardis update beacon
+            BLOCK: any""", "update-blocks"),
+    DISPENSER("""
+            INFO: Updates the Custard Cream Dispenser.
+            USAGE: Right-click to get a Custard Cream.
+            UPDATING: /tardis update dispenser
+            BLOCK: DISPENSER""", "food#custard-creams"),
+    GENERATOR("""
+            INFO: The Sonic Generator configures and produces new Sonic Screwdrivers.
+            USAGE: Right-click.
+            UPDATING: /tardis update generator
+            BLOCK: FLOWER_POT""", "sonic-generator"),
+    DIRECTION("""
+            INFO: Changes the direction the TARDIS exterior faces.
+            USAGE: Right-click the item frame.
+            UPDATING: /tardis update direction
+            BLOCK: ITEM_FRAME""", "console#panel-4"),
+    FRAME("""
+            INFO: Updates the Chameleon item frame.
+            USAGE: Right-click.
+            UPDATING: /tardis update frame
+            BLOCK: ITEM_FRAME""", "update-blocks"),
+    MAP("""
+            INFO: Displays a map of the TARDIS's exterior location in an item frame.
+            USAGE: Right-click.
+            UPDATING: /tardis update map
+            BLOCK: ITEM_FRAME""", "update-blocks"),
+    TIME_ROTOR("""
+            INFO: Updates the item frame that holds the Time Rotor.
+            UPDATING: /tardis update rotor
+            BLOCK: ITEM_FRAME""", "time-rotor"),
+    WASHING_MACHINE("""
+            INFO: Updates the washing machine in the Laundry room.
+            USAGE: Right-click.
+            UPDATING: /tardis update washing-machine
+            BLOCK: QUARTZ_BLOCK""", "rooms/laundry"),
+    UNSORTED("""
+            INFO: Updates the chest for unsorted items in the Vault room.
+            USAGE: Right-click.
+            UPDATING: /tardis update unsorted
+            BLOCK: any COPPER_CHEST""", "update-blocks"),
+
+    SCHEMATIC_WAND_INFO("The Schematic Wand is used to select the corners of TARDIS schematic areas.", "schematics"),
+    PAPER_BAG_INFO("A Paper Bag is used to store your Jelly Babies.", "food#paper-bag"),
+    BLASTER_BATTERY_INFO("The Blaster Battery powers the Sonic Blaster.", "recipes/misc/blaster-battery"),
+    CUSTARD_CREAM_DISPENSER("The Custard Cream Dispenser makes it easier to get your custard cream fix from the TARDIS console.", "food#custard-creams"),
+    TARDIS_CONSOLE_INFO("The TARDIS Console is an all-in-one modelled console with the TARDIS controls built in.", "console"),
+
+    TIME_ROTOR_EARLY_INFO("An Old Who style time rotor.", "time-rotor"),
+    TIME_ROTOR_TENTH_INFO("The Ninth and Tenth Doctors' time rotor.", "time-rotor"),
+    TIME_ROTOR_ELEVENTH_INFO("The Eleventh Doctor's time rotor.", "time-rotor"),
+    TIME_ROTOR_TWELFTH_INFO("The Twelfth Doctor's time rotor.", "time-rotor"),
+    TIME_ROTOR_DELTA_INFO("The Nether Delta console time rotor.", "time-rotor"),
+    TIME_ROTOR_ENGINE_INFO("The Mechanical console time rotor.", "time-rotor"),
+    TIME_ROTOR_HOSPITAL_INFO("The St John's Hospital console time rotor.", "time-rotor"),
+    TIME_ENGINE_INFO("The Mechanical console time engine.", "time-rotor"),
+
+    SIEGE_CUBE_INFO("The Siege Cube is a small cube with Gallifreyan symbols on its sides - the TARDIS exterior turns into a Siege Cube when Siege Mode is engaged.", "siege-mode"),
+    SIEGE_CUBE_RECIPE("The Siege Cube cannot be crafted, turn on Siege Mode to turn the TARDIS exterior into a cube that can be broken and carried in your inventory.", "siege-mode"),
+    THE_MOMENT_INFO("The Moment is the most powerful and dangerous weapon in all of creation.", "tardis-items#custom-blocks"),
+    GROW_INFO("The Grow block is the animated processor for TARDIS seed blocks.", "item_displays"),
+    HEXAGON_INFO("A hexagonal interior block from the Ninth and Tenth Doctors' TARDIS.", "item_displays"),
+    ROUNDEL_INFO("A roundel block from the War Doctor's TARDIS.", "item_displays"),
+    ROUNDEL_OFFSET_INFO("An offset roundel block from the War Doctor's TARDIS.", "item_displays"),
+    COG_INFO("An interior block from the Thirteenth Doctor's TARDIS.", "item_displays"),
+    BLUE_BOX_INFO("A blue police box block.", "item_displays"),
+    LIGHT_CLASSIC_INFO("A classic roundel light.", "item_displays#lights"),
+    LIGHT_CLASSIC_OFFSET_INFO("A classic offset roundel light.", "item_displays#lights"),
+    LIGHT_TENTH_INFO("A hexagonal TARDIS light.", "item_displays#lights"),
+    LIGHT_ELEVENTH_INFO("The Eleventh Doctor's TARDIS light.", "item_displays#lights"),
+    LIGHT_TWELFTH_INFO("The Twelfth Doctor's TARDIS light.", "item_displays#lights"),
+    LIGHT_THIRTEENTH_INFO("The Thirteenth Doctor's TARDIS light.", "item_displays#lights");
 
     private final String desc;
     private final String url;

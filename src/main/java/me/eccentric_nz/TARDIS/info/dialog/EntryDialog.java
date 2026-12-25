@@ -41,7 +41,7 @@ public class EntryDialog {
     public Dialog create(TARDISInfoMenu tardisInfoMenu, TISCategory category) {
         TreeSet<TARDISInfoMenu> entries = getChildren(tardisInfoMenu);
         if (!entries.isEmpty()) {
-            DialogBase dialogData = DialogBase.create(Component.text(tardisInfoMenu.getName()), null, true, true, DialogBase.DialogAfterAction.CLOSE, List.of(), List.of());
+            DialogBase dialogData = DialogBase.create(Component.text(tardisInfoMenu.getCrumbs()), null, true, true, DialogBase.DialogAfterAction.CLOSE, List.of(), List.of());
             List<ActionButton> actions = new ArrayList<>();
             for (TARDISInfoMenu key : entries) {
                 actions.add(makeButton(key));

@@ -74,6 +74,10 @@ public class SectionDialog {
                 actions.add(makeButton(tardisInfoMenu));
             } else if (category == TISCategory.REGENERATION && tardisInfoMenu.isRegeneration()) {
                 actions.add(makeButton(tardisInfoMenu));
+            } else if (category == TISCategory.BLOCKS && tardisInfoMenu.isBlock()) {
+                actions.add(makeButton(tardisInfoMenu));
+            } else if (category == TISCategory.TIME_ROTORS && tardisInfoMenu.isTimeRotor()) {
+                actions.add(makeButton(tardisInfoMenu));
             }
         }
         DialogAction action = DialogAction.staticAction(ClickEvent.callback(

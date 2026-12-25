@@ -40,6 +40,8 @@ public class TISRecipe {
         String recipe;
         if (item == TARDISInfoMenu.THREE_D_GLASSES_RECIPE) {
             recipe = "3-d-glasses";
+        } else if (item == TARDISInfoMenu.TARDIS_CONSOLE_RECIPE) {
+            recipe = "magenta-console";
         } else {
             // remove "TARDIS_" and "_RECIPE" from the string and replace underscores with dashes
             String[] find = new String[]{"TARDIS_", "_RECIPE", "_"};

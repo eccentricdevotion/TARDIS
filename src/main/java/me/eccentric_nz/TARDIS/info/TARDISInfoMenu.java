@@ -28,6 +28,7 @@ import java.util.List;
 public enum TARDISInfoMenu {
 
     TIS("TARDIS Information System", ""),
+
     ITEMS("TIS|Items", "TIS"),
     KEY("TIS|Items|TARDIS Key", "ITEMS"),
     KEY_INFO("TIS|Items|TARDIS Key|Info", "KEY"),
@@ -60,6 +61,8 @@ public enum TARDISInfoMenu {
     SONIC_PICKUP_ARROWS_INFO("TIS|Items|Sonic Screwdriver|Types|Pickup Arrows Sonic|Info", "SONIC_PICKUP_ARROWS"),
     SONIC_CONVERSION("TIS|Items|Sonic Screwdriver|Types|Conversion Sonic", "SONIC_TYPES"),
     SONIC_CONVERSION_INFO("TIS|Items|Sonic Screwdriver|Types|Conversion Sonic|Info", "SONIC_CONVERSION"),
+    SONIC_CHARM("TIS|Items|Sonic Screwdriver|Types|Charm Sonic", "SONIC_TYPES"),
+    SONIC_CHARM_INFO("TIS|Items|Sonic Screwdriver|Types|Charm Sonic|Info", "SONIC_CHARM"),
     LOCATOR("TIS|Items|TARDIS Locator", "ITEMS"),
     LOCATOR_INFO("TIS|Items|TARDIS Locator|Info", "LOCATOR"),
     LOCATOR_RECIPE("TIS|Items|TARDIS Locator|Recipe", "LOCATOR"),
@@ -102,6 +105,13 @@ public enum TARDISInfoMenu {
     SONIC_BLASTER("TIS|Items|Sonic Blaster", "ITEMS"),
     SONIC_BLASTER_INFO("TIS|Items|Sonic Blaster|Info", "SONIC_BLASTER"),
     SONIC_BLASTER_RECIPE("TIS|Items|Sonic Blaster|Recipe", "SONIC_BLASTER"),
+    BLASTER_BATTERY("TIS|Items|Blaster Battery", "ITEMS"),
+    BLASTER_BATTERY_INFO("TIS|Items|Blaster Battery|Info", "BLASTER_BATTERY"),
+    BLASTER_BATTERY_RECIPE("TIS|Items|Blaster Battery|Recipe", "BLASTER_BATTERY"),
+    SCHEMATIC_WAND("TIS|Items|Schematic Wand", "ITEMS"),
+    SCHEMATIC_WAND_INFO("TIS|Items|Schematic Wand|Info", "SCHEMATIC_WAND"),
+    SCHEMATIC_WAND_RECIPE("TIS|Items|Schematic Wand|Recipe", "SCHEMATIC_WAND"),
+    
     COMPONENTS("TIS|Components", "TIS"),
     ARS_CIRCUIT("TIS|Components|Architectural Reconfiguration System (ARS) Circuit", "COMPONENTS"),
     ARS_CIRCUIT_INFO("TIS|Components|Architectural Reconfiguration System (ARS) Circuit|Info", "ARS_CIRCUIT"),
@@ -133,6 +143,9 @@ public enum TARDISInfoMenu {
     STATTENHEIM_CIRCUIT("TIS|Components|Stattenheim Circuit", "COMPONENTS"),
     STATTENHEIM_CIRCUIT_INFO("TIS|Components|Stattenheim Circuit|Info", "STATTENHEIM_CIRCUIT"),
     STATTENHEIM_CIRCUIT_RECIPE("TIS|Components|Stattenheim Circuit|Recipe", "STATTENHEIM_CIRCUIT"),
+    TELEPATHIC_CIRCUIT("TIS|Components|Telepathic Circuit", "COMPONENTS"),
+    TELEPATHIC_CIRCUIT_INFO("TIS|Components|Telepathic Circuit|Info", "TELEPATHIC_CIRCUIT"),
+    TELEPATHIC_CIRCUIT_RECIPE("TIS|Components|Telepathic Circuit|Recipe", "TELEPATHIC_CIRCUIT"),
     TEMPORAL_CIRCUIT("TIS|Components|Temporal Circuit", "COMPONENTS"),
     TEMPORAL_CIRCUIT_INFO("TIS|Components|Temporal Circuit|Info", "TEMPORAL_CIRCUIT"),
     TEMPORAL_CIRCUIT_RECIPE("TIS|Components|Temporal Circuit|Recipe", "TEMPORAL_CIRCUIT"),
@@ -144,6 +157,9 @@ public enum TARDISInfoMenu {
     BRUSH_CIRCUIT("TIS|Sonic Components|Brush Circuit", "SONIC_COMPONENTS"),
     BRUSH_CIRCUIT_INFO("TIS|Sonic Components|Brush Circuit|Info", "BRUSH_CIRCUIT"),
     BRUSH_CIRCUIT_RECIPE("TIS|Sonic Components|Brush Circuit|Recipe", "BRUSH_CIRCUIT"),
+    CHARM_CIRCUIT("TIS|Sonic Components|Charm Circuit", "SONIC_COMPONENTS"),
+    CHARM_CIRCUIT_INFO("TIS|Sonic Components|Charm Circuit|Info", "CHARM_CIRCUIT"),
+    CHARM_CIRCUIT_RECIPE("TIS|Sonic Components|Charm Circuit|Recipe", "CHARM_CIRCUIT"),
     CONVERSION_CIRCUIT("TIS|Sonic Components|Conversion Circuit", "SONIC_COMPONENTS"),
     CONVERSION_CIRCUIT_INFO("TIS|Sonic Components|Conversion Circuit|Info", "CONVERSION_CIRCUIT"),
     CONVERSION_CIRCUIT_RECIPE("TIS|Sonic Components|Conversion Circuit|Recipe", "CONVERSION_CIRCUIT"),
@@ -177,6 +193,7 @@ public enum TARDISInfoMenu {
     SONIC_OSCILLATOR("TIS|Sonic Components|Oscillator Circuit", "SONIC_COMPONENTS"),
     SONIC_OSCILLATOR_INFO("TIS|Sonic Components|Oscillator Circuit|Info", "SONIC_OSCILLATOR"),
     SONIC_OSCILLATOR_RECIPE("TIS|Sonic Components|Oscillator Circuit|Recipe", "SONIC_OSCILLATOR"),
+
     DISKS("TIS|TARDIS Disks", "TIS"),
     AREA_DISK("TIS|TARDIS Disks|Area Storage Disk", "DISKS"),
     BLANK_STORAGE_DISK("TIS|TARDIS Disks|Blank Storage Disk", "DISKS"),
@@ -197,6 +214,7 @@ public enum TARDISInfoMenu {
     SAVE_STORAGE_DISK("TIS|TARDIS Disks|Save Storage Disk", "DISKS"),
     SAVE_STORAGE_DISK_INFO("TIS|TARDIS Disks|Save Storage Disk|Info", "SAVE_STORAGE_DISK"),
     SAVE_STORAGE_DISK_RECIPE("TIS|TARDIS Disks|Save Storage Disk|Recipe", "SAVE_STORAGE_DISK"),
+
     FLYING("TIS|Manual|Time Travel|Flying", "TIME_TRAVEL"),
     CAMERA("TIS|Manual|Time Travel|Camera", "TIME_TRAVEL"),
     ALT_CONTROLS("TIS|Manual|Time Travel|Alternative Controls", "TIME_TRAVEL"),
@@ -273,34 +291,35 @@ public enum TARDISInfoMenu {
     KITCHEN("TIS|Rooms|Kitchen", "ROOMS"),
     LAUNDRY("TIS|Rooms|Laundry", "ROOMS"),
     LAVA("TIS|Rooms|Lava", "ROOMS"),
-    LAZARUS("TIS|Rooms 2|Lazarus", "ROOMS"),
-    LIBRARY("TIS|Rooms 2|Library", "ROOMS"),
-    MANGROVE("TIS|Rooms 2|Mangrove", "ROOMS"),
-    MAZE("TIS|Rooms 2|Maze", "ROOMS"),
-    MUSHROOM("TIS|Rooms 2|Mushroom", "ROOMS"),
-    NAUTILUS("TIS|Rooms 2|Nautilus", "ROOMS"),
-    NETHER("TIS|Rooms 2|Nether", "ROOMS"),
-    OBSERVATORY("TIS|Rooms 2|Observatory", "ROOMS"),
-    PASSAGE("TIS|Rooms 2|Passage", "ROOMS"),
-    PEN("TIS|Rooms 2|Pen", "ROOMS"),
-    POOL("TIS|Rooms 2|Pool", "ROOMS"),
-    RAIL("TIS|Rooms 2|Rail", "ROOMS"),
-    RENDERER("TIS|Rooms 2|External Renderer", "ROOMS"),
-    SHELL("TIS|Rooms 2|Shell", "ROOMS"),
-    SMELTER("TIS|Rooms 2|Smelter", "ROOMS"),
-    STABLE("TIS|Rooms 2|Stable", "ROOMS"),
-    STAIRCASE("TIS|Rooms 2|Staircase", "ROOMS"),
-    STALL("TIS|Rooms 2|Llama Stall", "ROOMS"),
-    SULPHUR("TIS|Rooms 2|Sulphur", "ROOMS"),
-    SURGERY("TIS|Rooms 2|Surgery", "ROOMS"),
-    TRENZALORE("TIS|Rooms 2|Trenzalore", "ROOMS"),
-    VAULT("TIS|Rooms 2|Vault", "ROOMS"),
-    VILLAGE("TIS|Rooms 2|Village", "ROOMS"),
-    WARDROBE("TIS|Rooms 2|Wardrobe", "ROOMS"),
-    WOOD("TIS|Rooms 2|Wood", "ROOMS"),
-    WORKSHOP("TIS|Rooms 2|Workshop", "ROOMS"),
-    ZERO("TIS|Rooms 2|Zero", "ROOMS"),
+    LAZARUS("TIS|Rooms|Lazarus", "ROOMS"),
+    LIBRARY("TIS|Rooms|Library", "ROOMS"),
+    MANGROVE("TIS|Rooms|Mangrove", "ROOMS"),
+    MAZE("TIS|Rooms|Maze", "ROOMS"),
+    MUSHROOM("TIS|Rooms|Mushroom", "ROOMS"),
+    NAUTILUS("TIS|Rooms|Nautilus", "ROOMS"),
+    NETHER("TIS|Rooms|Nether", "ROOMS"),
+    OBSERVATORY("TIS|Rooms|Observatory", "ROOMS"),
+    PASSAGE("TIS|Rooms|Passage", "ROOMS"),
+    PEN("TIS|Rooms|Pen", "ROOMS"),
+    POOL("TIS|Rooms|Pool", "ROOMS"),
+    RAIL("TIS|Rooms|Rail", "ROOMS"),
+    RENDERER("TIS|Rooms|External Renderer", "ROOMS"),
+    SHELL("TIS|Rooms|Shell", "ROOMS"),
+    SMELTER("TIS|Rooms|Smelter", "ROOMS"),
+    STABLE("TIS|Rooms|Stable", "ROOMS"),
+    STAIRCASE("TIS|Rooms|Staircase", "ROOMS"),
+    STALL("TIS|Rooms|Llama Stall", "ROOMS"),
+    SULPHUR("TIS|Rooms|Sulphur", "ROOMS"),
+    SURGERY("TIS|Rooms|Surgery", "ROOMS"),
+    TRENZALORE("TIS|Rooms|Trenzalore", "ROOMS"),
+    VAULT("TIS|Rooms|Vault", "ROOMS"),
+    VILLAGE("TIS|Rooms|Village", "ROOMS"),
+    WARDROBE("TIS|Rooms|Wardrobe", "ROOMS"),
+    WOOD("TIS|Rooms|Wood", "ROOMS"),
+    WORKSHOP("TIS|Rooms|Workshop", "ROOMS"),
+    ZERO("TIS|Rooms|Zero", "ROOMS"),
     MANUAL("TIS|Manual", "TIS"),
+    
     COMMANDS("TIS|Commands", "TIS"),
     TARDIS("TIS|Commands|TARDIS Commands", "COMMANDS"),
     TARDIS_ABORT("TIS|Commands|TARDIS Commands|abort", "TARDIS"),
@@ -328,12 +347,15 @@ public enum TARDISInfoMenu {
     TARDIS_SETDEST("TIS|Commands|TARDIS Commands|set_destination", "TARDIS"),
     TARDIS_UPDATE("TIS|Commands|TARDIS Commands|update", "TARDIS"),
     TARDIS_VERSION("TIS|Commands|TARDIS Commands|version", "TARDIS"),
+    
     TARDISADMIN("TIS|Commands|Admin Commands", "COMMANDS"),
+    
     TARDISAREA("TIS|Commands|Area Commands", "COMMANDS"),
     TARDISAREA_START("TIS|Commands|Area Commands|start", "TARDISAREA"),
     TARDISAREA_END("TIS|Commands|Area Commands|end", "TARDISAREA"),
     TARDISAREA_SHOW("TIS|Commands|Area Commands|show", "TARDISAREA"),
     TARDISAREA_REMOVE("TIS|Commands|Area Commands|remove", "TARDISAREA"),
+    
     TARDISBIND("TIS|Commands|Bind Commands", "COMMANDS"),
     TARDISBIND_SAVE("TIS|Commands|Bind Commands|save", "TARDISBIND"),
     TARDISBIND_CMD("TIS|Commands|Bind Commands|cmd", "TARDISBIND"),
@@ -342,8 +364,11 @@ public enum TARDISInfoMenu {
     TARDISBIND_AREA("TIS|Commands|Bind Commands|area", "TARDISBIND"),
     TARDISBIND_BIOME("TIS|Commands|Bind Commands|biome", "TARDISBIND"),
     TARDISBIND_REMOVE("TIS|Commands|Bind Commands|remove", "TARDISBIND"),
+    
     TARDISBOOK("TIS|Commands|Book Commands", "COMMANDS"),
+    
     TARDISGRAVITY("TIS|Commands|Gravity Commands", "COMMANDS"),
+    
     TARDISPREFS("TIS|Commands|Player Preference Commands", "COMMANDS"),
     TARDISPREFS_AUTO("TIS|Commands|Player Preference Commands|auto", "TARDISPREFS"),
     TARDISPREFS_EPS("TIS|Commands|Player Preference Commands|eps", "TARDISPREFS"),
@@ -356,13 +381,16 @@ public enum TARDISInfoMenu {
     TARDISPREFS_SFX("TIS|Commands|Player Preference Commands|sfx", "TARDISPREFS"),
     TARDISPREFS_SUBMARINE("TIS|Commands|Player Preference Commands|submarine", "TARDISPREFS"),
     TARDISPREFS_WALL("TIS|Commands|Player Preference Commands|wall", "TARDISPREFS"),
+    
     TARDISRECIPE("TIS|Commands|Recipe Commands", "COMMANDS"),
+    
     TARDISROOM("TIS|Commands|Room Commands", "COMMANDS"),
     TARDISROOM_ADD("TIS|Commands|Room Commands|add", "TARDISROOM"),
     TARDISROOM_SEED("TIS|Commands|Room Commands|seed", "TARDISROOM"),
     TARDISROOM_COST("TIS|Commands|Room Commands|cost", "TARDISROOM"),
     TARDISROOM_OFFSET("TIS|Commands|Room Commands|offset", "TARDISROOM"),
     TARDISROOM_ENABLED("TIS|Commands|Room Commands|enabled", "TARDISROOM"),
+    
     TARDISTRAVEL("TIS|Commands|Travel Commands", "COMMANDS"),
     TARDISTRAVEL_HOME("TIS|Commands|Travel Commands|home", "TARDISTRAVEL"),
     TARDISTRAVEL_PLAYER("TIS|Commands|Travel Commands|player", "TARDISTRAVEL"),
@@ -370,7 +398,9 @@ public enum TARDISInfoMenu {
     TARDISTRAVEL_DEST("TIS|Commands|Travel Commands|dest", "TARDISTRAVEL"),
     TARDISTRAVEL_AREA("TIS|Commands|Travel Commands|area", "TARDISTRAVEL"),
     TARDISTRAVEL_BIOME("TIS|Commands|Travel Commands|biome", "TARDISTRAVEL"),
+    
     TIME_TRAVEL("TIS|Manual|Time Travel", "MANUAL"),
+    
     CONSOLE_BLOCKS("TIS|Manual|Console Blocks", "MANUAL"),
     CONSOLE_ARS("TIS|Manual|Console Blocks|ARS", "CONSOLE_BLOCKS"),
     ADVANCED("TIS|Manual|Console Blocks|Advanced Console", "CONSOLE_BLOCKS"),
@@ -380,14 +410,40 @@ public enum TARDISInfoMenu {
     BUTTON("TIS|Manual|Console Blocks|Button", "CONSOLE_BLOCKS"),
     CHAMELEON("TIS|Manual|Console Blocks|Chameleon", "CONSOLE_BLOCKS"),
     CONDENSER("TIS|Manual|Console Blocks|Condenser", "CONSOLE_BLOCKS"),
+    CUSTARD_CREAM_DISPENSER("TIS|Manual|Console Blocks|Custard Cream Dispenser", "CONSOLE_BLOCKS"),
     DOOR("TIS|Manual|Console Blocks|Door", "CONSOLE_BLOCKS"),
     HANDBRAKE("TIS|Manual|Console Blocks|Handbrake", "CONSOLE_BLOCKS"),
     INFO("TIS|Manual|Console Blocks|Information System", "CONSOLE_BLOCKS"),
     KEYBOARD("TIS|Manual|Console Blocks|Keyboard", "CONSOLE_BLOCKS"),
-    TOGGLE("TIS|Manual|Console Blocks 2|Wool toggle", "CONSOLE_BLOCKS"),
-    LIGHT("TIS|Manual|Console Blocks 2|Light", "CONSOLE_BLOCKS"),
-    SAVE_SIGN("TIS|Manual|Console Blocks 2|Save Sign", "CONSOLE_BLOCKS"),
-    SCANNER("TIS|Manual|Console Blocks 2|Scanner", "CONSOLE_BLOCKS"),
+    TOGGLE("TIS|Manual|Console Blocks|Wool toggle", "CONSOLE_BLOCKS"),
+    LIGHT("TIS|Manual|Console Blocks|Light", "CONSOLE_BLOCKS"),
+    SAVE_SIGN("TIS|Manual|Console Blocks|Save Sign", "CONSOLE_BLOCKS"),
+    SCANNER("TIS|Manual|Console Blocks|Scanner", "CONSOLE_BLOCKS"),
+    TERMINAL("TIS|Manual|Console Blocks|Terminal", "CONSOLE_BLOCKS"),
+    TEMPORAL("TIS|Manual|Console Blocks|Temporal Locator", "CONSOLE_BLOCKS"),
+    WORLD_REPEATER("TIS|Manual|Console Blocks|World Repeater", "CONSOLE_BLOCKS"),
+    X_REPEATER("TIS|Manual|Console Blocks|X Repeater", "CONSOLE_BLOCKS"),
+    Y_REPEATER("TIS|Manual|Console Blocks|Y Repeater", "CONSOLE_BLOCKS"),
+    Z_REPEATER("TIS|Manual|Console Blocks|Z Repeater", "CONSOLE_BLOCKS"),
+    EXTERIOR_LAMP_LEVEL_SWITCH("TIS|Manual|Console Blocks|Exterior Lamp Level Switch", "CONSOLE_BLOCKS"),
+    EXTERIOR_LAMP_LEVEL_SWITCH_INFO("TIS|Manual|Console Blocks|Exterior Lamp Level Switch|Info", "EXTERIOR_LAMP_LEVEL_SWITCH"),
+    EXTERIOR_LAMP_LEVEL_SWITCH_RECIPE("TIS|Manual|Console Blocks|Exterior Lamp Level Switch|Recipe", "EXTERIOR_LAMP_LEVEL_SWITCH"),
+    INTERIOR_LIGHT_LEVEL_SWITCH("TIS|Manual|Console Blocks|Interior Light Level Switch", "CONSOLE_BLOCKS"),
+    INTERIOR_LIGHT_LEVEL_SWITCH_INFO("TIS|Manual|Console Blocks|Interior Light Level Switch|Info", "INTERIOR_LIGHT_LEVEL_SWITCH"),
+    INTERIOR_LIGHT_LEVEL_SWITCH_RECIPE("TIS|Manual|Console Blocks|Interior Light Level Switch|Recipe", "INTERIOR_LIGHT_LEVEL_SWITCH"),
+    CHARGING_SENSOR("TIS|Manual|Console Blocks|Charging Sensor", "CONSOLE_BLOCKS"),
+    FLIGHT_SENSOR("TIS|Manual|Console Blocks|Flight Sensor", "CONSOLE_BLOCKS"),
+    HANDBRAKE_SENSOR("TIS|Manual|Console Blocks|Handbrake Sensor", "CONSOLE_BLOCKS"),
+    MALFUNCTION_SENSOR("TIS|Manual|Console Blocks|Malfunction Sensor", "CONSOLE_BLOCKS"),
+    POWER_SENSOR("TIS|Manual|Console Blocks|Power Sensor", "CONSOLE_BLOCKS"),
+    TARDIS_MONITOR("TIS|Manual|Console Blocks|Monitor", "CONSOLE_BLOCKS"),
+    TARDIS_MONITOR_INFO("TIS|Manual|Console Blocks|Monitor|Info", "TARDIS_MONITOR"),
+    TARDIS_MONITOR_RECIPE("TIS|Manual|Console Blocks|Monitor|Recipe", "TARDIS_MONITOR"),
+    MONITOR_FRAME("TIS|Manual|Console Blocks|Monitor Frame", "CONSOLE_BLOCKS"),
+    MONITOR_FRAME_INFO("TIS|Manual|Console Blocks|Monitor Frame|Info", "MONITOR_FRAME"),
+    MONITOR_FRAME_RECIPE("TIS|Manual|Console Blocks|Monitor Frame|Recipe", "MONITOR_FRAME"),
+    RELATIVITY_DIFFERENTIATOR("TIS|Manual|Console Blocks|Relativity Differentiator", "CONSOLE_BLOCKS"),
+
     UPDATEABLE_BLOCKS("TIS|Manual|Updateable Blocks", "MANUAL"),
     EPS("TIS|Manual|Updateable Blocks|EPS", "UPDATEABLE_BLOCKS"),
     CREEPER("TIS|Manual|Updateable Blocks|Creeper", "UPDATEABLE_BLOCKS"),
@@ -407,31 +463,30 @@ public enum TARDISInfoMenu {
     UPDATEABLE_SMELT("TIS|Manual|Updateable Blocks|Smelt", "UPDATEABLE_BLOCKS"),
     UPDATEABLE_VAULT("TIS|Manual|Updateable Blocks|Vault", "UPDATEABLE_BLOCKS"),
     UPDATEABLE_VILLAGE("TIS|Manual|Updateable Blocks|Village", "UPDATEABLE_BLOCKS"),
-    TERMINAL("TIS|Manual|Console Blocks 2|Terminal", "CONSOLE_BLOCKS"),
-    TEMPORAL("TIS|Manual|Console Blocks 2|Temporal Locator", "CONSOLE_BLOCKS"),
-    WORLD_REPEATER("TIS|Manual|Console Blocks 2|World Repeater", "CONSOLE_BLOCKS"),
-    X_REPEATER("TIS|Manual|Console Blocks 2|X Repeater", "CONSOLE_BLOCKS"),
-    Y_REPEATER("TIS|Manual|Console Blocks 2|Y Repeater", "CONSOLE_BLOCKS"),
-    Z_REPEATER("TIS|Manual|Console Blocks 2|Z Repeater", "CONSOLE_BLOCKS"),
-    EXTERIOR_LAMP_LEVEL_SWITCH("TIS|Manual|Console Blocks 3|Exterior Lamp Level Switch", "CONSOLE_BLOCKS"),
-    EXTERIOR_LAMP_LEVEL_SWITCH_INFO("TIS|Manual|Console Blocks 3|Exterior Lamp Level Switch|Info", "EXTERIOR_LAMP_LEVEL_SWITCH"),
-    EXTERIOR_LAMP_LEVEL_SWITCH_RECIPE("TIS|Manual|Console Blocks 3|Exterior Lamp Level Switch|Recipe", "EXTERIOR_LAMP_LEVEL_SWITCH"),
-    INTERIOR_LIGHT_LEVEL_SWITCH("TIS|Manual|Console Blocks 3|Interior Light Level Switch", "CONSOLE_BLOCKS"),
-    INTERIOR_LIGHT_LEVEL_SWITCH_INFO("TIS|Manual|Console Blocks 3|Interior Light Level Switch|Info", "INTERIOR_LIGHT_LEVEL_SWITCH"),
-    INTERIOR_LIGHT_LEVEL_SWITCH_RECIPE("TIS|Manual|Console Blocks 3|Interior Light Level Switch|Recipe", "INTERIOR_LIGHT_LEVEL_SWITCH"),
-    CHARGING_SENSOR("TIS|Manual|Console Blocks 3|Charging Sensor", "CONSOLE_BLOCKS"),
-    FLIGHT_SENSOR("TIS|Manual|Console Blocks 3|Flight Sensor", "CONSOLE_BLOCKS"),
-    HANDBRAKE_SENSOR("TIS|Manual|Console Blocks 3|Handbrake Sensor", "CONSOLE_BLOCKS"),
-    MALFUNCTION_SENSOR("TIS|Manual|Console Blocks 3|Malfunction Sensor", "CONSOLE_BLOCKS"),
-    POWER_SENSOR("TIS|Manual|Console Blocks 3|Power Sensor", "CONSOLE_BLOCKS"),
-    TARDIS_MONITOR("TIS|Manual|Console Blocks 3|Monitor", "CONSOLE_BLOCKS"),
-    TARDIS_MONITOR_INFO("TIS|Manual|Console Blocks 3|Monitor|Info", "TARDIS_MONITOR"),
-    TARDIS_MONITOR_RECIPE("TIS|Manual|Console Blocks 3|Monitor|Recipe", "TARDIS_MONITOR"),
-    MONITOR_FRAME("TIS|Manual|Console Blocks 3|Monitor Frame", "CONSOLE_BLOCKS"),
-    MONITOR_FRAME_INFO("TIS|Manual|Console Blocks 3|Monitor Frame|Info", "MONITOR_FRAME"),
-    MONITOR_FRAME_RECIPE("TIS|Manual|Console Blocks 3|Monitor Frame|Recipe", "MONITOR_FRAME"),
-    RELATIVITY_DIFFERENTIATOR("TIS|Manual|Console Blocks 3|Relativity Differentiator", "CONSOLE_BLOCKS"),
+    UPDATEABLE_HAPPY("TIS|Manual|Updateable Blocks|Happy", "UPDATEABLE_BLOCKS"),
+    UPDATEABLE_SULPHUR("TIS|Manual|Updateable Blocks|Sulphur", "UPDATEABLE_BLOCKS"),
+    UPDATEABLE_NAUTILUS("TIS|Manual|Updateable Blocks|Nautilus", "UPDATEABLE_BLOCKS"),
+    THROTTLE("TIS|Manual|Updateable Blocks|Throttle", "UPDATEABLE_BLOCKS"),
+    TELEPATHIC("TIS|Manual|Updateable Blocks|Telepathic", "UPDATEABLE_BLOCKS"),
+    BACK("TIS|Manual|Updateable Blocks|Back Button", "UPDATEABLE_BLOCKS"),
+    BELL("TIS|Manual|Updateable Blocks|Cloister Bell", "UPDATEABLE_BLOCKS"),
+    FLIGHT("TIS|Manual|Updateable Blocks|Flight Mode", "UPDATEABLE_BLOCKS"),
+    FORCEFIELD("TIS|Manual|Updateable Blocks|Forcefield", "UPDATEABLE_BLOCKS"),
+    SIEGE("TIS|Manual|Updateable Blocks|Siege Mode", "UPDATEABLE_BLOCKS"),
+    WEATHER("TIS|Manual|Updateable Blocks|Weather GUI", "UPDATEABLE_BLOCKS"),
+    UPDATEABLE_ZERO("TIS|Manual|Updateable Blocks|Zero Transmat", "UPDATEABLE_BLOCKS"),
+    BEACON("TIS|Manual|Updateable Blocks|Beacon", "UPDATEABLE_BLOCKS"),
+    DISPENSER("TIS|Manual|Updateable Blocks|Custard Dispenser", "UPDATEABLE_BLOCKS"),
+    GENERATOR("TIS|Manual|Updateable Blocks|Sonic Generator", "UPDATEABLE_BLOCKS"),
+    DIRECTION("TIS|Manual|Updateable Blocks|Direction item frame", "UPDATEABLE_BLOCKS"),
+    FRAME("TIS|Manual|Updateable Blocks|Chameleon item frame", "UPDATEABLE_BLOCKS"),
+    MAP("TIS|Manual|Updateable Blocks|TARDIS Map item frame", "UPDATEABLE_BLOCKS"),
+    TIME_ROTOR("TIS|Manual|Updateable Blocks|Time Rotor item frame", "UPDATEABLE_BLOCKS"),
+    WASHING_MACHINE("TIS|Manual|Updateable Blocks|Washing Machine", "UPDATEABLE_BLOCKS"),
+    UNSORTED("TIS|Manual|Updateable Blocks|Unsorted Chest", "UPDATEABLE_BLOCKS"),
+    
     TARDIS_CONTROLS("TIS|Manual|TARDIS Controls", "MANUAL"),
+    
     FOOD_ACCESSORIES("TIS|Food & Accessories", "TIS"),
     CUSTARD("TIS|Food & Accessories|Custard", "FOOD_ACCESSORIES"),
     CUSTARD_INFO("TIS|Food & Accessories|Custard|Info", "CUSTARD"),
@@ -457,7 +512,10 @@ public enum TARDISInfoMenu {
     FOB_WATCH("TIS|Food & Accessories|Chameleon Arch Fob Watch", "FOOD_ACCESSORIES"),
     FOB_WATCH_INFO("TIS|Food & Accessories|Chameleon Arch Fob Watch|Info", "FOB_WATCH"),
     FOB_WATCH_RECIPE("TIS|Food & Accessories|Chameleon Arch Fob Watch|Recipe", "FOB_WATCH"),
-
+    PAPER_BAG("TIS|Food & Accessories|Paper Bag", "FOOD_ACCESSORIES"),
+    PAPER_BAG_INFO("TIS|Food & Accessories|Paper Bag|Info", "PAPER_BAG"),
+    PAPER_BAG_RECIPE("TIS|Food & Accessories|Paper Bag|Recipe", "PAPER_BAG"),
+    
     DARK_STAR_ALLOY("TIS|Planets|Gallifrey|Gallifrey Items|Dark Star Alloy", "GALLIFREY_ITEMS"),
 
     DALEKANIUM("TIS|Dalekanium", ""),
@@ -557,6 +615,79 @@ public enum TARDISInfoMenu {
     ACID_BATTERY_INFO("TIS|Planets|Skaro|Items|Acid Battery|Info", "ACID_BATTERY"),
     ACID_BATTERY_RECIPE("TIS|Planets|Skaro|Items|Acid Battery|Recipe", "ACID_BATTERY"),
 
+    TIME_ROTORS("TIS|Time Rotors", ""),
+    TIME_ENGINE("TIS|Time Rotors|Time Engine", "TIME_ROTORS"),
+    TIME_ENGINE_INFO("TIS|Time Rotors|Time Engine|Info", "TIME_ENGINE"),
+    TIME_ENGINE_RECIPE("TIS|Time Rotors|Time Engine|Recipe", "TIME_ENGINE"),
+    TIME_ROTOR_DELTA("TIS|Time Rotors|Delta", "TIME_ROTORS"),
+    TIME_ROTOR_DELTA_INFO("TIS|Time Rotors|Delta|Info", "TIME_ROTOR_DELTA"),
+    TIME_ROTOR_DELTA_RECIPE("TIS|Time Rotors|Delta|Recipe", "TIME_ROTOR_DELTA"),
+    TIME_ROTOR_EARLY("TIS|Time Rotors|Early", "TIME_ROTORS"),
+    TIME_ROTOR_EARLY_INFO("TIS|Time Rotors|Early|Info", "TIME_ROTOR_EARLY"),
+    TIME_ROTOR_EARLY_RECIPE("TIS|Time Rotors|Early|Recipe", "TIME_ROTOR_EARLY"),
+    TIME_ROTOR_ELEVENTH("TIS|Time Rotors|Eleventh", "TIME_ROTORS"),
+    TIME_ROTOR_ELEVENTH_INFO("TIS|Time Rotors|Eleventh|Info", "TIME_ROTOR_ELEVENTH"),
+    TIME_ROTOR_ELEVENTH_RECIPE("TIS|Time Rotors|Eleventh|Recipe", "TIME_ROTOR_ELEVENTH"),
+    TIME_ROTOR_ENGINE("TIS|Time Rotors|Engine", "TIME_ROTORS"),
+    TIME_ROTOR_ENGINE_INFO("TIS|Time Rotors|Engine|Info", "TIME_ROTOR_ENGINE"),
+    TIME_ROTOR_ENGINE_RECIPE("TIS|Time Rotors|Engine|Recipe", "TIME_ROTOR_ENGINE"),
+    TIME_ROTOR_HOSPITAL("TIS|Time Rotors|Hospital", "TIME_ROTORS"),
+    TIME_ROTOR_HOSPITAL_INFO("TIS|Time Rotors|Hospital|Info", "TIME_ROTOR_HOSPITAL"),
+    TIME_ROTOR_HOSPITAL_RECIPE("TIS|Time Rotors|Hospital|Recipe", "TIME_ROTOR_HOSPITAL"),
+    TIME_ROTOR_TENTH("TIS|Time Rotors|Tenth", "TIME_ROTORS"),
+    TIME_ROTOR_TENTH_INFO("TIS|Time Rotors|Tenth|Info", "TIME_ROTOR_TENTH"),
+    TIME_ROTOR_TENTH_RECIPE("TIS|Time Rotors|Tenth|Recipe", "TIME_ROTOR_TENTH"),
+    TIME_ROTOR_TWELFTH("TIS|Time Rotors|Twelfth", "TIME_ROTORS"),
+    TIME_ROTOR_TWELFTH_INFO("TIS|Time Rotors|Twelfth|Info", "TIME_ROTOR_TWELFTH"),
+    TIME_ROTOR_TWELFTH_RECIPE("TIS|Time Rotors|Twelfth|Recipe", "TIME_ROTOR_TWELFTH"),
+
+    BLOCKS("TIS|Blocks", ""),
+    BLUE_BOX("TIS|Blocks|Blue Box", "BLOCKS"),
+    BLUE_BOX_INFO("TIS|Blocks|Blue Box|Info", "BLUE_BOX"),
+    BLUE_BOX_RECIPE("TIS|Blocks|Blue Box|Recipe", "BLUE_BOX"),
+    COG("TIS|Blocks|Cog", "BLOCKS"),
+    COG_INFO("TIS|Blocks|Cog|Info", "COG"),
+    COG_RECIPE("TIS|Blocks|Cog|Recipe", "COG"),
+    GROW("TIS|Blocks|Grow", "BLOCKS"),
+    GROW_INFO("TIS|Blocks|Grow|Info", "GROW"),
+    GROW_RECIPE("TIS|Blocks|Grow|Recipe", "GROW"),
+    HEXAGON("TIS|Blocks|Hexagon", "BLOCKS"),
+    HEXAGON_INFO("TIS|Blocks|Hexagon|Info", "HEXAGON"),
+    HEXAGON_RECIPE("TIS|Blocks|Hexagon|Recipe", "HEXAGON"),
+    ROUNDEL("TIS|Blocks|Roundel", "BLOCKS"),
+    ROUNDEL_INFO("TIS|Blocks|Roundel|Info", "ROUNDEL"),
+    ROUNDEL_RECIPE("TIS|Blocks|Roundel|Recipe", "ROUNDEL"),
+    ROUNDEL_OFFSET("TIS|Blocks|Offset Roundel", "BLOCKS"),
+    ROUNDEL_OFFSET_INFO("TIS|Blocks|Offset Roundel|Info", "ROUNDEL_OFFSET"),
+    ROUNDEL_OFFSET_RECIPE("TIS|Blocks|Offset Roundel|Recipe", "ROUNDEL_OFFSET"),
+    SIEGE_CUBE("TIS|Blocks|Siege Cube", "BLOCKS"),
+    SIEGE_CUBE_INFO("TIS|Blocks|Siege Cube|Info", "SIEGE_CUBE"),
+    SIEGE_CUBE_RECIPE("TIS|Blocks|Siege Cube|Recipe", "SIEGE_CUBE"),
+    THE_MOMENT("TIS|Blocks|The Moment", "BLOCKS"),
+    THE_MOMENT_INFO("TIS|Blocks|The Moment|Info", "THE_MOMENT"),
+    THE_MOMENT_RECIPE("TIS|Blocks|The Moment|Recipe", "THE_MOMENT"),
+    TARDIS_CONSOLE("TIS|Blocks|TARDIS Console", "BLOCKS"),
+    TARDIS_CONSOLE_INFO("TIS|Blocks|TARDIS Console|Info", "TARDIS_CONSOLE"),
+    TARDIS_CONSOLE_RECIPE("TIS|Blocks|TARDIS Console|Recipe", "TARDIS_CONSOLE"),
+    LIGHT_CLASSIC("TIS|Blocks|Classic Light", "BLOCKS"),
+    LIGHT_CLASSIC_INFO("TIS|Blocks|Classic Light|Info", "LIGHT_CLASSIC"),
+    LIGHT_CLASSIC_OFFSET("TIS|Blocks|Offest Classic Light", "BLOCKS"),
+    LIGHT_CLASSIC_OFFSET_INFO("TIS|Blocks|Offest Classic Light|Info", "LIGHT_CLASSIC_OFFSET"),
+    LIGHT_CLASSIC_OFFSET_RECIPE("TIS|Blocks|Offest Classic Light|Recipe", "LIGHT_CLASSIC_OFFSET"),
+    LIGHT_CLASSIC_RECIPE("TIS|Blocks|Classic Light|Recipe", "LIGHT_CLASSIC"),
+    LIGHT_ELEVENTH("TIS|Blocks|Eleventh Light", "BLOCKS"),
+    LIGHT_ELEVENTH_INFO("TIS|Blocks|Eleventh Light|Info", "LIGHT_ELEVENTH"),
+    LIGHT_ELEVENTH_RECIPE("TIS|Blocks|Eleventh Light|Recipe", "LIGHT_ELEVENTH"),
+    LIGHT_TENTH("TIS|Blocks|Tenth Light", "BLOCKS"),
+    LIGHT_TENTH_INFO("TIS|Blocks|Tenth Light|Info", "LIGHT_TENTH"),
+    LIGHT_TENTH_RECIPE("TIS|Blocks|Tenth Light|Recipe", "LIGHT_TENTH"),
+    LIGHT_THIRTEENTH("TIS|Blocks|Thirteenth Light", "BLOCKS"),
+    LIGHT_THIRTEENTH_INFO("TIS|Blocks|Thirteenth Light|Info", "LIGHT_THIRTEENTH"),
+    LIGHT_THIRTEENTH_RECIPE("TIS|Blocks|Thirteenth Light|Recipe", "LIGHT_THIRTEENTH"),
+    LIGHT_TWELFTH("TIS|Blocks|Twelfth Light", "BLOCKS"),
+    LIGHT_TWELFTH_INFO("TIS|Blocks|Twelfth Light|Info", "LIGHT_TWELFTH"),
+    LIGHT_TWELFTH_RECIPE("TIS|Blocks|Twelfth Light|Recipe", "LIGHT_TWELFTH"),
+
     MONSTERS("TIS|Monsters", "MONSTERS"),
     ANGEL_OF_LIBERTY("TIS|Monsters|Angel of Liberty", "MONSTERS"),
     CLAWRANTULAR("TIS|Monsters|Clawrantular", "MONSTERS"),
@@ -599,11 +730,11 @@ public enum TARDISInfoMenu {
     WEEPING_ANGEL("TIS|Monsters|Weeping Angel", "MONSTERS"),
     ZYGON("TIS|Monsters|Zygon", "MONSTERS");
 
-    private final String name;
+    private final String crumbs;
     private final String parent;
 
-    TARDISInfoMenu(String name, String parent) {
-        this.name = name;
+    TARDISInfoMenu(String crumbs, String parent) {
+        this.crumbs = crumbs;
         this.parent = parent;
     }
 
@@ -617,7 +748,7 @@ public enum TARDISInfoMenu {
         List<String> children = new ArrayList<>();
         for (TARDISInfoMenu tim : values()) {
             if (tim.getParent().equals(parent)) {
-                String[] crumbs = tim.getName().split("[|]");
+                String[] crumbs = tim.getCrumbs().split("[|]");
                 children.add(crumbs[crumbs.length - 1]);
             }
         }
@@ -629,8 +760,8 @@ public enum TARDISInfoMenu {
      *
      * @return name of this TARDISInfoMenu
      */
-    public String getName() {
-        return name;
+    public String getCrumbs() {
+        return crumbs;
     }
 
     /**
@@ -645,7 +776,7 @@ public enum TARDISInfoMenu {
     public boolean isConsoleBlock() {
         switch (this) {
             case ARS, CONSOLE_ARS, ADVANCED, STORAGE, ARTRON, BACKDOOR, BUTTON, CHAMELEON, CONDENSER,
-                 DOOR, HANDBRAKE, INFO, KEYBOARD, TOGGLE, LIGHT, SAVE_SIGN, SCANNER, TERMINAL,
+                 DOOR, HANDBRAKE, INFO, KEYBOARD, TOGGLE, LIGHT, SAVE_SIGN, SCANNER, TERMINAL, CUSTARD_CREAM_DISPENSER,
                  TEMPORAL, WORLD_REPEATER, X_REPEATER, Y_REPEATER, Z_REPEATER, EXTERIOR_LAMP_LEVEL_SWITCH,
                  INTERIOR_LIGHT_LEVEL_SWITCH, CHARGING_SENSOR, FLIGHT_SENSOR, HANDBRAKE_SENSOR,
                  MALFUNCTION_SENSOR, POWER_SENSOR, TARDIS_MONITOR, MONITOR_FRAME, RELATIVITY_DIFFERENTIATOR -> {
@@ -659,10 +790,12 @@ public enum TARDISInfoMenu {
 
     public boolean isUpdateable() {
         switch (this) {
-            case CREEPER, EPS, UPDATEABLE_FARM, UPDATEABLE_RAIL, UPDATEABLE_STABLE, UPDATEABLE_STALL,
-                 UPDATEABLE_ALLAY, UPDATEABLE_BAMBOO, UPDATEABLE_BIRDCAGE, UPDATEABLE_FUEL, UPDATEABLE_HUTCH,
-                 UPDATEABLE_IGLOO, UPDATEABLE_IISTUBIL, UPDATEABLE_LAVA, UPDATEABLE_PEN, UPDATEABLE_SMELT,
-                 UPDATEABLE_VAULT, UPDATEABLE_VILLAGE -> {
+            case CREEPER, EPS, UPDATEABLE_FARM, UPDATEABLE_RAIL, UPDATEABLE_STABLE, UPDATEABLE_STALL, UPDATEABLE_ALLAY,
+                 UPDATEABLE_BAMBOO, UPDATEABLE_BIRDCAGE, UPDATEABLE_FUEL, UPDATEABLE_HUTCH, UPDATEABLE_IGLOO,
+                 UPDATEABLE_IISTUBIL, UPDATEABLE_LAVA, UPDATEABLE_PEN, UPDATEABLE_SMELT, UPDATEABLE_VAULT,
+                 UPDATEABLE_VILLAGE, UPDATEABLE_HAPPY, UPDATEABLE_SULPHUR, UPDATEABLE_NAUTILUS, THROTTLE, TELEPATHIC,
+                 BACK, BELL, FLIGHT, FORCEFIELD, SIEGE, WEATHER, UPDATEABLE_ZERO, BEACON, DISPENSER, GENERATOR,
+                 DIRECTION, FRAME, MAP, TIME_ROTOR, WASHING_MACHINE, UNSORTED -> {
                 return true;
             }
             default -> {
@@ -675,7 +808,7 @@ public enum TARDISInfoMenu {
         switch (this) {
             case KEY, SONIC_SCREWDRIVER, LOCATOR, STATTENHEIM_REMOTE, BIOME_READER, REMOTE_KEY, ARTRON_CAPACITOR,
                  ARTRON_STORAGE_CELL, HAZANDRA, ARTRON_FURNACE, PERCEPTION_FILTER, SONIC_GENERATOR, SONIC_BLASTER,
-                 VORTEX_MANIPULATOR, HANDLES -> {
+                 VORTEX_MANIPULATOR, HANDLES, SCHEMATIC_WAND, BLASTER_BATTERY -> {
                 return true;
             }
             default -> {
@@ -687,7 +820,7 @@ public enum TARDISInfoMenu {
     public boolean isSonicUpgrade() {
         switch (this) {
             case SONIC_STANDARD, SONIC_BIO, SONIC_REDSTONE, SONIC_DIAMOND, SONIC_EMERALD, SONIC_ADMIN, SONIC_PAINTER,
-                 SONIC_BRUSH, SONIC_IGNITE, SONIC_KNOCKBACK, SONIC_PICKUP_ARROWS, SONIC_CONVERSION -> {
+                 SONIC_BRUSH, SONIC_IGNITE, SONIC_KNOCKBACK, SONIC_PICKUP_ARROWS, SONIC_CONVERSION, SONIC_CHARM -> {
                 return true;
             }
             default -> {
@@ -698,7 +831,7 @@ public enum TARDISInfoMenu {
 
     public boolean isSonicComponent() {
         switch (this) {
-            case BIO_SCANNER_CIRCUIT, BRUSH_CIRCUIT, CONVERSION_CIRCUIT, DIAMOND_DISRUPTOR_CIRCUIT,
+            case BIO_SCANNER_CIRCUIT, BRUSH_CIRCUIT, CONVERSION_CIRCUIT, CHARM_CIRCUIT, DIAMOND_DISRUPTOR_CIRCUIT,
                  EMERALD_ENVIRONMENT_CIRCUIT, IGNITE_CIRCUIT, KNOCKBACK_CIRCUIT, PAINTER_CIRCUIT, PERCEPTION_CIRCUIT,
                  PICKUP_ARROWS_CIRCUIT, REDSTONE_ACTIVATOR_CIRCUIT, SERVER_ADMIN_CIRCUIT, SONIC_OSCILLATOR -> {
                 return true;
@@ -713,7 +846,7 @@ public enum TARDISInfoMenu {
         switch (this) {
             case ARS_CIRCUIT, CHAMELEON_CIRCUIT, INPUT_CIRCUIT, INVISIBILITY_CIRCUIT, LOCATOR_CIRCUIT,
                  MATERIALISATION_CIRCUIT, MEMORY_CIRCUIT, RANDOMISER_CIRCUIT, SCANNER_CIRCUIT, STATTENHEIM_CIRCUIT,
-                 TEMPORAL_CIRCUIT, TRANSMAT_CIRCUIT -> {
+                 TELEPATHIC_CIRCUIT, TEMPORAL_CIRCUIT, TRANSMAT_CIRCUIT -> {
                 return true;
             }
             default -> {
@@ -776,7 +909,7 @@ public enum TARDISInfoMenu {
 
     public boolean isFood() {
         switch (this) {
-            case CUSTARD, FISH_FINGER, JAMMY_DODGER, JELLY_BABY, CUSTARD_CREAM -> {
+            case CUSTARD, FISH_FINGER, JAMMY_DODGER, JELLY_BABY, CUSTARD_CREAM, PAPER_BAG -> {
                 return true;
             }
             default -> {
@@ -846,9 +979,34 @@ public enum TARDISInfoMenu {
         }
     }
 
+    public boolean isBlock() {
+        switch (this) {
+            case THE_MOMENT, TARDIS_CONSOLE, BLUE_BOX, COG, GROW, HEXAGON, ROUNDEL,
+                 ROUNDEL_OFFSET, LIGHT_CLASSIC, LIGHT_CLASSIC_OFFSET, LIGHT_ELEVENTH, LIGHT_TENTH,
+                 LIGHT_THIRTEENTH, LIGHT_TWELFTH, SIEGE_CUBE -> {
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    public boolean isTimeRotor() {
+        switch (this) {
+            case TIME_ROTOR_EARLY, TIME_ENGINE, TIME_ROTOR_DELTA, TIME_ROTOR_ELEVENTH, TIME_ROTOR_ENGINE, 
+                 TIME_ROTOR_HOSPITAL, TIME_ROTOR_TENTH, TIME_ROTOR_TWELFTH -> {
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
     public boolean isInfoDirect() {
         switch (this) {
-            case REGENERATION_INFO, DALEKANIUM_INFO, EMERGENCY_TRANSMAT_PORTAL, KARN_ITEMS -> {
+            case REGENERATION_INFO, DALEKANIUM_INFO, EMERGENCY_TRANSMAT_PORTAL, KARN_ITEMS, CUSTARD_CREAM_DISPENSER -> {
                 return true;
             }
             default -> {

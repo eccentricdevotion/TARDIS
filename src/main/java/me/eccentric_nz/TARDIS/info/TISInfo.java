@@ -31,7 +31,7 @@ public class TISInfo {
     public void show(Player p, TARDISInfoMenu item) {
         TARDISDescription description = TARDISDescription.valueOf(item.toString());
         plugin.getMessenger().message(p, "---");
-        plugin.getMessenger().message(p, "[" + item.getName() + "]");
+        plugin.getMessenger().message(p, "[" + item.getCrumbs() + "]");
         plugin.getMessenger().messageWithColour(p, description.getDesc(), "#FFAA00");
         plugin.getMessenger().sendWikiLink(p, new WikiLink("View on the TARDIS wiki", description.getUrl()));
     }

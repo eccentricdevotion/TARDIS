@@ -49,7 +49,7 @@ public class TARDISRecipeInventory implements InventoryHolder {
         }
         this.plugin = plugin;
         this.category = category;
-        this.inventory = plugin.getServer().createInventory(this, 27, Component.text("TARDIS Recipes", NamedTextColor.DARK_RED));
+        this.inventory = plugin.getServer().createInventory(this, 36, Component.text("TARDIS Recipes", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }
 
@@ -59,7 +59,7 @@ public class TARDISRecipeInventory implements InventoryHolder {
     }
 
     private ItemStack[] getItemStack() {
-        ItemStack[] stack = new ItemStack[27];
+        ItemStack[] stack = new ItemStack[36];
         // back
         ItemStack back = ItemStack.of(Material.BOWL, 1);
         back.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Back"));
@@ -114,6 +114,8 @@ public class TARDISRecipeInventory implements InventoryHolder {
     }
 
     private boolean isShapeless(String s) {
-        return !s.equals("Blank Storage Disk") && !s.equals("Authorised Control Disk") && (s.contains("Jelly") || s.contains("Disk") || s.equals("Bowl of Custard") || s.equals("TARDIS Schematic Wand") || s.contains("Upgrade") || s.equals("Judoon Ammunition"));
+        return !s.equals("Blank Storage Disk") && !s.equals("Authorised Control Disk") && (s.contains("Jelly")
+                || s.contains("Disk") || s.equals("Bowl of Custard") || s.equals("TARDIS Schematic Wand")
+                || s.contains("Upgrade") || s.equals("Judoon Ammunition"));
     }
 }

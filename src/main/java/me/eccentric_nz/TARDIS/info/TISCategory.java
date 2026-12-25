@@ -35,6 +35,8 @@ public enum TISCategory {
     PLANETS("Visit planets from~the Whoniverse"),
     DALEKANIUM("Dalekanium tools,~weapons and armour"),
     REGENERATION("Time Lord~regeneration"),
+    BLOCKS("Custom~TARDIS blocks"),
+    TIME_ROTORS("Time Rotors"),
     MONSTERS("Monsters from~the Whoniverse");
 
     private final String name;
