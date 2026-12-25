@@ -1919,10 +1919,10 @@ commands:
       permission: tardis.help
       usage: /<command> recipe [creative|construct|compound|reduce|product|lab]
   tardisinfo:
-    description: Internal command used by the TARDIS Information System.
+    description: Open the TARDIS Information System.
     permission: tardis.help
     permission-message: You don't have the permission <permission> to use this command
-    usage: /<command> [letter]
+    usage: /<command>
   tardisweather:
     aliases: tweather
     description: Change the weather in the world the player is in (or where their TARDIS is if they are inside it).
