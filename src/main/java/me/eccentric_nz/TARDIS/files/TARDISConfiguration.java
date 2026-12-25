@@ -217,6 +217,7 @@ public class TARDISConfiguration {
         integerOptions.put("mapping.update_period", 30);
         integerOptions.put("mapping.updates_per_tick", 10);
         integerOptions.put("police_box.rebuild_cooldown", 10000);
+        integerOptions.put("police_box.view_interior.outward_distance", 48);
         integerOptions.put("preferences.hads_damage", 10);
         integerOptions.put("preferences.hads_distance", 10);
         integerOptions.put("preferences.heal_speed", 200);

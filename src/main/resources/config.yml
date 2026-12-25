@@ -74,6 +74,7 @@ police_box:
     enabled: false
     type: maps
     use_console_size: false
+    outward_distance: 48
   materialise: true
   materialisation_style: PHASE
   sign_colour: WHITE

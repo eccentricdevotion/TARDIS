@@ -28,12 +28,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Opens and closes the two-way views between TARDIS exteriors and interiors.
+ * Opens and closes the two way views between TARDIS exteriors and interiors.
  */
 public class PortalManager implements Listener {
 
     private final TARDIS plugin;
-    private final Map<Integer, List<PortalView>> open = new HashMap<>();
+    private final Map<Integer, PortalView> inward = new HashMap<>();
+    private final Map<Integer, PortalView> outward = new HashMap<>();
     private int runs;
 
     public PortalManager(TARDIS plugin) {
@@ -41,51 +42,84 @@ public class PortalManager implements Listener {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
             boolean refresh = ++runs % 10 == 0; // once a second
-            open.values().forEach(views -> views.forEach(v -> v.tick(refresh)));
+            inward.values().forEach(v -> v.tick(refresh));
+            outward.values().forEach(v -> v.tick(refresh));
         }, 1L, 2L);
     }
 
     /**
-     * Call when the TARDIS door is opened
+     * Call when the exterior door is opened: players outside can see in
      */
-    public void open(int id, CastData data) {
-        close(id);
-        BlockFace exteriorInto = switch (data.direction()) {
+    public void openInward(int id, CastData data) {
+        int depth = plugin.getConfig().getBoolean("police_box.view_interior.use_console_size")
+                ? data.consoleSize().getCastDistance() : 16;
+        replace(inward, id, new PortalView(plugin, exterior(data), interior(data), depth, 8, -2, 7, Material.BLACK_CONCRETE, data.rotor()));
+    }
+
+    /**
+     * Call when the interior door is opened: players inside can see out
+     */
+    public void openOutward(int id, CastData data) {
+        int depth = Math.clamp(plugin.getConfig().getInt("police_box.view_interior.outward_distance", 48), 8, 96);
+        replace(outward, id, new PortalView(plugin, interior(data), beyondDoor(exterior(data)), depth, depth / 2, -depth / 4, depth / 3,
+                Material.LIGHT_BLUE_CONCRETE, null));
+    }
+
+    public void closeInward(int id) {
+        replace(inward, id, null);
+    }
+
+    public void closeOutward(int id) {
+        replace(outward, id, null);
+    }
+
+    /**
+     * Close both views, e.g. when the TARDIS dematerialises
+     */
+    public void close(int id) {
+        closeInward(id);
+        closeOutward(id);
+    }
+
+    private void replace(Map<Integer, PortalView> views, int id, PortalView view) {
+        PortalView old = view == null ? views.remove(id) : views.put(id, view);
+        if (old != null) {
+            old.close();
+        }
+    }
+
+    private PortalSide exterior(CastData data) {
+        BlockFace into = switch (data.direction()) {
             case NORTH -> BlockFace.NORTH;
             case EAST -> BlockFace.EAST;
             case WEST -> BlockFace.WEST;
             default -> BlockFace.SOUTH;
         };
-        PortalSide exterior = PortalSide.of(data.exterior(), exteriorInto);
-        // interiors are entered heading south, so you leave heading north
-        PortalSide interior = PortalSide.of(data.interior(), BlockFace.NORTH);
-        int depth = plugin.getConfig().getBoolean("policebox.view_interior.use_console_size")
-                ? data.consoleSize().getCastDistance() : 16;
-        open.put(id, List.of(
-                new PortalView(plugin, exterior, interior, depth, Material.BLACK_CONCRETE, data.rotor()),
-                new PortalView(plugin, interior, exterior, depth, Material.LIGHT_BLUE_CONCRETE, null)
-        ));
+        return PortalSide.of(data.exterior(), into);
     }
 
-    /**
-     * Call when the door is closed, or the TARDIS dematerialises
-     */
-    public void close(int id) {
-        List<PortalView> views = open.remove(id);
-        if (views != null) {
-            views.forEach(PortalView::close);
-        }
+    /** Start the view one block further out, so the exterior door isn't included */
+    private PortalSide beyondDoor(PortalSide side) {
+        BlockFace into = side.into();
+        return new PortalSide(side.world(), side.x() - into.getModX(), side.y(), side.z() - into.getModZ(), into);
+    }
+
+    private PortalSide interior(CastData data) {
+        // interiors are entered heading south, so you leave heading north
+        return PortalSide.of(data.interior(), BlockFace.NORTH);
     }
 
     /**
      * Call from onDisable()
      */
     public void shutdown() {
-        List.copyOf(open.keySet()).forEach(this::close);
+        List.copyOf(inward.keySet()).forEach(this::closeInward);
+        List.copyOf(outward.keySet()).forEach(this::closeOutward);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        open.values().forEach(views -> views.forEach(v -> v.forget(event.getPlayer().getUniqueId())));
+        inward.values().forEach(v -> v.forget(event.getPlayer().getUniqueId()));
+        outward.values().forEach(v -> v.forget(event.getPlayer().getUniqueId()));
     }
 }

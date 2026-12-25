@@ -24,12 +24,11 @@ import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.structure.StructureRotation;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.ItemFrame;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -40,37 +39,47 @@ import java.util.*;
  */
 public class PortalView {
 
-    // view volume, relative to the door
-    private static final int RADIUS = 8;
-    private static final int MIN_Y = -2;
-    private static final int MAX_Y = 7;
+    // most blocks to read per tick, to avoid lag spikes with long view distances
+    private static final int BUDGET = 5000;
     // how close to the door you must be to see through it
     private static final double RANGE = 16;
-    // door opening, increase MARGIN if fake blocks peek around the frame
+    // door opening, decrease MARGIN if fake blocks peek around the frame
     private static final double HALF_WIDTH = 0.5;
     private static final double HEIGHT = 2.0;
-    private static final double MARGIN = 0.02;
+    private static final double MARGIN = 0.01;
 
     private final Plugin plugin;
     private final PortalSide from;
     private final PortalSide to;
     private final int depth;
+    // view volume, relative to the door
+    private final int radius;
+    private final int minY;
+    private final int maxY;
+    private List<Cell> next = new ArrayList<>();
+    private int index;
+    private boolean scanned;
+    private final Map<UUID, Location> lastEye = new HashMap<>();
     private final BlockData backdrop;
     private final UUID rotor;
-    private final List<Cell> cells = new ArrayList<>();
+    private List<Cell> cells = new ArrayList<>();
     private final Map<UUID, Map<BlockPosition, BlockData>> sent = new HashMap<>();
     private final Set<Long> tickets = new HashSet<>();
     private ItemDisplay rotorDisplay;
+    // real entities behind the door, and the ones we have hidden from each viewer
+    private Collection<Entity> behind = List.of();
+    private final Map<UUID, Set<Entity>> hidden = new HashMap<>();
     private int rotorR, rotorH, rotorD;
 
-    private record Cell(int r, int h, int d, BlockPosition pos, BlockData data) {
-    }
-
-    public PortalView(Plugin plugin, PortalSide from, PortalSide to, int depth, Material backdrop, UUID rotor) {
+    public PortalView(Plugin plugin, PortalSide from, PortalSide to, int depth, int radius, int minY, int maxY,
+                      Material backdrop, UUID rotor) {
         this.plugin = plugin;
         this.from = from;
         this.to = to;
         this.depth = depth;
+        this.radius = radius;
+        this.minY = minY;
+        this.maxY = maxY;
         this.backdrop = backdrop == null ? null : backdrop.createBlockData();
         this.rotor = rotor;
     }
@@ -90,8 +99,12 @@ public class PortalView {
             release();
             return;
         }
-        if (refresh || cells.isEmpty()) {
+        // carry on with the current pass, or start a new one
+        if (refresh || index > 0 || !scanned) {
             read();
+        }
+        if (refresh || !scanned) {
+            findEntities();
         }
         viewers.forEach(p -> update(p, refresh));
     }
@@ -103,6 +116,8 @@ public class PortalView {
 
     public void forget(UUID uuid) {
         sent.remove(uuid);
+        lastEye.remove(uuid);
+        hidden.remove(uuid);
     }
 
     private double eyeDistance(Location eye) {
@@ -121,43 +136,56 @@ public class PortalView {
         return e > 0.4 && e < RANGE && Math.abs(eyeSideways(eye)) < RANGE && Math.abs(eye.getY() - from.y()) < RANGE;
     }
 
-    /**
-     * Read the far side, keeping only blocks that differ from what is really behind the door
-     */
+    /** Read some of the far side, keeping only blocks that differ from what is really behind the door */
     private void read() {
         hold();
-        cells.clear();
         BlockFace in = from.into();
         BlockFace right = PortalSide.rightOf(in);
         BlockFace out = to.into().getOppositeFace();
         BlockFace farRight = PortalSide.rightOf(out);
         StructureRotation rotation = rotation(out, in);
         World world = from.world();
-        for (int d = 1; d <= depth; d++) {
-            for (int r = -RADIUS; r <= RADIUS; r++) {
-                for (int h = MIN_Y; h <= MAX_Y; h++) {
-                    int y = from.y() + h;
-                    if (y < world.getMinHeight() || y >= world.getMaxHeight()) {
-                        continue;
-                    }
-                    // getBlockData() returns a copy, so it is safe to rotate
-                    BlockData data = to.world().getBlockData(
-                            to.x() + out.getModX() * d + farRight.getModX() * r,
-                            to.y() + h,
-                            to.z() + out.getModZ() * d + farRight.getModZ() * r);
-                    data.rotate(rotation);
-                    // close off the edges so the real world doesn't show through
-                    boolean edge = d == depth || Math.abs(r) == RADIUS || h == MIN_Y || h == MAX_Y;
-                    if (backdrop != null && edge && data.getMaterial().isAir()) {
-                        data = backdrop;
-                    }
-                    int x = from.x() + in.getModX() * d + right.getModX() * r;
-                    int z = from.z() + in.getModZ() * d + right.getModZ() * r;
-                    if (!data.equals(world.getBlockData(x, y, z))) {
-                        cells.add(new Cell(r, h, d, Position.block(x, y, z), data));
-                    }
+        int width = radius * 2 + 1;
+        int height = maxY - minY + 1;
+        int total = depth * width * height;
+        // nearest blocks are read first
+        for (int count = 0; count < BUDGET && index < total; count++, index++) {
+            int d = index / (width * height) + 1;
+            int r = (index / height) % width - radius;
+            int h = index % height + minY;
+            int y = from.y() + h;
+            int farY = to.y() + h;
+            if (y < world.getMinHeight() || y >= world.getMaxHeight()
+                    || farY < to.world().getMinHeight() || farY >= to.world().getMaxHeight()) {
+                continue;
+            }
+            // getBlockData() returns a copy, so it is safe to rotate
+            BlockData data = to.world().getBlockData(
+                    to.x() + out.getModX() * d + farRight.getModX() * r,
+                    farY,
+                    to.z() + out.getModZ() * d + farRight.getModZ() * r);
+            data.rotate(rotation);
+            // close off the edges so the real world doesn't show through
+            boolean edge = d == depth || Math.abs(r) == radius || h == minY || h == maxY;
+            if (backdrop != null && edge && data.getMaterial().isAir()) {
+                data = backdrop;
+            }
+            int x = from.x() + in.getModX() * d + right.getModX() * r;
+            int z = from.z() + in.getModZ() * d + right.getModZ() * r;
+            if (!data.equals(world.getBlockData(x, y, z))) {
+                Cell cell = new Cell(r, h, d, Position.block(x, y, z), data);
+                next.add(cell);
+                // on the first pass, show blocks as soon as they are read
+                if (!scanned) {
+                    cells.add(cell);
                 }
             }
+        }
+        if (index >= total) {
+            cells = next;
+            next = new ArrayList<>();
+            index = 0;
+            scanned = true;
         }
         readRotor(out, farRight);
     }
@@ -172,9 +200,7 @@ public class PortalView {
         };
     }
 
-    /**
-     * Is any part of this block visible through the door opening?
-     */
+    /** Is any part of this block visible through the door opening? */
     private boolean visible(double e, double u, double v, int r, int h, int d) {
         double near = e / (e + d - 1);
         double far = e / (e + d);
@@ -190,6 +216,11 @@ public class PortalView {
 
     private void update(Player player, boolean resend) {
         Location eye = player.getEyeLocation();
+        // nothing to do if they haven't moved
+        if (!resend && eye.equals(lastEye.get(player.getUniqueId()))) {
+            return;
+        }
+        lastEye.put(player.getUniqueId(), eye);
         double e = eyeDistance(eye);
         double u = eyeSideways(eye);
         double v = eye.getY() - from.y();
@@ -216,6 +247,7 @@ public class PortalView {
             player.sendMultiBlockChange(changes);
         }
         sent.put(player.getUniqueId(), wanted);
+        hideEntities(player, e, u, v);
         if (rotorDisplay != null) {
             if (visible(e, u, v, rotorR, rotorH, rotorD)) {
                 player.showEntity(plugin, rotorDisplay);
@@ -231,7 +263,13 @@ public class PortalView {
 
     private void clear(UUID uuid) {
         Map<BlockPosition, BlockData> previous = sent.remove(uuid);
+        lastEye.remove(uuid);
         Player player = plugin.getServer().getPlayer(uuid);
+        // hidden entities stay hidden until shown again, even after changing world
+        Set<Entity> mine = hidden.remove(uuid);
+        if (player != null && mine != null) {
+            mine.forEach(entity -> player.showEntity(plugin, entity));
+        }
         // if they've changed world the client has already dropped the fake blocks
         if (previous == null || player == null || !player.getWorld().equals(from.world())) {
             return;
@@ -244,6 +282,66 @@ public class PortalView {
         if (rotorDisplay != null) {
             player.hideEntity(plugin, rotorDisplay);
         }
+    }
+
+    private void findEntities() {
+        BlockFace in = from.into();
+        BlockFace right = PortalSide.rightOf(in);
+        Vector door = new Vector(from.x() + 0.5, from.y(), from.z() + 0.5);
+        Vector a = door.clone().add(in.getDirection()).add(right.getDirection().multiply(-radius)).add(new Vector(0, minY, 0));
+        Vector b = door.clone().add(in.getDirection().multiply(depth)).add(right.getDirection().multiply(radius)).add(new Vector(0, maxY + 1, 0));
+        // skip players, and entities that are only shown to certain players (like our rotor)
+        behind = from.world().getNearbyEntities(BoundingBox.of(a, b).expand(1),
+                entity -> !(entity instanceof Player) && entity.isVisibleByDefault());
+    }
+
+    private void hideEntities(Player player, double e, double u, double v) {
+        Set<Entity> mine = hidden.computeIfAbsent(player.getUniqueId(), k -> new HashSet<>());
+        Set<Entity> wanted = new HashSet<>();
+        for (Entity entity : behind) {
+            // only hide what they can currently see, so we never reveal something hidden elsewhere
+            if (entity.isValid() && visible(e, u, v, entity) && (mine.contains(entity) || player.canSee(entity))) {
+                wanted.add(entity);
+            }
+        }
+        wanted.forEach(entity -> {
+            if (!mine.contains(entity)) {
+                player.hideEntity(plugin, entity);
+            }
+        });
+        mine.forEach(entity -> {
+            if (!wanted.contains(entity)) {
+                player.showEntity(plugin, entity);
+            }
+        });
+        hidden.put(player.getUniqueId(), wanted);
+    }
+
+    /** Is any part of this entity visible through the door opening? */
+    private boolean visible(double e, double u, double v, Entity entity) {
+        BoundingBox box = entity.getBoundingBox();
+        if (entity instanceof Display) {
+            box.expand(0.5); // display entities have no size
+        }
+        BlockFace in = from.into();
+        BlockFace right = PortalSide.rightOf(in);
+        double x1 = box.getMinX() - from.x() - 0.5;
+        double x2 = box.getMaxX() - from.x() - 0.5;
+        double z1 = box.getMinZ() - from.z() - 0.5;
+        double z2 = box.getMaxZ() - from.z() - 0.5;
+        double d1 = x1 * in.getModX() + z1 * in.getModZ() - 0.5;
+        double d2 = x2 * in.getModX() + z2 * in.getModZ() - 0.5;
+        double r1 = x1 * right.getModX() + z1 * right.getModZ();
+        double r2 = x2 * right.getModX() + z2 * right.getModZ();
+        double dMin = Math.max(0, Math.min(d1, d2));
+        double dMax = Math.max(d1, d2);
+        if (dMax <= 0 || dMin > depth) {
+            return false;
+        }
+        double near = e / (e + dMin);
+        double far = e / (e + dMax);
+        return overlaps(u, Math.min(r1, r2), Math.max(r1, r2), near, far, -HALF_WIDTH + MARGIN, HALF_WIDTH - MARGIN)
+                && overlaps(v, box.getMinY() - from.y(), box.getMaxY() - from.y(), near, far, MARGIN, HEIGHT - MARGIN);
     }
 
     private void readRotor(BlockFace out, BlockFace farRight) {
@@ -260,7 +358,7 @@ public class PortalView {
         rotorD = dx * out.getModX() + dz * out.getModZ();
         rotorR = dx * farRight.getModX() + dz * farRight.getModZ();
         rotorH = l.getBlockY() - to.y();
-        if (rotorD < 1 || rotorD > depth || Math.abs(rotorR) > RADIUS) {
+        if (rotorD < 1 || rotorD > depth || Math.abs(rotorR) > radius) {
             return;
         }
         BlockFace in = from.into();
@@ -287,7 +385,7 @@ public class PortalView {
         BlockFace out = to.into().getOppositeFace();
         BlockFace right = PortalSide.rightOf(out);
         for (int d = 0; d <= depth; d++) {
-            for (int r = -RADIUS; r <= RADIUS; r++) {
+            for (int r = -radius; r <= radius; r++) {
                 int cx = (to.x() + out.getModX() * d + right.getModX() * r) >> 4;
                 int cz = (to.z() + out.getModZ() * d + right.getModZ() * r) >> 4;
                 // only remember tickets we added, so we don't remove anyone else's
@@ -301,7 +399,11 @@ public class PortalView {
     private void release() {
         tickets.forEach(k -> to.world().removePluginChunkTicket((int) (k >> 32), (int) k.longValue(), plugin));
         tickets.clear();
-        cells.clear();
+        cells = new ArrayList<>();
+        next = new ArrayList<>();
+        index = 0;
+        scanned = false;
+        behind = List.of();
         if (rotorDisplay != null) {
             rotorDisplay.remove();
             rotorDisplay = null;

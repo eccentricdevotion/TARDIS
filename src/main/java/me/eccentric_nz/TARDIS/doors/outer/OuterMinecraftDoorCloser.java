@@ -59,7 +59,7 @@ public class OuterMinecraftDoorCloser {
         // hide the interior if it is being cast
         if (plugin.getConfig().getBoolean("police_box.view_interior.enabled")) {
             if (plugin.getConfig().getString("police_box.view_interior.type").equalsIgnoreCase("packets")) {
-                plugin.getPortalManager().close(id);
+                plugin.getPortalManager().closeInward(id);
             } else {
                 // maps
                 HashMap<String, Object> where = new HashMap<>();

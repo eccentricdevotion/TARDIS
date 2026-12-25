@@ -17,11 +17,16 @@
 package me.eccentric_nz.TARDIS.doors.inner;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.database.data.Current;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetCurrentFromId;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetInnerDoorLocations;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetOuterPortal;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
+import me.eccentric_nz.TARDIS.enumeration.ConsoleSize;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
+import me.eccentric_nz.TARDIS.portal.CastData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Tag;
@@ -83,6 +88,12 @@ public class InnerMinecraftDoorOpener {
                     tp_out.setAbandoned(tardis.isAbandoned());
                     // create portal
                     plugin.getTrackerKeeper().getPortals().put(portal, tp_out);
+                    // show the exterior through the interior door
+                    if (plugin.getConfig().getBoolean("police_box.view_interior.enabled")
+                            && plugin.getConfig().getString("police_box.view_interior.type").equalsIgnoreCase("packets")
+                            && preset != null && !preset.usesArmourStand() && preset.hasDoor()) {
+                        openView(tardis, preset, id);
+                    }
                     // add movers
                     if (!plugin.getConfig().getBoolean("preferences.open_door_policy")) {
                         // always add the time lord of this TARDIS - as a companion may be opening the door
@@ -106,5 +117,21 @@ public class InnerMinecraftDoorOpener {
                 }
             }
         }
+    }
+
+    private void openView(Tardis tardis, ChameleonPreset preset, int id) {
+        ResultSetCurrentFromId rsc = new ResultSetCurrentFromId(plugin, id);
+        ResultSetInnerDoorLocations inner = new ResultSetInnerDoorLocations(plugin, id);
+        if (!rsc.resultSet() || !inner.resultSet()) {
+            return;
+        }
+        Current current = rsc.getCurrent();
+        Location exterior = current.location();
+        if (preset == ChameleonPreset.SWAMP) {
+            exterior.add(0.0d, 1.0d, 0.0d);
+        }
+        ConsoleSize consoleSize = tardis.getSchematic().getConsoleSize();
+        CastData castData = new CastData(inner.getDoorLocation(), exterior, current.direction(), tardis.getRotor(), consoleSize);
+        plugin.getPortalManager().openOutward(id, castData);
     }
 }

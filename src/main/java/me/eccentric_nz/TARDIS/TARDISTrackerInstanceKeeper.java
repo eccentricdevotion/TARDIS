@@ -28,7 +28,6 @@ import me.eccentric_nz.TARDIS.flight.FlightReturnData;
 import me.eccentric_nz.TARDIS.flight.RegulatorRunnable;
 import me.eccentric_nz.TARDIS.info.TISCategory;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
-import me.eccentric_nz.TARDIS.portal.CastData;
 import me.eccentric_nz.TARDIS.rooms.RoomData;
 import me.eccentric_nz.TARDIS.rooms.RoomSeedData;
 import me.eccentric_nz.TARDIS.siegemode.SiegeArea;
@@ -71,7 +70,6 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, Block> lazarus = new HashMap<>();
     private final HashMap<UUID, String> disguises = new HashMap<>();
     private final HashMap<UUID, BuildData> flightData = new HashMap<>();
-    private final HashMap<UUID, CastData> casters = new HashMap<>();
     private final HashMap<UUID, ComehereRequest> comehereRequests = new HashMap<>();
     private final HashMap<UUID, Double[]> gravity = new HashMap<>();
     private final HashMap<UUID, FlightReturnData> flyingReturnLocation = new HashMap<>();
@@ -164,15 +162,6 @@ public class TARDISTrackerInstanceKeeper {
     private final Set<UUID> zeroRoomOccupants = new HashSet<>();
     private String immortalityGate = "";
     private int task = -1;
-
-    /**
-     * Gets a map of uuids with open door portal locations.
-     *
-     * @return a map of uuids with locations
-     */
-    public HashMap<UUID, CastData> getCasters() {
-        return casters;
-    }
 
     /**
      * Gets a map of uuids with Blocks to restore for the open door portal

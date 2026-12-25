@@ -44,6 +44,8 @@ public class InnerMinecraftDoorCloser {
             closeable.setOpen(false);
             block.setBlockData(closeable, true);
         }
+        // stop showing the exterior
+        plugin.getPortalManager().closeOutward(id);
         HashMap<String, Object> where = new HashMap<>();
         where.put("tardis_id", id);
         ResultSetTardis rs = new ResultSetTardis(plugin, where, "", false);
