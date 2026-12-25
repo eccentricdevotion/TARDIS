@@ -71,8 +71,7 @@ public class PortalView {
     private final Map<UUID, Set<Entity>> hidden = new HashMap<>();
     private int rotorR, rotorH, rotorD;
 
-    public PortalView(Plugin plugin, PortalSide from, PortalSide to, int depth, int radius, int minY, int maxY,
-                      Material backdrop, UUID rotor) {
+    public PortalView(Plugin plugin, PortalSide from, PortalSide to, int depth, int radius, int minY, int maxY, Material backdrop, UUID rotor) {
         this.plugin = plugin;
         this.from = from;
         this.to = to;
@@ -136,7 +135,9 @@ public class PortalView {
         return e > 0.4 && e < RANGE && Math.abs(eyeSideways(eye)) < RANGE && Math.abs(eye.getY() - from.y()) < RANGE;
     }
 
-    /** Read some of the far side, keeping only blocks that differ from what is really behind the door */
+    /**
+     * Read some of the far side, keeping only blocks that differ from what is really behind the door
+     */
     private void read() {
         hold();
         BlockFace in = from.into();
@@ -155,8 +156,7 @@ public class PortalView {
             int h = index % height + minY;
             int y = from.y() + h;
             int farY = to.y() + h;
-            if (y < world.getMinHeight() || y >= world.getMaxHeight()
-                    || farY < to.world().getMinHeight() || farY >= to.world().getMaxHeight()) {
+            if (y < world.getMinHeight() || y >= world.getMaxHeight() || farY < to.world().getMinHeight() || farY >= to.world().getMaxHeight()) {
                 continue;
             }
             // getBlockData() returns a copy, so it is safe to rotate
@@ -200,7 +200,9 @@ public class PortalView {
         };
     }
 
-    /** Is any part of this block visible through the door opening? */
+    /**
+     * Is any part of this block visible through the door opening?
+     */
     private boolean visible(double e, double u, double v, int r, int h, int d) {
         double near = e / (e + d - 1);
         double far = e / (e + d);
@@ -291,8 +293,7 @@ public class PortalView {
         Vector a = door.clone().add(in.getDirection()).add(right.getDirection().multiply(-radius)).add(new Vector(0, minY, 0));
         Vector b = door.clone().add(in.getDirection().multiply(depth)).add(right.getDirection().multiply(radius)).add(new Vector(0, maxY + 1, 0));
         // skip players, and entities that are only shown to certain players (like our rotor)
-        behind = from.world().getNearbyEntities(BoundingBox.of(a, b).expand(1),
-                entity -> !(entity instanceof Player) && entity.isVisibleByDefault());
+        behind = from.world().getNearbyEntities(BoundingBox.of(a, b).expand(1), entity -> !(entity instanceof Player) && entity.isVisibleByDefault());
     }
 
     private void hideEntities(Player player, double e, double u, double v) {
@@ -317,7 +318,9 @@ public class PortalView {
         hidden.put(player.getUniqueId(), wanted);
     }
 
-    /** Is any part of this entity visible through the door opening? */
+    /**
+     * Is any part of this entity visible through the door opening?
+     */
     private boolean visible(double e, double u, double v, Entity entity) {
         BoundingBox box = entity.getBoundingBox();
         if (entity instanceof Display) {
@@ -373,8 +376,12 @@ public class PortalView {
             display.setItemStack(frame.getItem());
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             // lie flat, like an item in a floor mounted frame
-            display.setTransformation(new Transformation(new Vector3f(),
-                    new Quaternionf().rotationX((float) -Math.PI / 2), new Vector3f(0.5f), new Quaternionf()));
+            display.setTransformation(new Transformation(
+                    new Vector3f(),
+                    new Quaternionf().rotationX((float) -Math.PI / 2),
+                    new Vector3f(0.5f), new Quaternionf()
+                )
+            );
         });
     }
 

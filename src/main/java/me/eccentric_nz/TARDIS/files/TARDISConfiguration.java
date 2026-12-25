@@ -146,8 +146,8 @@ public class TARDISConfiguration {
         booleanOptions.put("police_box.load_shells", false);
         booleanOptions.put("police_box.keep_chunk_force_loaded", true);
         booleanOptions.put("police_box.use_nick", false);
-        booleanOptions.put("police_box.view_interior.enabled", false);
-        booleanOptions.put("police_box.view_interior.use_console_size", false);
+        booleanOptions.put("police_box.view_interior.enabled", true);
+        booleanOptions.put("police_box.view_interior.use_console_size", true);
         booleanOptions.put("preferences.add_server_link", true);
         booleanOptions.put("preferences.any_key", false);
         booleanOptions.put("preferences.clean", true);
@@ -257,7 +257,7 @@ public class TARDISConfiguration {
         stringOptions.put("police_box.default_preset", "FACTORY");
         stringOptions.put("police_box.materialisation_style", "PHASE");
         stringOptions.put("police_box.sign_colour", "WHITE");
-        stringOptions.put("police_box.view_interior.type", "maps");
+        stringOptions.put("police_box.view_interior.type", "packets");
         stringOptions.put("preferences.default_key", "eleventh");
         stringOptions.put("preferences.key", "GOLD_NUGGET");
         stringOptions.put("preferences.language", "en");

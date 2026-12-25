@@ -51,8 +51,7 @@ public class PortalManager implements Listener {
      * Call when the exterior door is opened: players outside can see in
      */
     public void openInward(int id, CastData data) {
-        int depth = plugin.getConfig().getBoolean("police_box.view_interior.use_console_size")
-                ? data.consoleSize().getCastDistance() : 16;
+        int depth = plugin.getConfig().getBoolean("police_box.view_interior.use_console_size") ? data.consoleSize().getCastDistance() : 16;
         replace(inward, id, new PortalView(plugin, exterior(data), interior(data), depth, 8, -2, 7, Material.BLACK_CONCRETE, data.rotor()));
     }
 
@@ -61,8 +60,7 @@ public class PortalManager implements Listener {
      */
     public void openOutward(int id, CastData data) {
         int depth = Math.clamp(plugin.getConfig().getInt("police_box.view_interior.outward_distance", 48), 8, 96);
-        replace(outward, id, new PortalView(plugin, interior(data), beyondDoor(exterior(data)), depth, depth / 2, -depth / 4, depth / 3,
-                Material.LIGHT_BLUE_CONCRETE, null));
+        replace(outward, id, new PortalView(plugin, interior(data), beyondDoor(exterior(data)), depth, depth / 2, -depth / 4, depth / 3, Material.LIGHT_BLUE_CONCRETE, null));
     }
 
     public void closeInward(int id) {

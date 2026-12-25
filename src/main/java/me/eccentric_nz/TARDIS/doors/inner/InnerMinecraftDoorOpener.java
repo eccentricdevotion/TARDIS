@@ -90,8 +90,8 @@ public class InnerMinecraftDoorOpener {
                     plugin.getTrackerKeeper().getPortals().put(portal, tp_out);
                     // show the exterior through the interior door
                     if (plugin.getConfig().getBoolean("police_box.view_interior.enabled")
-                            && plugin.getConfig().getString("police_box.view_interior.type").equalsIgnoreCase("packets")
-                            && preset != null && !preset.usesArmourStand() && preset.hasDoor()) {
+                            && plugin.getConfig().getString("police_box.view_interior.type", "packets").equalsIgnoreCase("packets")
+                            && !preset.usesArmourStand() && preset.hasDoor()) {
                         openView(tardis, preset, id);
                     }
                     // add movers
