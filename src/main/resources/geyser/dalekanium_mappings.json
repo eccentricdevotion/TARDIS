@@ -1,0 +1,321 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:raw_iron": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium",
+        "predicate": {
+          "value": "Dalekanium",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium"
+          }
+        },
+        "components": {
+          "minecraft:enchantment_glint_override": true
+        },
+        "model": "minecraft:raw_iron",
+        "type": "definition"
+      }
+    ],
+    "minecraft:raw_copper": [
+      {
+        "model": "minecraft:raw_copper",
+        "definitions": [
+          {
+            "bedrock_identifier": "tardis:item/dalekanium/boots",
+            "predicate": {
+              "value": "Dalekanium Boots",
+              "property": "custom_model_data",
+              "type": "match"
+            },
+            "bedrock_options": {
+              "icons": {
+                "default": "tardis.item_dalekanium_dalekanium_boots"
+              },
+              "protection_value": 3
+            },
+            "components": {
+              "minecraft:max_damage": 455,
+              "minecraft:enchantable": {
+                "value": 12
+              },
+              "minecraft:equippable": {
+                "slot": "feet",
+                "equip_sound": "minecraft:item.armor.equip_generic",
+                "asset_id": "tardis:dalekanium",
+                "allowed_entities": "minecraft:player",
+                "shearing_sound": "minecraft:item.shears.snip"
+              },
+              "minecraft:max_stack_size": 1
+            },
+            "type": "definition"
+          },
+          {
+            "bedrock_identifier": "tardis:item/dalekanium/chestplate",
+            "predicate": {
+              "value": "Dalekanium Chestplate",
+              "property": "custom_model_data",
+              "type": "match"
+            },
+            "bedrock_options": {
+              "icons": {
+                "default": "tardis.item_dalekanium_dalekanium_chestplate"
+              },
+              "protection_value": 3
+            },
+            "components": {
+              "minecraft:max_damage": 455,
+              "minecraft:enchantable": {
+                "value": 12
+              },
+              "minecraft:equippable": {
+                "slot": "feet",
+                "equip_sound": "minecraft:item.armor.equip_generic",
+                "asset_id": "tardis:dalekanium",
+                "allowed_entities": "minecraft:player",
+                "shearing_sound": "minecraft:item.shears.snip"
+              },
+              "minecraft:max_stack_size": 1
+            },
+            "type": "definition"
+          },
+          {
+            "bedrock_identifier": "tardis:item/dalekanium/helmet",
+            "predicate": {
+              "value": "Dalekanium Helmet",
+              "property": "custom_model_data",
+              "type": "match"
+            },
+            "bedrock_options": {
+              "icons": {
+                "default": "tardis.item_dalekanium_dalekanium_helmet"
+              },
+              "protection_value": 3
+            },
+            "components": {
+              "minecraft:max_damage": 455,
+              "minecraft:enchantable": {
+                "value": 12
+              },
+              "minecraft:equippable": {
+                "slot": "feet",
+                "equip_sound": "minecraft:item.armor.equip_generic",
+                "asset_id": "tardis:dalekanium",
+                "allowed_entities": "minecraft:player",
+                "shearing_sound": "minecraft:item.shears.snip"
+              },
+              "minecraft:max_stack_size": 1
+            },
+            "type": "definition"
+          },
+          {
+            "bedrock_identifier": "tardis:item/dalekanium/leggings",
+            "predicate": {
+              "value": "Dalekanium Leggings",
+              "property": "custom_model_data",
+              "type": "match"
+            },
+            "bedrock_options": {
+              "icons": {
+                "default": "tardis.item_dalekanium_dalekanium_leggings"
+              },
+              "protection_value": 3
+            },
+            "components": {
+              "minecraft:max_damage": 455,
+              "minecraft:enchantable": {
+                "value": 12
+              },
+              "minecraft:equippable": {
+                "slot": "feet",
+                "equip_sound": "minecraft:item.armor.equip_generic",
+                "asset_id": "tardis:dalekanium",
+                "allowed_entities": "minecraft:player",
+                "shearing_sound": "minecraft:item.shears.snip"
+              },
+              "minecraft:max_stack_size": 1
+            },
+            "type": "definition"
+          }
+        ],
+        "type": "group"
+      }
+    ],
+    "minecraft:wooden_hoe": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium_hoe",
+        "predicate": {
+          "value": "Dalekanium Hoe",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium_hoe"
+          }
+        },
+        "components": {
+          "minecraft:enchantable": {
+            "value": 12
+          },
+          "minecraft:max_damage": 1796
+        },
+        "model": "minecraft:wooden_hoe",
+        "type": "definition"
+      }
+    ],
+    "minecraft:wooden_axe": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium_axe",
+        "predicate": {
+          "value": "Dalekanium Axe",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium_axe"
+          }
+        },
+        "components": {
+          "minecraft:enchantable": {
+            "value": 12
+          },
+          "minecraft:max_damage": 1796
+        },
+        "model": "minecraft:wooden_axe",
+        "type": "definition"
+      }
+    ],
+    "minecraft:wooden_pickaxe": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium_pickaxe",
+        "predicate": {
+          "value": "Dalekanium Pickaxe",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium_pickaxe"
+          }
+        },
+        "components": {
+          "minecraft:enchantable": {
+            "value": 12
+          },
+          "minecraft:max_damage": 1796
+        },
+        "model": "minecraft:wooden_pickaxe",
+        "type": "definition"
+      }
+    ],
+    "minecraft:wooden_shovel": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium_shovel",
+        "predicate": {
+          "value": "Dalekanium Shovel",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium_shovel"
+          }
+        },
+        "components": {
+          "minecraft:enchantable": {
+            "value": 12
+          },
+          "minecraft:max_damage": 1796
+        },
+        "model": "minecraft:wooden_shovel",
+        "type": "definition"
+      }
+    ],
+    "minecraft:wooden_sword": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium_sword",
+        "predicate": {
+          "value": "Dalekanium Sword",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium_sword"
+          }
+        },
+        "components": {
+          "minecraft:enchantable": {
+            "value": 12
+          },
+          "minecraft:max_damage": 1796
+        },
+        "model": "minecraft:wooden_sword",
+        "type": "definition"
+      }
+    ],
+    "minecraft:wooden_spear": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dalekanium_spear",
+        "predicate": {
+          "value": "Dalekanium Spear",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dalekanium_spear"
+          }
+        },
+        "components": {
+          "minecraft:max_damage": 1796,
+          "minecraft:use_effects": {
+            "can_sprint": true,
+            "speed_multiplier": 0.7
+          },
+          "minecraft:enchantable": {
+            "value": 12
+          },
+          "minecraft:kinetic_weapon": {
+            "forward_movement": 0.5,
+            "damage_multiplier": 1.5
+          },
+          "minecraft:piercing_weapon": {},
+          "minecraft:attack_animation": {
+            "type": "stab"
+          }
+        },
+        "model": "minecraft:wooden_spear",
+        "type": "definition"
+      }
+    ],
+    "minecraft:echo_shard": [
+      {
+        "bedrock_identifier": "tardis:item/dalekanium/dark_star_alloy",
+        "predicate": {
+          "value": "Dark Star Alloy",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_dalekanium_dark_star_alloy_icon"
+          }
+        },
+        "components": {
+          "minecraft:max_damage": 1796,
+          "minecraft:max_stack_size": 1,
+          "minecraft:enchantment_glint_override": true
+        },
+        "model": "minecraft:echo_shard",
+        "type": "definition"
+      }
+    ]
+  }
+}

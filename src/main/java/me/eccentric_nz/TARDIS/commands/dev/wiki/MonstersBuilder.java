@@ -548,5 +548,15 @@ public class MonstersBuilder {
             dalek.setData(DataComponentTypes.ITEM_MODEL, variant.getKey());
             chest.getBlockInventory().addItem(dalek);
         }
+        // get next chest
+        chestNum++;
+        chest = (Chest) location.getBlock().getRelative(BlockFace.EAST, chestNum).getState();
+        // clawrantular both hands
+        hand = ItemStack.of(Material.IRON_NUGGET);
+        hand.setData(DataComponentTypes.ITEM_MODEL, ClawrantularVariant.CLAWRANTULAR_ARM.getKey());
+        chest.getBlockInventory().addItem(hand.clone());
+        offhand = ItemStack.of(Material.IRON_NUGGET);
+        offhand.setData(DataComponentTypes.ITEM_MODEL, ClawrantularVariant.CLAWRANTULAR_CLAW.getKey());
+        chest.getBlockInventory().addItem(offhand.clone());
     }
 }

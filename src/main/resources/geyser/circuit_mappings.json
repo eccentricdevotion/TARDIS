@@ -32,6 +32,20 @@
             "type": "definition"
           },
           {
+            "bedrock_identifier": "tardis:item/tardis/charm_circuit",
+            "predicate": {
+              "value": "Charm Circuit",
+              "property": "custom_model_data",
+              "type": "match"
+            },
+            "bedrock_options": {
+              "icons": {
+                "default": "tardis.item_tardis_charm_circuit_icon"
+              }
+            },
+            "type": "definition"
+          },
+          {
             "bedrock_identifier": "tardis:item/tardis/conversion_circuit",
             "predicate": {
               "value": "Conversion Circuit",
@@ -340,6 +354,20 @@
             },
             "bedrock_options": {
               "icon": "tardis.item_tardis_tardis_temporal_circuit_icon"
+            },
+            "type": "definition"
+          },
+          {
+            "bedrock_identifier": "tardis:item/tardis/transmat_circuit",
+            "predicate": {
+              "value": "Transmat Circuit",
+              "property": "custom_model_data",
+              "type": "match"
+            },
+            "bedrock_options": {
+              "icons": {
+                "default": "tardis.item_tardis_transmat_circuit_icon"
+              }
             },
             "type": "definition"
           }

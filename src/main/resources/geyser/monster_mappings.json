@@ -2374,6 +2374,96 @@
         "type": "definition"
       }
     ],
+    "minecraft:iron_nugget": [
+      {
+        "bedrock_identifier": "tardis:item/monster/chestplate",
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_monster_monster_chestplate"
+          }
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "chest",
+            "equip_sound": "minecraft:item.armor.equip_generic",
+            "asset_id": "tardis:clawrantular",
+            "allowed_entities": [
+              "minecraft:zombie",
+              "minecraft:player"
+            ],
+            "damage_on_hurt": false,
+            "shearing_sound": "minecraft:item.shears.snip"
+          }
+        },
+        "model": "tardis:monster_chestplate",
+        "type": "definition"
+      },
+      {
+        "bedrock_identifier": "tardis:item/monster/clawrantular/clawrantular_head",
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_monster_clawrantular_clawrantular_head_icon"
+          }
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "head",
+            "equip_sound": "minecraft:item.armor.equip_generic",
+            "allowed_entities": [
+              "minecraft:zombie",
+              "minecraft:player"
+            ],
+            "damage_on_hurt": false,
+            "shearing_sound": "minecraft:item.shears.snip"
+          }
+        },
+        "model": "tardis:clawrantular_head",
+        "type": "definition"
+      },
+      {
+        "bedrock_identifier": "tardis:item/monster/leggings",
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_monster_monster_leggings"
+          }
+        },
+        "components": {
+          "minecraft:equippable": {
+            "slot": "legs",
+            "equip_sound": "minecraft:item.armor.equip_generic",
+            "asset_id": "tardis:clawrantular",
+            "allowed_entities": [
+              "minecraft:zombie",
+              "minecraft:player"
+            ],
+            "damage_on_hurt": false,
+            "shearing_sound": "minecraft:item.shears.snip"
+          }
+        },
+        "model": "tardis:monster_leggings",
+        "type": "definition"
+      },
+      {
+        "bedrock_identifier": "tardis:item/lazarus/clawrantular_arm",
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_lazarus_clawrantular_arm_icon"
+          }
+        },
+        "model": "tardis:clawrantular_arm",
+        "type": "definition"
+      },
+      {
+        "bedrock_identifier": "tardis:item/lazarus/clawrantular_claw",
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_lazarus_clawrantular_claw_icon"
+          }
+        },
+        "model": "tardis:clawrantular_claw",
+        "type": "definition"
+      }
+    ],
     "minecraft:brown_wool": [
       {
         "bedrock_identifier": "tardis:item/monster/cyberman/cybershade_head",

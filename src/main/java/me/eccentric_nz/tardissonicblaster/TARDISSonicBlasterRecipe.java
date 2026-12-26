@@ -72,6 +72,9 @@ public class TARDISSonicBlasterRecipe {
         blaster.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(1.0f)
                 .cooldownGroup(Key.key("tardis", "sonic_blaster"))
                 .build());
+        blaster.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                .addString("Sonic Blaster")
+                .build());
         TARDISSonicBlasterUtils.markBlaster(blaster);
         NamespacedKey key = new NamespacedKey(TARDIS.plugin, "sonic_blaster");
         ShapedRecipe sbr = new ShapedRecipe(key, blaster);

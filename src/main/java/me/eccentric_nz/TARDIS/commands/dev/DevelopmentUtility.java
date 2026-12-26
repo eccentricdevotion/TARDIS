@@ -211,11 +211,6 @@ public class DevelopmentUtility {
 
     public static void brush(Player player) {
         ItemStack sand = ItemStack.of(Material.SUSPICIOUS_SAND);
-//        BlockStateMeta sandMeta = (BlockStateMeta) sand.getItemMeta();
-//        BrushableBlock blockState = (BrushableBlock) sandMeta.getBlockState();
-//        blockState.setItem(player.getInventory().getItemInMainHand());
-//        sandMeta.setBlockState(blockState);
-//        sand.setItemMeta(sandMeta);
         sand.editMeta(BlockStateMeta.class, meta -> {
             // only proceed if it's actually a brushable block
             if (meta.getBlockState() instanceof BrushableBlock brushable) {

@@ -515,6 +515,46 @@
         "type": "definition"
       }
     ],
+    "minecraft:golden_hoe": [
+      {
+        "bedrock_identifier": "tardis:item/sonic/blaster",
+        "predicate": {
+          "value": "Sonic Blaster",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_sonic_blaster_icon"
+          }
+        },
+        "components": {
+          "minecraft:use_cooldown": {
+            "seconds": 1.0,
+            "cooldown_group": "tardis:sonic_blaster"
+          }
+        },
+        "model": "minecraft:golden_hoe",
+        "type": "definition"
+      }
+    ],
+    "minecraft:emerald": [
+      {
+        "bedrock_identifier": "tardis:item/tardis/hazandra",
+        "predicate": {
+          "value": "Hazandra",
+          "property": "custom_model_data",
+          "type": "match"
+        },
+        "bedrock_options": {
+          "icons": {
+            "default": "tardis.item_tardis_hazandra"
+          }
+        },
+        "model": "minecraft:emerald",
+        "type": "definition"
+      }
+    ],
     "minecraft:gray_concrete": [
       {
         "bedrock_identifier": "tardis:item/tardis/gray_console",
