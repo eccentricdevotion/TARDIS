@@ -147,7 +147,7 @@ dependencies {
     compileOnly("org.jsoup:jsoup:1.24.1") {
         isTransitive = false
     }
-    compileOnly("org.popcraft:chunky-common:1.5.66")
+    compileOnly("org.popcraft:chunky-common:1.5.123")
     compileOnly("org.popcraft:chunky-bukkit:1.5.101")
     compileOnly("org.popcraft:chunkyborder-common:1.2.75")
     compileOnly("net.luckperms:api:5.5")
