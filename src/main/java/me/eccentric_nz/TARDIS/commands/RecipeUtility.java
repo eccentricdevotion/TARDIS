@@ -19,6 +19,7 @@ package me.eccentric_nz.TARDIS.commands;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.enumeration.RecipeCategory;
 import me.eccentric_nz.TARDIS.enumeration.RecipeItem;
+import me.eccentric_nz.TARDIS.floodgate.TARDISFloodgate;
 import me.eccentric_nz.TARDIS.recipes.TARDISShowSeedRecipeInventory;
 import me.eccentric_nz.TARDIS.recipes.TARDISShowShapedRecipeInventory;
 import me.eccentric_nz.TARDIS.recipes.TARDISShowShapelessRecipeInventory;
@@ -143,8 +144,9 @@ public class RecipeUtility {
         } else {
             player.discoverRecipe(recipe.getKey());
             player.closeInventory();
+            boolean pocket = TARDISFloodgate.isFloodgateEnabled() && TARDISFloodgate.isPocketEdition(player);
             plugin.getTrackerKeeper().getRecipeViewers().add(player.getUniqueId());
-            player.openInventory(new TARDISShowShapedRecipeInventory(plugin, recipe, str).getInventory());
+            player.openInventory(new TARDISShowShapedRecipeInventory(plugin, recipe, str, pocket).getInventory());
         }
     }
 
@@ -152,7 +154,8 @@ public class RecipeUtility {
         ShapelessRecipe recipe = plugin.getIncomposita().getShapelessRecipes().get(str);
         player.discoverRecipe(recipe.getKey());
         player.closeInventory();
+        boolean pocket = TARDISFloodgate.isFloodgateEnabled() && TARDISFloodgate.isPocketEdition(player);
         plugin.getTrackerKeeper().getRecipeViewers().add(player.getUniqueId());
-        player.openInventory(new TARDISShowShapelessRecipeInventory(plugin, recipe, str).getInventory());
+        player.openInventory(new TARDISShowShapelessRecipeInventory(plugin, recipe, str, pocket).getInventory());
     }
 }

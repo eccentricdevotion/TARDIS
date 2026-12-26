@@ -40,10 +40,16 @@ public class TARDISShowShapelessRecipeInventory implements InventoryHolder {
     private final ShapelessRecipe recipe;
     private final Inventory inventory;
     private final String str;
+    private int rowWidth = 9;
+    private final boolean pocket;
 
-    public TARDISShowShapelessRecipeInventory(TARDIS plugin, ShapelessRecipe recipe, String str) {
+    public TARDISShowShapelessRecipeInventory(TARDIS plugin, ShapelessRecipe recipe, String str, boolean pocket) {
         this.recipe = recipe;
         this.str = str;
+        this.pocket = pocket;
+        if (pocket) {
+            this.rowWidth = 6;
+        }
         this.inventory = plugin.getServer().createInventory(this, 27, Component.text(str + " recipe", NamedTextColor.DARK_RED));
         this.inventory.setContents(getRecipeItems());
     }
@@ -90,7 +96,7 @@ public class TARDISShowShapelessRecipeInventory implements InventoryHolder {
                         .addFloats(SonicVariant.TENTH.getFloats())
                         .build());
             }
-            stacks[i * 9] = item;
+            stacks[i * rowWidth] = item;
         }
         ItemStack result = recipe.getResult();
         result.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite(str));
@@ -110,7 +116,7 @@ public class TARDISShowShapelessRecipeInventory implements InventoryHolder {
             }
         }
         result.setAmount(1);
-        stacks[17] = result;
+        stacks[pocket ? 11 : 17] = result;
         return stacks;
     }
 

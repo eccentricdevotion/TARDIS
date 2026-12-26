@@ -41,11 +41,17 @@ public class TARDISShowShapedRecipeInventory implements InventoryHolder {
     private final ShapedRecipe recipe;
     private final Inventory inventory;
     private final String str;
+    private int rowWidth = 9;
+    private final boolean pocket;
 
-    public TARDISShowShapedRecipeInventory(TARDIS plugin, ShapedRecipe recipe, String str) {
+    public TARDISShowShapedRecipeInventory(TARDIS plugin, ShapedRecipe recipe, String str, boolean pocket) {
         this.plugin = plugin;
         this.recipe = recipe;
         this.str = str;
+        this.pocket = pocket;
+        if (pocket) {
+            this.rowWidth = 6;
+        }
         this.inventory = plugin.getServer().createInventory(this, 27, Component.text(str + " recipe", NamedTextColor.DARK_RED));
         this.inventory.setContents(getRecipeItems());
     }
@@ -101,8 +107,8 @@ public class TARDISShowShapedRecipeInventory implements InventoryHolder {
                 }
                 if (str.equals("Rust Plague Sword") && item.getType().equals(Material.LAVA_BUCKET)) {
                     item.setData(DataComponentTypes.CUSTOM_NAME, ComponentUtils.toWhite("Rust Bucket"));
-                 }
-                stacks[j * 9 + k] = item;
+                }
+                stacks[j * rowWidth + k] = item;
             }
         }
         ItemStack result = recipe.getResult();
@@ -133,7 +139,7 @@ public class TARDISShowShapedRecipeInventory implements InventoryHolder {
             result.setData(DataComponentTypes.ITEM_MODEL, new NamespacedKey(plugin, "time_rotor_" + r + "_off"));
         }
         result.setAmount(1);
-        stacks[17] = result;
+        stacks[pocket ? 11 : 17] = result;
         return stacks;
     }
 
