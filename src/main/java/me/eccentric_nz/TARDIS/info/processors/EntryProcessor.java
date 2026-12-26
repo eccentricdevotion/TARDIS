@@ -19,7 +19,9 @@ package me.eccentric_nz.TARDIS.info.processors;
 import io.papermc.paper.dialog.Dialog;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.info.TARDISInfoMenu;
+import me.eccentric_nz.TARDIS.info.TISCategory;
 import me.eccentric_nz.TARDIS.info.TISRecipe;
+import me.eccentric_nz.TARDIS.info.dialog.EntryDialog;
 import me.eccentric_nz.TARDIS.info.dialog.InfoDialog;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.entity.Player;
@@ -37,7 +39,11 @@ public class EntryProcessor {
     public void showInfoOrRecipe(String entry) {
         try {
             TARDISInfoMenu tardisInfoMenu = TARDISInfoMenu.valueOf(entry);
-            if (entry.endsWith("RECIPE")
+            if (tardisInfoMenu == TARDISInfoMenu.SONIC_TYPES) {
+                TISCategory category = plugin.getTrackerKeeper().getInfoGUI().get(player.getUniqueId());
+                Dialog dialog = new EntryDialog().create(tardisInfoMenu, category);
+                Audience.audience(player).showDialog(dialog);
+            } else if (entry.endsWith("RECIPE")
                     && tardisInfoMenu != TARDISInfoMenu.SIEGE_CUBE_RECIPE
                     && tardisInfoMenu != TARDISInfoMenu.RUST_BUCKET_RECIPE
                     && tardisInfoMenu != TARDISInfoMenu.ACID_BUCKET_RECIPE

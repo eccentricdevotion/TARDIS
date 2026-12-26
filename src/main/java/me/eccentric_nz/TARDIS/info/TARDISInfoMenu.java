@@ -38,31 +38,18 @@ public enum TARDISInfoMenu {
     SONIC_SCREWDRIVER_RECIPE("TIS|Items|Sonic Screwdriver|Recipe", "SONIC_SCREWDRIVER"),
     SONIC_TYPES("TIS|Items|Sonic Screwdriver|Types", "SONIC_SCREWDRIVER"),
     SONIC_STANDARD("TIS|Items|Sonic Screwdriver|Types|Standard Sonic", "SONIC_TYPES"),
-    SONIC_STANDARD_INFO("TIS|Items|Sonic Screwdriver|Types|Standard Sonic|Info", "SONIC_STANDARD"),
     SONIC_BIO("TIS|Items|Sonic Screwdriver|Types|Bio-scanner Sonic", "SONIC_TYPES"),
-    SONIC_BIO_INFO("TIS|Items|Sonic Screwdriver|Types|Bio-scanner Sonic|Info", "SONIC_BIO"),
     SONIC_REDSTONE("TIS|Items|Sonic Screwdriver|Types|Redstone Sonic", "SONIC_TYPES"),
-    SONIC_REDSTONE_INFO("TIS|Items|Sonic Screwdriver|Types|Redstone Sonic|Info", "SONIC_REDSTONE"),
     SONIC_DIAMOND("TIS|Items|Sonic Screwdriver|Types|Diamond Sonic", "SONIC_TYPES"),
-    SONIC_DIAMOND_INFO("TIS|Items|Sonic Screwdriver|Types|Diamond Sonic|Info", "SONIC_DIAMOND"),
     SONIC_EMERALD("TIS|Items|Sonic Screwdriver|Types|Emerald Sonic", "SONIC_TYPES"),
-    SONIC_EMERALD_INFO("TIS|Items|Sonic Screwdriver|Types|Emerald Sonic|Info", "SONIC_EMERALD"),
     SONIC_ADMIN("TIS|Items|Sonic Screwdriver|Types|Admin Sonic", "SONIC_TYPES"),
-    SONIC_ADMIN_INFO("TIS|Items|Sonic Screwdriver|Types|Admin Sonic|Info", "SONIC_ADMIN"),
     SONIC_PAINTER("TIS|Items|Sonic Screwdriver|Types|Painter Sonic", "SONIC_TYPES"),
-    SONIC_PAINTER_INFO("TIS|Items|Sonic Screwdriver|Types|Painter Sonic|Info", "SONIC_PAINTER"),
     SONIC_BRUSH("TIS|Items|Sonic Screwdriver|Types|Brush Sonic", "SONIC_TYPES"),
-    SONIC_BRUSH_INFO("TIS|Items|Sonic Screwdriver|Types|Brush Sonic|Info", "SONIC_BRUSH"),
     SONIC_IGNITE("TIS|Items|Sonic Screwdriver|Types|Ignite Sonic", "SONIC_TYPES"),
-    SONIC_IGNITE_INFO("TIS|Items|Sonic Screwdriver|Types|Ignite Sonic|Info", "SONIC_IGNITE"),
     SONIC_KNOCKBACK("TIS|Items|Sonic Screwdriver|Types|Knockback Sonic", "SONIC_TYPES"),
-    SONIC_KNOCKBACK_INFO("TIS|Items|Sonic Screwdriver|Types|Knockback Sonic|Info", "SONIC_KNOCKBACK"),
     SONIC_PICKUP_ARROWS("TIS|Items|Sonic Screwdriver|Types|Pickup Arrows Sonic", "SONIC_TYPES"),
-    SONIC_PICKUP_ARROWS_INFO("TIS|Items|Sonic Screwdriver|Types|Pickup Arrows Sonic|Info", "SONIC_PICKUP_ARROWS"),
     SONIC_CONVERSION("TIS|Items|Sonic Screwdriver|Types|Conversion Sonic", "SONIC_TYPES"),
-    SONIC_CONVERSION_INFO("TIS|Items|Sonic Screwdriver|Types|Conversion Sonic|Info", "SONIC_CONVERSION"),
     SONIC_CHARM("TIS|Items|Sonic Screwdriver|Types|Charm Sonic", "SONIC_TYPES"),
-    SONIC_CHARM_INFO("TIS|Items|Sonic Screwdriver|Types|Charm Sonic|Info", "SONIC_CHARM"),
     LOCATOR("TIS|Items|TARDIS Locator", "ITEMS"),
     LOCATOR_INFO("TIS|Items|TARDIS Locator|Info", "LOCATOR"),
     LOCATOR_RECIPE("TIS|Items|TARDIS Locator|Recipe", "LOCATOR"),
@@ -1006,11 +993,11 @@ public enum TARDISInfoMenu {
 
     public boolean isInfoDirect() {
         switch (this) {
-            case REGENERATION_INFO, DALEKANIUM_INFO, EMERGENCY_TRANSMAT_PORTAL, KARN_ITEMS, CUSTARD_CREAM_DISPENSER -> {
+            case SONIC_SCREWDRIVER_INFO, REGENERATION_INFO, DALEKANIUM_INFO, EMERGENCY_TRANSMAT_PORTAL, KARN_ITEMS, CUSTARD_CREAM_DISPENSER -> {
                 return true;
             }
             default -> {
-                return this.isConsole() || this.isConsoleBlock() || this.isTimeTravel() || this.isUpdateable()
+                return this.isConsole() || this.isConsoleBlock() || this.isTimeTravel() || this.isUpdateable() || this.isSonicUpgrade()
                         || (this.isMonster() && this != TARDISInfoMenu.K9);
             }
         }

@@ -20,6 +20,8 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.geysermc.floodgate.api.FloodgateApi;
+import org.geysermc.floodgate.api.player.FloodgatePlayer;
+import org.geysermc.floodgate.util.UiProfile;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -38,6 +40,14 @@ public class TARDISFloodgate {
 
     public static boolean isBedrockPlayer(UUID uuid) {
         return FloodgateApi.getInstance().isFloodgatePlayer(uuid);
+    }
+
+    public static boolean isPocketEdition(Player player) {
+        if (!isBedrockPlayer(player)) {
+            return false;
+        }
+        FloodgatePlayer fp = FloodgateApi.getInstance().getPlayer(player.getUniqueId());
+        return fp.getUiProfile() == UiProfile.POCKET;
     }
 
     public static boolean isFloodgateEnabled() {

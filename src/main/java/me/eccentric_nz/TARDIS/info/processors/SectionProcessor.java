@@ -41,9 +41,6 @@ public class SectionProcessor {
         Dialog dialog;
         if (tardisInfoMenu.isRoom()) {
             dialog = new RoomInfoDialog().create(plugin, tardisInfoMenu);
-        } else if (tardisInfoMenu.isSonicUpgrade()) {
-            tardisInfoMenu = TARDISInfoMenu.valueOf(entry + "_INFO");
-            dialog = new InfoDialog().create(plugin, tardisInfoMenu);
         } else if (tardisInfoMenu.isInfoDirect()) {
             dialog = new InfoDialog().create(plugin, tardisInfoMenu);
         } else {
