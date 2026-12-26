@@ -50,7 +50,7 @@ public class FloodgateTelepathicForm {
         // get biomes
         SimpleForm.Builder builder = SimpleForm.builder();
         builder.title("Telepathic Location Finder");
-        builder.button("Toggle telepathic circuit", FormImage.Type.PATH, "textures/block/daylight_detector_top.png");
+        builder.button("Toggle telepathic circuit", FormImage.Type.PATH, "textures/blocks/daylight_detector_top.png");
         Player player = Bukkit.getPlayer(uuid);
         if (TARDISPermission.hasPermission(player, "tardis.timetravel.cave")) {
             builder.button("Cave finder", FormImage.Type.PATH, "textures/block/dripstone_block.png");

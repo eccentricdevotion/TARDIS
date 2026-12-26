@@ -46,7 +46,7 @@ public class FloodgateIndexEntryForm {
         SimpleForm.Builder builder = SimpleForm.builder();
         builder.title("TARDIS Info: " + TARDISStringUtils.capitalise(tardisInfoMenu.toString()));
         for (String key : TARDISInfoMenu.getChildren(tardisInfoMenu.toString())) {
-            builder.button(key, FormImage.Type.PATH, "textures/items/book.png");
+            builder.button(key, FormImage.Type.PATH, "textures/items/book_normal.png");
         }
         builder.validResultHandler(this::handleResponse);
         SimpleForm form = builder.build();
@@ -61,6 +61,9 @@ public class FloodgateIndexEntryForm {
         String name = TARDISStringUtils.toEnumUppercase(entry + "_" + TARDISStringUtils.toEnumUppercase(label));
         try {
             TARDISInfoMenu tim = TARDISInfoMenu.valueOf(name);
+            if (label.equals("Types")) {
+
+            }
             if (label.equals("Recipe")) {
                 new TISRecipe(plugin).show(player, tim);
             } else {

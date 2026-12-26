@@ -17,6 +17,7 @@
 package me.eccentric_nz.TARDIS.info;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.floodgate.TARDISFloodgate;
 import me.eccentric_nz.TARDIS.handles.wiki.WikiLink;
 import org.bukkit.entity.Player;
 
@@ -33,6 +34,10 @@ public class TISInfo {
         plugin.getMessenger().message(p, "---");
         plugin.getMessenger().message(p, "[" + item.getCrumbs() + "]");
         plugin.getMessenger().messageWithColour(p, description.getDesc(), "#FFAA00");
-        plugin.getMessenger().sendWikiLink(p, new WikiLink("View on the TARDIS wiki", description.getUrl()));
+        if (TARDISFloodgate.isBedrockPlayer(p.getUniqueId())) {
+            plugin.getMessenger().message(p, "Visit: https://tardis.pages.dev/" + description.getUrl());
+        } else {
+            plugin.getMessenger().sendWikiLink(p, new WikiLink("View on the TARDIS wiki", description.getUrl()));
+        }
     }
 }

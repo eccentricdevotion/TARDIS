@@ -41,7 +41,7 @@ public class FloodgateIndexFileForm {
         SimpleForm.Builder builder = SimpleForm.builder();
         builder.title("TARDIS Index File");
         for (TISCategory category : TISCategory.values()) {
-            builder.button(category.getName(), FormImage.Type.PATH, "textures/items/bookshelf.png");
+            builder.button(category.getName(), FormImage.Type.PATH, "textures/blocks/bookshelf.png");
         }
         builder.validResultHandler(this::handleResponse);
         SimpleForm form = builder.build();

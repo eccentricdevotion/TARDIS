@@ -49,35 +49,35 @@ public class FloodgateIndexSectionForm {
         builder.title("TARDIS Info: " + category.getName());
         for (TARDISInfoMenu tim : TARDISInfoMenu.values()) {
             if (category == TISCategory.ITEMS && tim.isItem()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.CONSOLE_BLOCKS && tim.isConsoleBlock()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.ACCESSORIES && tim.isAccessory()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.COMPONENTS && tim.isComponent()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.SONIC_COMPONENTS && tim.isSonicComponent()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.SONIC_UPGRADES && tim.isSonicUpgrade()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.CONSOLES && tim.isConsole()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.DISKS && tim.isDisk()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.ROOMS && tim.isRoom()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.PLANETS && tim.isPlanet()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.TIME_TRAVEL && tim.isTimeTravel()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.FOOD && tim.isFood()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.UPDATEABLE_BLOCKS && tim.isUpdateable()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.MONSTERS && tim.isMonster()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             } else if (category == TISCategory.DALEKANIUM && tim.isDalekanium()) {
-                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/written_book.png");
+                builder.button(TARDISStringUtils.capitalise(tim.toString()), FormImage.Type.PATH, "textures/items/book_written.png");
             }
         }
         builder.validResultHandler(this::handleResponse);
