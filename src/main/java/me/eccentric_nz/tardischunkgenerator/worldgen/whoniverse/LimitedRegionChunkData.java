@@ -124,18 +124,21 @@ public class LimitedRegionChunkData implements ChunkGenerator.ChunkData {
     }
 
     // deprecated legacy methods required by ChunkData interface
+    @SuppressWarnings("removal")
     @Override
     @Deprecated
     public void setBlock(int x, int y, int z, @NotNull MaterialData material) {
         setBlock(x, y, z, material.getItemType());
     }
 
+    @SuppressWarnings("removal")
     @Override
     @Deprecated
     public void setRegion(int xMin, int yMin, int zMin, int xMax, int yMax, int zMax, @NotNull MaterialData material) {
         setRegion(xMin, yMin, zMin, xMax, yMax, zMax, material.getItemType());
     }
 
+    @SuppressWarnings("removal")
     @Override
     @Deprecated
     public @NotNull MaterialData getTypeAndData(int x, int y, int z) {
