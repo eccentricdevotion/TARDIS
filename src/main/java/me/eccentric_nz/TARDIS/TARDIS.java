@@ -25,10 +25,7 @@ import me.eccentric_nz.TARDIS.brigadier.BrigadierCommandRegister;
 import me.eccentric_nz.TARDIS.builders.exterior.PresetBuilderFactory;
 import me.eccentric_nz.TARDIS.chameleon.TARDISChameleonPreset;
 import me.eccentric_nz.TARDIS.chatGUI.ChatGUI;
-import me.eccentric_nz.TARDIS.database.QueryFactory;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
-import me.eccentric_nz.TARDIS.database.TARDISMySQLDatabase;
-import me.eccentric_nz.TARDIS.database.TARDISSQLiteDatabase;
+import me.eccentric_nz.TARDIS.database.*;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTIPS;
 import me.eccentric_nz.TARDIS.destroyers.InteriorDestroyer;
 import me.eccentric_nz.TARDIS.destroyers.PresetDestroyerFactory;
@@ -267,6 +264,7 @@ public class TARDIS extends JavaPlugin {
             if (hasDatabase) {
                 updateTagStats();
                 debug("Updated Tag stats");
+                DatabaseQueue.shutdown();
                 closeDatabase();
                 debug("Closing database");
                 if (sonicBlaster != null) {
