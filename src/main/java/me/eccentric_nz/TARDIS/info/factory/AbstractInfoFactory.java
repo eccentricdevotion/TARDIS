@@ -56,9 +56,9 @@ abstract class AbstractInfoFactory implements InfoFactory {
 
     @Override
     public void showCategories() {
-        List<MenuPage.Button> buttons = new ArrayList<>();
+        List<Button> buttons = new ArrayList<>();
         for (TISCategory category : TISCategory.values()) {
-            buttons.add(new MenuPage.Button(category.getName(), category.getLore().replace("~", "\n"), () -> showSection(category)));
+            buttons.add(new Button(category.getName(), category.getLore().replace("~", "\n"), () -> showSection(category)));
         }
         InfoIcon icon = new InfoIcon(Material.BLUE_DYE, "TARDIS", ChameleonVariant.BLUE_CLOSED.getKey());
         send(new MenuPage("TARDIS Information System", "Choose a category below:", icon, buttons, 2, null));
@@ -104,8 +104,8 @@ abstract class AbstractInfoFactory implements InfoFactory {
         send(new ArticlePage(title, ItemLookup.ITEMS.get(entry), text, facts, url, back(entry)));
     }
 
-    private List<MenuPage.Button> buttons(List<TARDISInfoMenu> entries) {
-        return entries.stream().map(e -> new MenuPage.Button(TARDISStringUtils.capitalise(e.name()), null, () -> show(e))).toList();
+    private List<Button> buttons(List<TARDISInfoMenu> entries) {
+        return entries.stream().map(e -> new Button(TARDISStringUtils.capitalise(e.name()), null, () -> show(e))).toList();
     }
 
     /**

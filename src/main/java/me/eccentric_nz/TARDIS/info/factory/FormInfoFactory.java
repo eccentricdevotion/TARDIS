@@ -32,9 +32,9 @@ class FormInfoFactory extends AbstractInfoFactory {
 
     @Override
     protected void send(MenuPage page) {
-        List<MenuPage.Button> buttons = new ArrayList<>(page.buttons());
+        List<Button> buttons = new ArrayList<>(page.buttons());
         if (page.back() != null) {
-            buttons.add(new MenuPage.Button("Back", null, page.back()));
+            buttons.add(new Button("Back", null, page.back()));
         }
         open(page.title(), page.text() == null ? "" : page.text(), buttons);
     }
@@ -47,10 +47,10 @@ class FormInfoFactory extends AbstractInfoFactory {
         if (page.url() != null) {
             content.append("\n\nVisit: ").append(page.url());
         }
-        open(page.title(), content.toString(), List.of(new MenuPage.Button("Back", null, page.back())));
+        open(page.title(), content.toString(), List.of(new Button("Back", null, page.back())));
     }
 
-    private void open(String title, String content, List<MenuPage.Button> buttons) {
+    private void open(String title, String content, List<Button> buttons) {
         SimpleForm.Builder form = SimpleForm.builder().title(title).content(content);
         buttons.forEach(b -> form.button(b.label()));
         // the response arrives off the main thread
