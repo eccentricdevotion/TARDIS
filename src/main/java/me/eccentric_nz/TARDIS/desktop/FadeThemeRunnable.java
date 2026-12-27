@@ -66,7 +66,7 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class FadeThemeRunnable extends DesktopThemeRunnable {
+public class FadeThemeRunnable implements DesktopThemeRunnable {
 
     private final TARDIS plugin;
     private final UUID uuid;
@@ -91,11 +91,17 @@ public class FadeThemeRunnable extends DesktopThemeRunnable {
     private ConsoleSize size_next;
     private ConsoleSize size_prev;
     int loop = 0;
+    private int taskID;
 
     FadeThemeRunnable(TARDIS plugin, UUID uuid, UpgradeData tud) {
         this.plugin = plugin;
         this.uuid = uuid;
         this.tud = tud;
+    }
+
+    @Override
+    public void setTaskID(int taskID) {
+        this.taskID = taskID;
     }
 
     @Override

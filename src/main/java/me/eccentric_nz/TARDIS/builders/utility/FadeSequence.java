@@ -18,6 +18,8 @@ package me.eccentric_nz.TARDIS.builders.utility;
 
 import me.eccentric_nz.TARDIS.enumeration.SpaceTimeThrottle;
 
+import java.util.Arrays;
+
 /**
  * Works out which model to show on each tick-slot of a (de)materialisation.
  * <p>
@@ -106,7 +108,7 @@ public final class FadeSequence {
         int head = loops - tail - solidify;   // always >= 2 here
         Phase[] sequence = new Phase[loops];
         Phase[] faint = new Phase[head];
-        java.util.Arrays.fill(faint, Phase.GLASS);
+        Arrays.fill(faint, Phase.GLASS);
         int pos = head - 2; // keep the slot before the solidify run faint
         int gap = 1;
         while (pos >= 2) { // keep the first two slots a clean faint hold

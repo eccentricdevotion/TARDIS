@@ -110,7 +110,7 @@ public class Fade {
         int h = materials.length;
         int r = materials[0].length;
         int w = materials[0][0].length;
-        double div = (h + 1.0d) * w * (d + 1.0d);
+        double div = h * r * w;
         for (int i = 0; i < h; i++) {
             for (int j = 0; j < r; j++) {
                 for (int k = 0; k < w; k++) {
@@ -130,7 +130,7 @@ public class Fade {
                         placer.addWaterFeature(block, variant);
                     }
                     // process TARDIS special blocks
-                    if (data == Material.BLUE_WOOL.createBlockData()) {
+                    if (data.getMaterial() == Material.BLUE_WOOL) {
                         switch (use_clay) {
                             case TERRACOTTA -> state.setType(Material.BLUE_TERRACOTTA);
                             case CONCRETE -> state.setType(Material.BLUE_CONCRETE);
@@ -138,7 +138,7 @@ public class Fade {
                                 if (!TARDISFloodgate.isFloodgateEnabled() || !TARDISFloodgate.isBedrockPlayer(player)) {
                                     state.setType(Material.BARRIER);
                                     // spawn an item display entity
-                                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.BLUE_BOX, world, x, y, z);
+                                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.BLUE_BOX, world, x + j, y + i, z + k);
                                 }
                             }
                         }

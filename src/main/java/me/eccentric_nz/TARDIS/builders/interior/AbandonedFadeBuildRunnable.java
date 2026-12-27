@@ -16,296 +16,142 @@
  */
 package me.eccentric_nz.TARDIS.builders.interior;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonParser;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.customblocks.TARDISBlockDisplayItem;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
-import me.eccentric_nz.TARDIS.desktop.ChunkUtils;
 import me.eccentric_nz.TARDIS.discovery.StructureVariant;
+import me.eccentric_nz.TARDIS.enumeration.ConsoleSize;
 import me.eccentric_nz.TARDIS.enumeration.UseClay;
 import me.eccentric_nz.TARDIS.utility.TARDISBlockSetters;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
-import org.bukkit.*;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Bisected;
-import org.bukkit.block.data.Bisected.Half;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
-import org.bukkit.boss.BarColor;
-import org.bukkit.boss.BarStyle;
-import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.UUID;
 
 /**
- * The TARDIS was prone to a number of technical faults, ranging from depleted resources to malfunctioning controls to a
- * simple inability to arrive at the proper time or location. While the Doctor did not build the TARDIS from scratch, he
- * has substantially modified/rebuilt it.
+ * Builds the Fade interior of an abandoned TARDIS.
  *
  * @author eccentric_nz
  */
-class AbandonedFadeBuildRunnable implements Runnable {
+class AbandonedFadeBuildRunnable extends AbstractInteriorBuildRunnable {
 
-    private final TARDIS plugin;
+    private static final BlockFace[] REPEATER_FACES = {BlockFace.WEST, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST};
+    private static final int[] REPEATER_CONTROLS = {3, 2, 5, 4};
+
     private final StructureVariant variant;
-    private final World world;
     private final int dbID;
     private final Player player;
-    private final HashMap<String, Object> set = new HashMap<>();
-    private final HashMap<String, Object> where = new HashMap<>();
-    private boolean running;
+    private final ConsoleRecords records;
     private TIPSData pos;
-    private BlockData[][][] arr;
-    private int task, h, w, d, level = 0, row = 0, sx, sy, sz, j = 2;
-    private UseClay use_clay;
-    private int counter = 0;
-    private double div = 1.0d;
-    private BossBar bb;
+    private UseClay useClay;
+    private int repeaters = 0;
 
-    /**
-     * Builds the interior of an abandoned TARDIS.
-     *
-     * @param plugin  an instance of the TARDIS plugin main class.
-     * @param variant the fade variant to grow
-     * @param world   the world where the TARDIS is to be built.
-     * @param dbID    the unique key of the record for this TARDIS in the database.
-     * @param player  the player to show the progress bar to, may be null.
-     */
     AbandonedFadeBuildRunnable(TARDIS plugin, StructureVariant variant, World world, int dbID, Player player) {
-        this.plugin = plugin;
+        super(plugin, world);
         this.variant = variant;
-        this.world = world;
         this.dbID = dbID;
         this.player = player;
+        this.records = new ConsoleRecords(plugin, world, dbID);
     }
 
     @Override
-    public void run() {
-        if (!running) {
-            // get JSON
-            String[][][] template = new Template().load(plugin);
-            BlockData[][][] base = BaseBlocks.set(template, variant);
-            // get dimensions
-            h = 15;
-            w = 32;
-            d = 31;
-            div = (h + 1.0d) * w * (d + 1.0d);
-            // calculate sx, sz
-            TARDISInteriorPositioning positioning = new TARDISInteriorPositioning(plugin);
-            int slot = positioning.getFreeSlot();
-            pos = positioning.getTIPSData(slot);
-            // save the slot
-            set.put("tips", slot);
-            sx = pos.getCentreX();
-            sy = 64;
-            sz = pos.getCentreZ();
-            // get the correct chunk for ARS
-            Location cl = new Location(world, sx, sy, sz);
-            Chunk cars = world.getChunkAt(cl);
-            String chun = world.getKey().asString() + ":" + cars.getX() + ":" + cars.getZ();
-            set.put("chunk", chun);
-            // get list of used chunks
-            List<Chunk> chunkList = ChunkUtils.getConsoleChunks(world, cl.getChunk().getX(), cl.getChunk().getZ(), w, d);
-            // update chunks list in DB
-            chunkList.forEach((ch) -> {
-                HashMap<String, Object> setc = new HashMap<>();
-                setc.put("tardis_id", dbID);
-                setc.put("world", world.getKey().asString());
-                setc.put("x", ch.getX());
-                setc.put("z", ch.getZ());
-                plugin.getQueryFactory().doInsert("chunks", setc);
-            });
-            where.put("tardis_id", dbID);
-            // determine 'use_clay' material
-            try {
-                use_clay = UseClay.valueOf(plugin.getConfig().getString("creation.use_clay"));
-            } catch (IllegalArgumentException e) {
-                use_clay = UseClay.WOOL;
-            }
-            // get input array
-            arr = new FadeMutator(TARDISConstants.RANDOM.nextLong(), 7, variant).applyGradient(base, variant.gradient());
-            if (player != null) {
-                // start progress bar
-                bb = Bukkit.createBossBar(TARDISConstants.GROWTH_STATES.getFirst(), BarColor.WHITE, BarStyle.SOLID, TARDISConstants.EMPTY_ARRAY);
-                bb.setProgress(0);
-                bb.addPlayer(player);
-                bb.setVisible(true);
-            }
-            running = true;
-        }
-        if (level == h && row == w - 1) {
-            if (plugin.isWorldGuardOnServer() && plugin.getConfig().getBoolean("preferences.use_worldguard")) {
-                UUID randomUUID = UUID.randomUUID();
-                plugin.getWorldGuardUtils().addWGProtection(randomUUID, randomUUID.toString(), pos, world);
-            }
-            // finished processing - update tardis table!
-            plugin.getQueryFactory().doUpdate("tardis", set, where);
-            plugin.getServer().getScheduler().cancelTask(task);
-            task = -1;
-            if (player != null) {
-                bb.setProgress(1);
-                bb.setVisible(false);
-                bb.removeAll();
-            }
-        }
-        BlockData[][] floor = arr[level];
-        BlockData[] r = floor[row];
-        // paste a column
-        for (int col = 0; col <= d; col++) {
-            counter++;
-            int x = sx + row;
-            int y = sy + level;
-            int z = sz + col;
-            BlockData data = r[col];
-            Material type = data.getMaterial();
-            if (type.equals(Material.NOTE_BLOCK)) {
-                // remember the location of this Disk Storage
-                String storage = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                plugin.getQueryFactory().insertSyncControl(dbID, 14, storage, 0);
-                // set block data to correct BARRIER
-                data = TARDISConstants.BARRIER;
-                // spawn an item display entity
-                TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.DISK_STORAGE, world, x, y, z);
-            }
-            if (type.equals(Material.BLUE_WOOL)) {
-                switch (use_clay) {
-                    case TERRACOTTA -> data = Material.BLUE_TERRACOTTA.createBlockData();
-                    case CONCRETE -> data = Material.BLUE_CONCRETE.createBlockData();
-                    default -> {
-                        data = TARDISConstants.BARRIER;
-                        // spawn an item display entity
-                        TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.BLUE_BOX, world, x, y, z);
-                    }
-                }
-            }
-            if (type.equals(Material.CHEST)) {
-                // remember the location of the condenser chest
-                String condenser = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                plugin.getQueryFactory().insertSyncControl(dbID, 34, condenser, 0);
-            }
-            if (type.equals(Material.IRON_DOOR)) {
-                Bisected bisected = (Bisected) data;
-                if (bisected.getHalf().equals(Half.BOTTOM)) { // iron door bottom
-                    HashMap<String, Object> setd = new HashMap<>();
-                    String doorLocation = world.getKey().asString() + ":" + x + ":" + y + ":" + z;
-                    setd.put("tardis_id", dbID);
-                    setd.put("door_type", 1);
-                    setd.put("door_location", doorLocation);
-                    setd.put("door_direction", "SOUTH");
-                    plugin.getQueryFactory().doInsert("doors", setd);
-                }
-            }
-            if (type.equals(Material.STONE_BUTTON)) { // random button
-                // remember the location of this button
-                String button = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                plugin.getQueryFactory().insertSyncControl(dbID, 1, button, 0);
-            }
-            if (type.equals(Material.JUKEBOX)) {
-                // remember the location of this Advanced Console
-                String advanced = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                plugin.getQueryFactory().insertSyncControl(dbID, 15, advanced, 0);
-                // set block data to correct BARRIER + Item Display
-                data = TARDISConstants.BARRIER;
-                // spawn an item display entity
-                TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.ADVANCED_CONSOLE, world, x, y, z);
-            }
-            if (type.equals(Material.LEVER)) {
-                String handbrakeLocation = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                plugin.getQueryFactory().insertSyncControl(dbID, 0, handbrakeLocation, 0);
-                // create default json for ARS
-                String[][][] empty = new String[3][9][9];
-                for (int ars_y = 0; ars_y < 3; ars_y++) {
-                    for (int ars_x = 0; ars_x < 9; ars_x++) {
-                        for (int ars_z = 0; ars_z < 9; ars_z++) {
-                            empty[ars_y][ars_x][ars_z] = "STONE";
-                        }
-                    }
-                }
-                String control = "ORANGE_POPLAR_LEAVES";
-                empty[1][4][4] = control;
-                // the 3 slots on the same level
-                empty[1][4][5] = control;
-                empty[1][5][4] = control;
-                empty[1][5][5] = control;
-                Gson gson = new GsonBuilder().disableHtmlEscaping().create();
-                JsonArray json = JsonParser.parseString(gson.toJson(empty)).getAsJsonArray();
-                HashMap<String, Object> seta = new HashMap<>();
-                seta.put("tardis_id", dbID);
-                seta.put("json", json.toString());
-                plugin.getQueryFactory().doInsert("ars", seta);
-            }
-            if (type.equals(Material.COMMAND_BLOCK)) {
-                // command block - remember it to spawn the creeper on.
-                String creeperLocation = world.getKey().asString() + ":" + (x + 0.5) + ":" + y + ":" + (z + 0.5);
-                set.put("creeper", creeperLocation);
-                data = Material.TUFF.createBlockData();
-            }
-            if (type.equals(Material.OAK_BUTTON)) {
-                // oak button - remember it for the Artron Energy Capacitor.
-                String woodButtonLocation = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                plugin.getQueryFactory().insertSyncControl(dbID, 6, woodButtonLocation, 0);
-            }
-            if (type.equals(Material.RED_MUSHROOM_BLOCK)) { // red mushroom block for repeaters
-                // save repeater locations
-                if (j < 6) {
-                    String repeater = world.getKey().asString() + ":" + x + ":" + y + ":" + z;
-                    data = Material.REPEATER.createBlockData();
-                    Directional directional = (Directional) data;
-                    switch (j) {
-                        case 2 -> {
-                            directional.setFacing(BlockFace.WEST);
-                            plugin.getQueryFactory().insertSyncControl(dbID, 3, repeater, 0);
-                        }
-                        case 3 -> {
-                            directional.setFacing(BlockFace.NORTH);
-                            plugin.getQueryFactory().insertSyncControl(dbID, 2, repeater, 0);
-                        }
-                        case 4 -> {
-                            directional.setFacing(BlockFace.SOUTH);
-                            plugin.getQueryFactory().insertSyncControl(dbID, 5, repeater, 0);
-                        }
-                        default -> {
-                            directional.setFacing(BlockFace.EAST);
-                            plugin.getQueryFactory().insertSyncControl(dbID, 4, repeater, 0);
-                        }
-                    }
-                    j++;
-                }
-            }
-            TARDISBlockSetters.setBlock(world, x, y, z, data);
-            if (player != null) {
-                double progress = counter / div;
-                if (progress > 1.0) {
-                    progress = 1.0;
-                }
-                bb.setProgress(progress);
-            }
-            if (col == d && row < w) {
-                row++;
-            }
-            if (col == d && row == w && level < h) {
-                row = 0;
-                level++;
-                if (player != null) {
-                    // set progress bar title
-                    if (level == h) {
-                        bb.setTitle(TARDISConstants.GROWTH_STATES.get(31));
-                    } else {
-                        bb.setTitle(TARDISConstants.GROWTH_STATES.get(level));
-                    }
-                }
-            }
-        }
+    protected boolean prepare() {
+        TARDISInteriorPositioning positioning = new TARDISInteriorPositioning(plugin);
+        int slot = positioning.getFreeSlot();
+        pos = positioning.getTIPSData(slot);
+        set.put("tips", slot);
+        origin = new Location(world, pos.getCentreX(), 64, pos.getCentreZ());
+        return true;
     }
 
-    public void setTask(int task) {
-        this.task = task;
+    @Override
+    protected SchematicBlocks load() {
+        BlockData[][][] base = BaseBlocks.set(new Template().load(plugin), variant);
+        return SchematicBlocks.of(new FadeMutator(TARDISConstants.RANDOM.nextLong(), 7, variant).applyGradient(base, variant.gradient()));
+    }
+
+    @Override
+    protected void ready() {
+        useClay = useClay();
+        recordChunks(dbID);
+    }
+
+    @Override
+    protected Player viewer() {
+        return player;
+    }
+
+    private BlockData display(TARDISBlockDisplayItem item, int x, int y, int z) {
+        TARDISDisplayItemUtils.set(item, world, x, y, z);
+        return TARDISConstants.BARRIER;
+    }
+
+    private void control(int type, int x, int y, int z) {
+        records.control(type, TARDISStaticLocationGetters.makeLocationStr(world, x, y, z));
+    }
+
+    @Override
+    protected void process(SchematicBlocks.Cell cell, int level, int x, int y, int z) {
+        BlockData data = cell.data();
+        switch (data.getMaterial()) {
+            case NOTE_BLOCK -> {
+                control(14, x, y, z);
+                data = display(TARDISBlockDisplayItem.DISK_STORAGE, x, y, z);
+            }
+            case BLUE_WOOL -> data = switch (useClay) {
+                case TERRACOTTA -> Material.BLUE_TERRACOTTA.createBlockData();
+                case CONCRETE -> Material.BLUE_CONCRETE.createBlockData();
+                default -> display(TARDISBlockDisplayItem.BLUE_BOX, x, y, z);
+            };
+            case CHEST -> control(34, x, y, z);
+            case IRON_DOOR -> {
+                if (((Bisected) data).getHalf() == Bisected.Half.BOTTOM) {
+                    records.door(x, y, z);
+                }
+            }
+            case STONE_BUTTON -> control(1, x, y, z);
+            case JUKEBOX -> {
+                control(15, x, y, z);
+                data = display(TARDISBlockDisplayItem.ADVANCED_CONSOLE, x, y, z);
+            }
+            case LEVER -> {
+                control(0, x, y, z);
+                records.ars("ORANGE_POPLAR_LEAVES", ConsoleSize.MEDIUM, null);
+            }
+            case COMMAND_BLOCK -> {
+                set.put("creeper", records.location(x + 0.5, y, z + 0.5));
+                data = Material.TUFF.createBlockData();
+            }
+            case OAK_BUTTON -> control(6, x, y, z);
+            case RED_MUSHROOM_BLOCK -> {
+                if (repeaters < REPEATER_FACES.length) {
+                    Directional repeater = (Directional) Material.REPEATER.createBlockData();
+                    repeater.setFacing(REPEATER_FACES[repeaters]);
+                    records.control(REPEATER_CONTROLS[repeaters], records.location(x, y, z));
+                    repeaters++;
+                    data = repeater;
+                }
+            }
+            default -> {
+            }
+        }
+        TARDISBlockSetters.setBlock(world, x, y, z, data);
+    }
+
+    @Override
+    protected void finish() {
+        if (plugin.isWorldGuardOnServer() && plugin.getConfig().getBoolean("preferences.use_worldguard")) {
+            UUID uuid = UUID.randomUUID();
+            plugin.getWorldGuardUtils().addWGProtection(uuid, uuid.toString(), pos, world);
+        }
+        updateTardis(dbID);
     }
 }

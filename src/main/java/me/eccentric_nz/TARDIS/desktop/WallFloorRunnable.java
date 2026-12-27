@@ -16,11 +16,11 @@
  */
 package me.eccentric_nz.TARDIS.desktop;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.api.event.TARDISDesktopThemeEvent;
+import me.eccentric_nz.TARDIS.builders.interior.AbstractInteriorBuildRunnable;
+import me.eccentric_nz.TARDIS.builders.interior.SchematicBlocks;
 import me.eccentric_nz.TARDIS.builders.interior.TARDISInteriorPositioning;
 import me.eccentric_nz.TARDIS.builders.interior.TIPSData;
 import me.eccentric_nz.TARDIS.customblocks.TARDISBlockDisplayItem;
@@ -29,11 +29,11 @@ import me.eccentric_nz.TARDIS.database.data.Tardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.floodgate.TARDISFloodgate;
-import me.eccentric_nz.TARDIS.schematic.SchematicGZip;
 import me.eccentric_nz.TARDIS.utility.TARDISBlockSetters;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
+import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 
@@ -41,136 +41,105 @@ import java.util.HashMap;
 import java.util.UUID;
 
 /**
- * There was also a safety mechanism for when TARDIS rooms were deleted,
- * automatically relocating any living beings in the deleted room, depositing
- * them in the control room.
+ * Swaps the wall, floor and blue box blocks of the current console.
  *
  * @author eccentric_nz
  */
-public class WallFloorRunnable extends DesktopThemeRunnable {
+public class WallFloorRunnable extends AbstractInteriorBuildRunnable implements DesktopThemeRunnable {
 
-    private final TARDIS plugin;
     private final UUID uuid;
     private final UpgradeData tud;
-    private boolean running;
-    private int level = 0;
-    private int row = 0;
-    private int h;
-    private int w;
-    private int c;
-    private int sx;
-    private int sy;
-    private int sz;
-    private World world;
-    private JsonArray arr;
-    private Material wall_type;
-    private Material floor_type;
+    private Tardis tardis;
     private Player player;
+    private Material wallType;
+    private Material floorType;
+    private boolean bedrockPlayer;
 
     public WallFloorRunnable(TARDIS plugin, UUID uuid, UpgradeData tud) {
-        this.plugin = plugin;
+        super(plugin, null);
         this.uuid = uuid;
         this.tud = tud;
     }
 
     @Override
+    public void setTaskID(int taskID) {
+        setTask(taskID);
+    }
 
-    public void run() {
-        // initialise
-        if (!running) {
-            // get JSON
-            JsonObject obj = SchematicGZip.getObject(plugin, "consoles", tud.getSchematic().getPermission(), tud.getSchematic().isCustom());
-            if (obj == null) {
-                return;
-            }
-            // get dimensions
-            JsonObject dimensions = obj.get("dimensions").getAsJsonObject();
-            h = dimensions.get("height").getAsInt();
-            w = dimensions.get("width").getAsInt();
-            c = dimensions.get("length").getAsInt();
-            // calculate sx, sy, sz
-            HashMap<String, Object> wheret = new HashMap<>();
-            wheret.put("uuid", uuid.toString());
-            ResultSetTardis rs = new ResultSetTardis(plugin, wheret, "", false);
-            if (!rs.resultSet()) {
-                // abort and return energy
-                HashMap<String, Object> wherea = new HashMap<>();
-                wherea.put("uuid", uuid.toString());
-                int amount = plugin.getArtronConfig().getInt("upgrades." + tud.getSchematic().getPermission());
-                plugin.getQueryFactory().alterEnergyLevel("tardis", amount, wherea, player);
-            }
-            Tardis tardis = rs.getTardis();
-            int slot = tardis.getTIPS();
-            if (slot != -1000001) { // default world - use TIPS
-                TARDISInteriorPositioning tintpos = new TARDISInteriorPositioning(plugin);
-                TIPSData pos = tintpos.getTIPSData(slot);
-                sx = pos.getCentreX();
-                sz = pos.getCentreZ();
-            } else {
-                int[] gsl = plugin.getLocationUtils().getStartLocation(tardis.getTardisId());
-                sx = gsl[0];
-                sz = gsl[2];
-            }
-            sy = tud.getSchematic().getStartY();
-            world = TARDISStaticLocationGetters.getWorldFromSplitString(tardis.getChunk());
-            // wall/floor block prefs
-            wall_type = Material.valueOf(tud.getWall());
-            floor_type = Material.valueOf(tud.getFloor());
-            // get input array
-            arr = obj.get("input").getAsJsonArray();
-            // set running
-            running = true;
-            player = plugin.getServer().getPlayer(uuid);
-            plugin.getPM().callEvent(new TARDISDesktopThemeEvent(player, tardis, tud));
-            // remove upgrade data
-            plugin.getTrackerKeeper().getUpgrades().remove(uuid);
+    @Override
+    protected boolean prepare() {
+        player = plugin.getServer().getPlayer(uuid);
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("uuid", uuid.toString());
+        ResultSetTardis rs = new ResultSetTardis(plugin, where, "", false);
+        if (!rs.resultSet()) {
+            // abort and return energy
+            int amount = plugin.getArtronConfig().getInt("upgrades." + tud.getSchematic().getPermission());
+            plugin.getQueryFactory().alterEnergyLevel("tardis", amount, where, player);
+            return false;
         }
-        if (level == (h - 1) && row == (w - 1)) {
-            // we're finished cancel the task
-            plugin.getServer().getScheduler().cancelTask(taskID);
-            taskID = 0;
-            plugin.getMessenger().send(player, TardisModule.TARDIS, "UPGRADE_FINISHED");
+        tardis = rs.getTardis();
+        world = TARDISStaticLocationGetters.getWorldFromSplitString(tardis.getChunk());
+        int y = tud.getSchematic().getStartY();
+        if (tardis.getTIPS() != -1000001) {
+            TIPSData pos = new TARDISInteriorPositioning(plugin).getTIPSData(tardis.getTIPS());
+            origin = new Location(world, pos.getCentreX(), y, pos.getCentreZ());
         } else {
-            JsonArray floor = arr.get(level).getAsJsonArray();
-            JsonArray r = (JsonArray) floor.get(row);
-            // place a row of blocks
-            for (int col = 0; col < c; col++) {
-                JsonObject bb = r.get(col).getAsJsonObject();
-                int x = sx + row;
-                int y = sy + level;
-                int z = sz + col;
-                BlockData data = plugin.getServer().createBlockData(bb.get("data").getAsString());
-                Material type = data.getMaterial();
-                if (type.equals(Material.ORANGE_WOOL)) {
-                    if (wall_type == Material.ORANGE_WOOL) {
-                        if (!TARDISFloodgate.isFloodgateEnabled() || !TARDISFloodgate.isBedrockPlayer(player)) {
-                            data = TARDISConstants.BARRIER;
-                            TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.HEXAGON, world, x, y, z);
-                        }
-                    } else {
-                        data = wall_type.createBlockData();
-                    }
-                    TARDISBlockSetters.setBlock(world, x, y, z, data);
-                }
-                if (type.equals(Material.LIGHT_GRAY_WOOL)) {
-                    type = floor_type;
-                    TARDISBlockSetters.setBlock(world, x, y, z, type);
-                }
-                if (type.equals(Material.BLUE_WOOL)) {
-                    if (!TARDISFloodgate.isFloodgateEnabled() || !TARDISFloodgate.isBedrockPlayer(player)) {
-                        data = TARDISConstants.BARRIER;
-                        TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.BLUE_BOX, world, x, y, z);
-                    }
-                    TARDISBlockSetters.setBlock(world, x, y, z, data);
-                }
-            }
-            if (row < w) {
-                row++;
-            }
-            if (row == w && level < h) {
-                row = 0;
-                level++;
-            }
+            int[] start = plugin.getLocationUtils().getStartLocation(tardis.getTardisId());
+            origin = new Location(world, start[0], y, start[2]);
+        }
+        wallType = Material.valueOf(tud.getWall().split(":")[0]);
+        floorType = Material.valueOf(tud.getFloor().split(":")[0]);
+        bedrockPlayer = player != null && TARDISFloodgate.isFloodgateEnabled() && TARDISFloodgate.isBedrockPlayer(player);
+        return true;
+    }
+
+    @Override
+    protected SchematicBlocks load() {
+        return SchematicBlocks.read(plugin, tud.getSchematic());
+    }
+
+    @Override
+    protected void ready() {
+        plugin.getPM().callEvent(new TARDISDesktopThemeEvent(player, tardis, tud));
+        plugin.getTrackerKeeper().getUpgrades().remove(uuid);
+    }
+
+    @Override
+    protected void process(SchematicBlocks.Cell cell, int level, int x, int y, int z) {
+        BlockData data = cell.data();
+        Material type = data.getMaterial();
+        if (type != Material.ORANGE_WOOL && type != Material.LIGHT_GRAY_WOOL && type != Material.BLUE_WOOL) {
+            return;
+        }
+        Block block = world.getBlockAt(x, y, z);
+        if (block.getType() == Material.BARRIER) {
+            // remove the old item display
+            TARDISDisplayItemUtils.remove(block);
+        }
+        BlockData replacement = switch (type) {
+            case ORANGE_WOOL -> wallType == Material.ORANGE_WOOL
+                    ? display(data, TARDISBlockDisplayItem.HEXAGON, x, y, z)
+                    : wallType.createBlockData();
+            case BLUE_WOOL -> display(data, TARDISBlockDisplayItem.BLUE_BOX, x, y, z);
+            default -> floorType.createBlockData();
+        };
+        TARDISBlockSetters.setBlock(world, x, y, z, replacement);
+    }
+
+    private BlockData display(BlockData fallback, TARDISBlockDisplayItem item, int x, int y, int z) {
+        if (bedrockPlayer) {
+            return fallback;
+        }
+        TARDISDisplayItemUtils.set(item, world, x, y, z);
+        return TARDISConstants.BARRIER;
+    }
+
+    @Override
+    protected void finish() {
+        Player p = plugin.getServer().getPlayer(uuid);
+        if (p != null) {
+            plugin.getMessenger().send(p, TardisModule.TARDIS, "UPGRADE_FINISHED");
         }
     }
 }

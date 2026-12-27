@@ -16,22 +16,11 @@
  */
 package me.eccentric_nz.TARDIS.desktop;
 
+
 /**
- * @author eccentric_nz
+ * A repeating task that changes a desktop theme.
  */
-public class DesktopThemeRunnable implements Runnable {
+public interface DesktopThemeRunnable extends Runnable {
 
-    int taskID;
-
-    DesktopThemeRunnable() {
-    }
-
-    public void setTaskID(int taskID) {
-        this.taskID = taskID;
-    }
-
-    @Override
-    public void run() {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
+    void setTaskID(int taskID);
 }

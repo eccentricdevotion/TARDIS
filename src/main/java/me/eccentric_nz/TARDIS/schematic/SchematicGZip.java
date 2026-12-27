@@ -31,83 +31,31 @@ import java.util.zip.GZIPOutputStream;
 public class SchematicGZip {
 
     public static void zip(String instr, String outstr) {
-        try {
-            FileInputStream fis = new FileInputStream(instr);
-            FileOutputStream fos = new FileOutputStream(outstr);
-            GZIPOutputStream gzos = new GZIPOutputStream(fos);
-            byte[] buffer = new byte[1024 * 16];
-            int len;
-            while ((len = fis.read(buffer)) != -1) {
-                gzos.write(buffer, 0, len);
-            }
-            gzos.close();
-            fos.close();
-            fis.close();
+        try (FileInputStream fis = new FileInputStream(instr);
+             GZIPOutputStream gzos = new GZIPOutputStream(new FileOutputStream(outstr))) {
+            fis.transferTo(gzos);
         } catch (IOException e) {
             TARDIS.plugin.debug("Could not GZip schematic file!" + e.getMessage());
         }
     }
 
     public static JsonObject unzip(String instr) {
-        InputStreamReader isr = null;
-        StringWriter sw = null;
-        String s = "";
-        try {
-            GZIPInputStream gzis = new GZIPInputStream(new FileInputStream(instr));
-            isr = new InputStreamReader(gzis, StandardCharsets.UTF_8);
-            sw = new StringWriter();
-            char[] buffer = new char[1024 * 16];
-            int len;
-            while ((len = isr.read(buffer)) > 0) {
-                sw.write(buffer, 0, len);
-            }
-            s = sw.toString();
+        try (InputStream stream = new FileInputStream(instr)) {
+            return unzip(stream);
         } catch (IOException ex) {
             TARDIS.plugin.debug("Could not read GZip schematic file! " + ex.getMessage());
-        } finally {
-            try {
-                if (sw != null) {
-                    sw.close();
-                }
-                if (isr != null) {
-                    isr.close();
-                }
-            } catch (IOException ex) {
-                TARDIS.plugin.debug("Could not close GZip schematic file! " + ex.getMessage());
-            }
+            return null;
         }
-        return (s.startsWith("{")) ? JsonParser.parseString(s).getAsJsonObject() : null;
     }
 
     public static JsonObject unzip(InputStream stream) {
-        InputStreamReader isr = null;
-        StringWriter sw = null;
-        String s = "";
-        try {
-            GZIPInputStream gzis = new GZIPInputStream(stream);
-            isr = new InputStreamReader(gzis, StandardCharsets.UTF_8);
-            sw = new StringWriter();
-            char[] buffer = new char[1024 * 16];
-            int len;
-            while ((len = isr.read(buffer)) > 0) {
-                sw.write(buffer, 0, len);
-            }
-            s = sw.toString();
+        try (stream; GZIPInputStream gzis = new GZIPInputStream(stream)) {
+            String s = new String(gzis.readAllBytes(), StandardCharsets.UTF_8);
+            return (s.startsWith("{")) ? JsonParser.parseString(s).getAsJsonObject() : null;
         } catch (IOException ex) {
             TARDIS.plugin.debug("Could not read GZip schematic file! " + ex.getMessage());
-        } finally {
-            try {
-                if (sw != null) {
-                    sw.close();
-                }
-                if (isr != null) {
-                    isr.close();
-                }
-            } catch (IOException ex) {
-                TARDIS.plugin.debug("Could not close GZip schematic file! " + ex.getMessage());
-            }
+            return null;
         }
-        return (s.startsWith("{")) ? JsonParser.parseString(s).getAsJsonObject() : null;
     }
 
     public static JsonObject getObject(TARDIS plugin, String folder, String which, boolean user) {

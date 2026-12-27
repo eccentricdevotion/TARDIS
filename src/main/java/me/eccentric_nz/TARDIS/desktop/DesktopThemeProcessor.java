@@ -213,7 +213,7 @@ public class DesktopThemeProcessor {
         String config_path = (archive_next != null) ? "upgrades.archive." + archive_next.getConsoleSize().getConfigPath() : "upgrades." + tud.getSchematic().getPermission().toLowerCase(Locale.ROOT);
         int amount = plugin.getArtronConfig().getInt(config_path);
         DesktopThemeRunnable ttr;
-        boolean hasLava = tud.getPrevious().getPermission().equals("master") || tud.getPrevious().getPermission().equals("delta");
+        boolean hasLava = tud.getPrevious().getPermission().equals("master") || tud.getPrevious().getPermission().equals("delta") || tud.getPrevious().getPermission().equals("mechanical");
         if (tud.getPrevious().equals(tud.getSchematic()) && archive_next == null) {
             if (tud.getSchematic().getPermission().equals("fade")) {
                 // change the base and gradient blocks in the fade console
@@ -224,7 +224,7 @@ public class DesktopThemeProcessor {
                 ttr = new WallFloorRunnable(plugin, uuid, tud);
             }
         } else {
-            // check for master
+            // check for master, delta and mechanical desktops
             if (hasLava) {
                 // remove lava and water
                 new Delavafier(plugin, uuid).swap();

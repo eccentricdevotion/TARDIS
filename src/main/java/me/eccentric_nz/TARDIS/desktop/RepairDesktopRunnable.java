@@ -16,717 +16,110 @@
  */
 package me.eccentric_nz.TARDIS.desktop;
 
-import com.destroystokyo.paper.MaterialTags;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.TARDISBuilderInstanceKeeper;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.event.TARDISDesktopThemeEvent;
-import me.eccentric_nz.TARDIS.builders.interior.TARDISInteriorPositioning;
-import me.eccentric_nz.TARDIS.builders.interior.TIPSData;
-import me.eccentric_nz.TARDIS.builders.utility.FractalFence;
-import me.eccentric_nz.TARDIS.console.ConsoleBuilder;
-import me.eccentric_nz.TARDIS.console.ConsoleDestroyer;
-import me.eccentric_nz.TARDIS.customblocks.TARDISBlockDisplayItem;
+import me.eccentric_nz.TARDIS.builders.interior.SchematicBlocks;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.database.data.Archive;
-import me.eccentric_nz.TARDIS.database.data.Tardis;
-import me.eccentric_nz.TARDIS.database.resultset.ResultSetScreenInteraction;
-import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.enumeration.ConsoleSize;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
-import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.rooms.CondenserData;
-import me.eccentric_nz.TARDIS.rotors.TimeRotor;
-import me.eccentric_nz.TARDIS.schematic.SchematicGZip;
-import me.eccentric_nz.TARDIS.schematic.archive.ResultSetArchiveByUse;
-import me.eccentric_nz.TARDIS.schematic.setters.*;
-import me.eccentric_nz.TARDIS.utility.TARDISBannerData;
-import me.eccentric_nz.TARDIS.utility.TARDISBlockSetters;
-import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
-import me.eccentric_nz.TARDIS.utility.protection.TARDISProtectionRemover;
-import org.bukkit.*;
+import org.bukkit.Chunk;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.BlockState;
-import org.bukkit.block.data.Bisected;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.Directional;
-import org.bukkit.block.data.Levelled;
-import org.bukkit.entity.*;
-import org.bukkit.persistence.PersistentDataType;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
- * There was also a safety mechanism for when TARDIS rooms were deleted, automatically relocating any living beings in
- * the deleted room, depositing them in the control room.
+ * Rebuilds the current console.
  *
  * @author eccentric_nz
  */
-public class RepairDesktopRunnable extends DesktopThemeRunnable {
+public class RepairDesktopRunnable extends ThemeBuildRunnable {
 
-    private final TARDIS plugin;
-    private final UUID uuid;
-    private final UpgradeData tud;
-    private final HashMap<Block, BlockData> postBedBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postDoorBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postDripstoneBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postLanternBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postLeverBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postLichenBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postPistonBaseBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postPistonExtensionBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postRedstoneTorchBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postRepeaterBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postSculkVeinBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postStickyPistonBaseBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> postTorchBlocks = new HashMap<>();
-    private final HashMap<Block, JsonObject> postSignBlocks = new HashMap<>();
-    private final HashMap<Block, BlockData> sidratFenceBlocks = new HashMap<>();
-    private final HashMap<Block, TARDISBannerData> postBannerBlocks = new HashMap<>();
-    private final List<Block> fractalBlocks = new ArrayList<>();
-    private final List<Block> iceBlocks = new ArrayList<>();
-    private final List<Block> postLightBlocks = new ArrayList<>();
     private final boolean clean;
-    private boolean running;
-    private int id, slot, c, h, w, level = 0, row = 0, sx, sy, sz, rx, rz, j = 2;
-    private World world;
-    private List<Chunk> chunks;
-    private Block postBedrock;
-    private Location postOod;
-    private JsonObject obj;
-    private JsonArray arr;
-    private Material wall_type;
-    private Material floor_type;
-    private HashMap<String, Object> set;
-    private HashMap<String, Object> where;
-    private boolean own_world;
-    private Location wg1;
-    private Location wg2;
-    private Player player;
-    private Location ender = null;
     private Archive archive;
 
     RepairDesktopRunnable(TARDIS plugin, UUID uuid, UpgradeData tud, boolean clean) {
-        this.plugin = plugin;
-        this.uuid = uuid;
-        this.tud = tud;
+        super(plugin, uuid, tud);
         this.clean = clean;
     }
 
     @Override
-
-    public void run() {
-        // initialise
-        if (!running) {
-            // get archive if necessary
-            if (tud.getSchematic().getPermission().equals("archive")) {
-                ResultSetArchiveByUse rs = new ResultSetArchiveByUse(plugin, uuid.toString(), 1);
-                if (rs.resultSet()) {
-                    archive = rs.getArchive();
-                } else {
-                    // abort
-                    Player cp = plugin.getServer().getPlayer(uuid);
-                    plugin.getMessenger().send(cp, TardisModule.TARDIS, "ARCHIVE_NOT_FOUND");
-                    // cancel task
-                    plugin.getServer().getScheduler().cancelTask(taskID);
-                    return;
-                }
-            }
-            set = new HashMap<>();
-            where = new HashMap<>();
+    protected boolean prepare() {
+        if (permission.equals("archive")) {
+            archive = findArchive(1);
             if (archive == null) {
-                // get JSON
-                obj = SchematicGZip.getObject(plugin, "consoles", tud.getSchematic().getPermission(), tud.getSchematic().isCustom());
-                if (obj == null) {
-                    return;
-                }
-            } else {
-                obj = archive.getJSON();
+                sendMessage("ARCHIVE_NOT_FOUND");
+                return false;
             }
-            // get dimensions
-            JsonObject dimensions = obj.get("dimensions").getAsJsonObject();
-            h = dimensions.get("height").getAsInt();
-            w = dimensions.get("width").getAsInt();
-            c = dimensions.get("length").getAsInt();
-            // calculate sx, sy, sz
-            HashMap<String, Object> wheret = new HashMap<>();
-            wheret.put("uuid", uuid.toString());
-            ResultSetTardis rs = new ResultSetTardis(plugin, wheret, "", false);
-            if (!rs.resultSet()) {
-                // ?
-                return;
-            }
-            Tardis tardis = rs.getTardis();
-            slot = tardis.getTIPS();
-            id = tardis.getTardisId();
-            Chunk chunk = TARDISStaticLocationGetters.getChunk(tardis.getChunk());
-            if (tud.getPrevious().getPermission().equals("ender")) {
-                // remove ender crystal
-                for (Entity entity : chunk.getEntities()) {
-                    if (entity.getType().equals(EntityType.END_CRYSTAL)) {
-                        entity.remove();
-                    }
-                }
-            }
-            if (tardis.getRotor() != null) {
-                // remove item frame and delete UUID in db
-                ItemFrame itemFrame = TimeRotor.getItemFrame(tardis.getRotor());
-                // only if entity still exists
-                if (itemFrame != null) {
-                    if (tud.getPrevious().getPermission().equals("mechanical")) {
-                        // remove the engine item frame
-                        ItemFrame engine = ItemFrameSetter.getItemFrameFromLocation(itemFrame.getLocation().add(0, -4, 0));
-                        if (engine != null) {
-                            engine.setItem(null, false);
-                            engine.remove();
-                        }
-                    }
-                    itemFrame.setItem(null, false);
-                    itemFrame.remove();
-                    TimeRotor.updateRotorRecord(id, "");
-                    plugin.getGeneralKeeper().getTimeRotors().add(tardis.getRotor());
-                }
-            }
-            // remove console if present
-            ResultSetScreenInteraction rssi = new ResultSetScreenInteraction(plugin, id);
-            if (rssi.resultSet() && rssi.getUuid() != null) {
-                Entity screen = plugin.getServer().getEntity(rssi.getUuid());
-                if (screen != null && screen.getPersistentDataContainer().has(plugin.getUnaryKey(), PersistentDataType.STRING)) {
-                    String uuids = screen.getPersistentDataContainer().get(plugin.getUnaryKey(), PersistentDataType.STRING);
-                    if (uuids != null) {
-                        // remove the console
-                        new ConsoleDestroyer(plugin).returnStack(uuids, id);
-                    }
-                }
-            }
-            chunks = ChunkUtils.getConsoleChunks(chunk, tud.getSchematic());
-            if (!tardis.getCreeper().isEmpty()) {
-                Location creeper = TARDISStaticLocationGetters.getLocationFromDB(tardis.getCreeper());
-                if (tud.getPrevious().getPermission().equals("division") || tud.getPrevious().getPermission().equals("hospital")) {
-                    // remove ood
-                    new FollowerSpawner(plugin).removeDivisionOod(creeper);
-                }
-                // remove the charged creeper
-                Entity ent = creeper.getWorld().spawnEntity(creeper, EntityType.EGG);
-                ent.getNearbyEntities(1.5d, 1.5d, 1.5d).forEach((e) -> {
-                    if (e instanceof Creeper) {
-                        e.remove();
-                    }
-                });
-                ent.remove();
-            }
-            if (slot != -1000001) { // default world - use TIPS
-                TARDISInteriorPositioning tintpos = new TARDISInteriorPositioning(plugin);
-                TIPSData pos = tintpos.getTIPSData(slot);
-                sx = pos.getCentreX();
-                rx = pos.getCentreX();
-                sz = pos.getCentreZ();
-                rz = pos.getCentreZ();
-            } else {
-                int[] gsl = plugin.getLocationUtils().getStartLocation(tardis.getTardisId());
-                sx = gsl[0];
-                rx = gsl[1];
-                sz = gsl[2];
-                rz = gsl[3];
-            }
-            sy = tud.getSchematic().getStartY();
-            world = TARDISStaticLocationGetters.getWorldFromSplitString(tardis.getChunk());
-            own_world = plugin.getConfig().getBoolean("creation.create_worlds");
-            wg1 = new Location(world, sx, sy, sz);
-            wg2 = new Location(world, sx + (w - 1), sy + (h - 1), sz + (c - 1));
-            // wall/floor block prefs
-            String[] wall = tud.getWall().split(":");
-            String[] floor = tud.getFloor().split(":");
-            wall_type = Material.valueOf(wall[0]);
-            floor_type = Material.valueOf(floor[0]);
-            // get input array
-            arr = obj.get("input").getAsJsonArray();
-            // clear existing precious blocks and remove the entries from the protection map
-            new TARDISProtectionRemover(plugin).cleanInteriorBlocks(id);
-            // set running
-            running = true;
-            player = plugin.getServer().getPlayer(uuid);
-            // remove upgrade data
-            plugin.getTrackerKeeper().getUpgrades().remove(uuid);
-            // clear lamps table as we'll be adding the new lamp positions later
-            HashMap<String, Object> wherel = new HashMap<>();
-            wherel.put("tardis_id", id);
-            plugin.getQueryFactory().doDelete("lamps", wherel);
-            chunks.forEach((c) -> {
-                // remove any display items lamps
-                TARDISDisplayItemUtils.removeEntitiesInChunk(c, sy, sy + h);
-            });
-            plugin.getPM().callEvent(new TARDISDesktopThemeEvent(player, tardis, tud));
         }
-        if (level == (h - 1) && row == (w - 1)) {
-            // we're finished
-            // remove items
-            chunks.forEach((chink) -> {
-                // remove dropped items
-                for (Entity e : chink.getEntities()) {
-                    if (e instanceof Item) {
-                        e.remove();
+        return locate(archive != null ? archive.getY() : schematic.getStartY());
+    }
+
+    @Override
+    protected SchematicBlocks load() {
+        return archive != null ? SchematicBlocks.parse(plugin, archive.getJSON()) : super.load();
+    }
+
+    @Override
+    protected void ready() {
+        super.ready();
+        chunks = ChunkUtils.getConsoleChunks(chunk, schematic);
+        removeOldConsole();
+        clearRecords();
+        int y = origin.getBlockY();
+        chunks.forEach((c) -> TARDISDisplayItemUtils.removeEntitiesInChunk(c, y, y + blocks.height()));
+        callEvent();
+    }
+
+    @Override
+    protected void finish() {
+        removeItems(chunks);
+        placeFinishingTouches();
+        addWorldGuard();
+        saveTardis();
+        if (permission.equals("coral") && tud.getPrevious().getConsoleSize() == ConsoleSize.TALL) {
+            clearAboveCoral();
+        }
+        rewriteChunks();
+        if (!clean) {
+            chargeForCondensed();
+        }
+        sendMessage(clean ? "REPAIR_CLEAN" : "REPAIR_DONE");
+    }
+
+    private void clearAboveCoral() {
+        int bottom = origin.getBlockY() + blocks.height();
+        for (Chunk c : chunks) {
+            for (int y = bottom; y < bottom + 32 - blocks.height(); y++) {
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        Block b = c.getWorld().getBlockAt((c.getX() * 16) + x, y, (c.getZ() * 16) + z);
+                        b.setBlockData(TARDISConstants.AIR);
                     }
                 }
-            });
-            // put on the door, redstone torches, signs, beds, and the repeaters
-            postBedBlocks.forEach(Block::setBlockData);
-            postDoorBlocks.forEach(Block::setBlockData);
-            postRedstoneTorchBlocks.forEach(Block::setBlockData);
-            postLeverBlocks.forEach(Block::setBlockData);
-            postTorchBlocks.forEach(Block::setBlockData);
-            postLanternBlocks.forEach(Block::setBlockData);
-            postRepeaterBlocks.forEach(Block::setBlockData);
-            postDripstoneBlocks.forEach(Block::setBlockData);
-            postLichenBlocks.forEach(Block::setBlockData);
-            postSculkVeinBlocks.forEach(Block::setBlockData);
-            postStickyPistonBaseBlocks.forEach(Block::setBlockData);
-            postPistonBaseBlocks.forEach(Block::setBlockData);
-            postPistonExtensionBlocks.forEach(Block::setBlockData);
-            SignSetter.setSigns(postSignBlocks, plugin, id);
-            BannerSetter.setBanners(postBannerBlocks);
-            SIDRATFenceSetter.update(sidratFenceBlocks);
-            postLightBlocks.forEach((block) -> {
-                if (block.getType().isAir()) {
-                    Levelled levelled = TARDISConstants.LIGHT;
-                    levelled.setLevel(15);
-                    block.setBlockData(levelled);
-                }
-            });
-            for (int f = 0; f < fractalBlocks.size(); f++) {
-                FractalFence.grow(fractalBlocks.get(f), f);
-            }
-            if (tud.getSchematic().getPermission().equals("cave")) {
-                iceBlocks.forEach((ice) -> ice.setBlockData(TARDISConstants.WATER));
-                iceBlocks.clear();
-            }
-            if (postBedrock != null) {
-                postBedrock.setBlockData(TARDISConstants.GLASS);
-            }
-            if (postOod != null) {
-                // spawn Ood
-                new FollowerSpawner(plugin).spawnDivisionOod(postOod);
-            }
-            if (plugin.isWorldGuardOnServer() && plugin.getConfig().getBoolean("preferences.use_worldguard")) {
-                if (slot == -1) {
-                    plugin.getWorldGuardUtils().addWGProtection(player, wg1, wg2);
-                }
-            }
-            if (ender != null) {
-                Entity ender_crystal = world.spawnEntity(ender, EntityType.END_CRYSTAL);
-                ((EnderCrystal) ender_crystal).setShowingBottom(false);
-            }
-            // mannequins
-            if (obj.has("mannequins")) {
-                JsonArray mannequins = obj.get("mannequins").getAsJsonArray();
-                MannequinSetter.setMannequins(mannequins, world, rx, sy, rz);
-            }
-            // armour stands
-            if (obj.has("armour_stands")) {
-                JsonArray stands = obj.get("armour_stands").getAsJsonArray();
-                ArmourStandSetter.setStands(stands, world, rx, sy, rz);
-            }
-            // paintings
-            if (obj.has("paintings")) {
-                JsonArray paintings = (JsonArray) obj.get("paintings");
-                PaintingSetter.setArt(paintings, world, rx, sy, rz);
-            }
-            if (obj.has("item_frames")) {
-                JsonArray frames = obj.get("item_frames").getAsJsonArray();
-                ItemFrameSetter.curate(frames, wg1, id);
-            }
-            if (obj.has("item_displays")) {
-                JsonArray displays = obj.get("item_displays").getAsJsonArray();
-                ItemDisplaySetter.process(displays, player, wg1, id);
-            }
-            // finished processing - update tardis table!
-            if (!set.isEmpty()) {
-                where.put("tardis_id", id);
-                plugin.getQueryFactory().doUpdate("tardis", set, where);
-            }
-            if (tud.getSchematic().getPermission().equals("coral") && tud.getPrevious().getConsoleSize().equals(ConsoleSize.TALL)) {
-                // clean up space above coral console
-                int tidy = sy + h;
-                int plus = 32 - h;
-                chunks.forEach((chk) -> setAir(chk.getBlock(0, 64, 0).getX(), tidy, chk.getBlock(0, 64, 0).getZ(), chk.getWorld(), plus));
-            }
-            // add / remove chunks from the chunks table
-            HashMap<String, Object> wherec = new HashMap<>();
-            wherec.put("tardis_id", id);
-            plugin.getQueryFactory().doDelete("chunks", wherec);
-            // update chunks list in DB
-            plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> chunks.forEach((hunk) -> {
-                HashMap<String, Object> setc = new HashMap<>();
-                setc.put("tardis_id", id);
-                setc.put("world", world.getKey().asString());
-                setc.put("x", hunk.getX());
-                setc.put("z", hunk.getZ());
-                plugin.getQueryFactory().doInsert("chunks", setc);
-            }), 20L);
-            // remove blocks from condenser table if necessary
-            if (!clean && plugin.getGeneralKeeper().getRoomCondenserData().containsKey(uuid)) {
-                CondenserData c_data = plugin.getGeneralKeeper().getRoomCondenserData().get(uuid);
-                int amount = 0;
-                for (Map.Entry<String, Integer> entry : c_data.getBlockIDCount().entrySet()) {
-                    HashMap<String, Object> whered = new HashMap<>();
-                    whered.put("tardis_id", c_data.getTardis_id());
-                    whered.put("block_data", entry.getKey());
-                    plugin.getQueryFactory().alterCondenserBlockCount(entry.getValue(), whered);
-                    amount += entry.getValue() * plugin.getCondensables().get(entry.getKey());
-                }
-                plugin.getGeneralKeeper().getRoomCondenserData().remove(uuid);
-                if (amount > 0) {
-                    HashMap<String, Object> wheret = new HashMap<>();
-                    wheret.put("tardis_id", id);
-                    plugin.getQueryFactory().alterEnergyLevel("tardis", -amount, wheret, player);
-                }
-            }
-            // cancel the task
-            plugin.getServer().getScheduler().cancelTask(taskID);
-            taskID = 0;
-            String message = (clean) ? "REPAIR_CLEAN" : "REPAIR_DONE";
-            plugin.getMessenger().send(player, TardisModule.TARDIS, message);
-        } else {
-            JsonArray floor = arr.get(level).getAsJsonArray();
-            JsonArray r = (JsonArray) floor.get(row);
-            // place a row of blocks
-            for (int col = 0; col < c; col++) {
-                JsonObject bb = r.get(col).getAsJsonObject();
-                int x = sx + row;
-                int y = sy + level;
-                int z = sz + col;
-                BlockData data = plugin.getServer().createBlockData(bb.get("data").getAsString());
-                Material type = data.getMaterial();
-                if (type.equals(Material.BEDROCK)) {
-                    // remember bedrock location to block off the beacon light
-                    String bedrocloc = world.getKey().asString() + ":" + x + ":" + y + ":" + z;
-                    set.put("beacon", bedrocloc);
-                    postBedrock = world.getBlockAt(x, y, z);
-                }
-                if (type.equals(Material.LIGHT_GRAY_CONCRETE) && (
-                        tud.getSchematic().getPermission().equals("bone") ||
-                        tud.getSchematic().getPermission().equals("rustic") ||
-                        tud.getSchematic().getPermission().equals("diner") ||
-                        tud.getSchematic().getPermission().equals("hell_bent")
-                )) {
-                    // get the block
-                    Block block = new Location(world, x, y, z).getBlock();
-                    String ct = switch (tud.getSchematic().getPermission()) {
-                        case "bone" -> "console_light_gray";
-                        case "rustic" -> "console_rustic";
-                        default -> "console_white";
-                    };
-                    // build a console
-                    new ConsoleBuilder(plugin).create(block, ct, id, uuid.toString());
-                }
-                if (type.equals(Material.SCULK_SHRIEKER)) {
-                    // remember the location, so we can make it shriek when flying
-                    String shrieker = new Location(world, x, y, z).toString();
-                    TimeRotor.updateRotorRecord(id, shrieker);
-                }
-                if (type.equals(Material.NOTE_BLOCK)) {
-                    // remember the location of this Disk Storage
-                    String storage = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 14, storage, 0);
-                    // set block data to correct BARRIER + Item Display
-                    data = TARDISConstants.BARRIER;
-                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.DISK_STORAGE, world, x, y, z);
-                }
-                if (type.equals(Material.ORANGE_WOOL)) {
-                    if (wall_type == Material.ORANGE_WOOL) {
-                        data = TARDISConstants.BARRIER;
-                        TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.HEXAGON, world, x, y, z);
-                    } else {
-                        data = wall_type.createBlockData();
-                    }
-                }
-                if (type.equals(Material.BLUE_WOOL)) {
-                    data = TARDISConstants.BARRIER;
-                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.BLUE_BOX, world, x, y, z);
-                }
-                if ((type.equals(Material.WARPED_FENCE) || type.equals(Material.CRIMSON_FENCE)) && tud.getSchematic().getPermission().equals("delta")) {
-                    fractalBlocks.add(world.getBlockAt(x, y, z));
-                }
-                if (type.equals(Material.DEEPSLATE_REDSTONE_ORE) && (tud.getSchematic().getPermission().equals("division") || tud.getSchematic().getPermission().equals("hospital"))) {
-                    // replace with gray concrete
-                    data = tud.getSchematic().getPermission().equals("division") ? Material.GRAY_CONCRETE.createBlockData() : Material.LIGHT_GRAY_CONCRETE.createBlockData();
-                    if (plugin.getConfig().getBoolean("modules.weeping_angels")) {
-                        // remember the block to spawn an Ood on
-                        postOod = new Location(world, x, y + 1, z);
-                    }
-                }
-                if (level == 0 && type.equals(Material.PINK_STAINED_GLASS) && tud.getSchematic().getPermission().equals("division")) {
-                    postLightBlocks.add(world.getBlockAt(x, y - 1, z));
-                }
-                if (type.equals(Material.WHITE_STAINED_GLASS) && (
-                        tud.getSchematic().getPermission().equals("war") ||
-                        tud.getSchematic().getPermission().equals("diner") ||
-                        tud.getSchematic().getPermission().equals("hell_bent")
-                )) {
-                    data = TARDISConstants.BARRIER;
-                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.ROUNDEL, world, x, y, z);
-                }
-                if (type.equals(Material.WHITE_TERRACOTTA) && (
-                        tud.getSchematic().getPermission().equals("war") ||
-                        tud.getSchematic().getPermission().equals("diner") ||
-                        tud.getSchematic().getPermission().equals("hell_bent")
-                )) {
-                    data = TARDISConstants.BARRIER;
-                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.ROUNDEL_OFFSET, world, x, y, z);
-                }
-                if (type.equals(Material.LIGHT_GRAY_WOOL)) {
-                    data = floor_type.createBlockData();
-                }
-                if (type.equals(Material.SPAWNER)) { // scanner button
-                    /*
-                     * mob spawner will be converted to the correct id by
-                     * setBlock(), but remember it for the scanner.
-                     */
-                    String scanner = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 33, scanner, 0);
-                }
-                if (type.equals(Material.CHEST)) {
-                    // remember the location of the condenser chest
-                    String condenser = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 34, condenser, 0);
-                }
-                if (type.equals(Material.IRON_DOOR)) {
-                    Bisected bisected = (Bisected) data;
-                    if (bisected.getHalf().equals(Bisected.Half.BOTTOM)) { // iron door bottom
-                        HashMap<String, Object> setd = new HashMap<>();
-                        String doorloc = world.getKey().asString() + ":" + x + ":" + y + ":" + z;
-                        setd.put("door_location", doorloc);
-                        HashMap<String, Object> whered = new HashMap<>();
-                        whered.put("tardis_id", id);
-                        whered.put("door_type", 1);
-                        plugin.getQueryFactory().doUpdate("doors", setd, whered);
-                        // if create_worlds is true, set the world spawn
-                        if (own_world) {
-                            world.setSpawnLocation(x, y, (z + 1));
-                        }
-                    }
-                }
-                if (type.equals(Material.STONE_BUTTON)) { // random button
-                    // remember the location of this button
-                    String button = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 1, button, 0);
-                }
-                if (type.equals(Material.JUKEBOX)
-                        && (!(tud.getSchematic().getPermission().equals("eighth") && world.getBlockAt(x, y, z).getRelative(BlockFace.DOWN).getType() == Material.ANDESITE))
-                        && (!(tud.getSchematic().getPermission().equals("diner") && world.getBlockAt(x, y, z).getRelative(BlockFace.DOWN).getType() == Material.WHITE_CONCRETE))) {
-                    // remember the location of this Advanced Console
-                    String advanced = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 15, advanced, 0);
-                    // set block data to correct BARRIER + Item Display
-                    data = TARDISConstants.BARRIER;
-                    TARDISDisplayItemUtils.set(TARDISBlockDisplayItem.ADVANCED_CONSOLE, world, x, y, z);
-                }
-                if (type.equals(Material.CAKE) && !tud.getSchematic().getPermission().equals("rustic") && !tud.getSchematic().getPermission().equals("bone")) {
-                    /*
-                     * This block will be converted to a lever by setBlock(),
-                     * but remember it so we can use it as the handbrake!
-                     * Bone and Rustic have modelled consoles, not a lever handbrake.
-                     */
-                    String handbrakeloc = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 0, handbrakeloc, 0);
-                }
-                if (type.equals(Material.LIGHT)) {
-                    // remember light block locations for malfunction and light switch
-                    HashMap<String, Object> setlb = new HashMap<>();
-                    String lloc = world.getKey().asString() + ":" + x + ":" + y + ":" + z;
-                    setlb.put("tardis_id", id);
-                    setlb.put("location", lloc);
-                    plugin.getQueryFactory().doInsert("lamps", setlb);
-                }
-                if (type.equals(Material.COMMAND_BLOCK) || ((tud.getSchematic().getPermission().equals("bigger") || tud.getSchematic().getPermission().equals("coral") || tud.getSchematic().getPermission().equals("deluxe") || tud.getSchematic().getPermission().equals("twelfth")) && type.equals(Material.BEACON))) {
-                    /*
-                     * command block - remember it to spawn the creeper on.
-                     * could also be a beacon block, as the creeper sits over
-                     * the beacon in the deluxe and bigger consoles.
-                     */
-                    String creeploc = world.getKey().asString() + ":" + (x + 0.5) + ":" + y + ":" + (z + 0.5);
-                    set.put("creeper", creeploc);
-                    if (type.equals(Material.COMMAND_BLOCK)) {
-                        data = switch (tud.getSchematic().getPermission()) {
-                            case "ender" -> Material.END_STONE_BRICKS.createBlockData();
-                            case "delta", "cursed" -> Material.BLACKSTONE.createBlockData();
-                            case "ancient", "bone", "fugitive" -> Material.GRAY_WOOL.createBlockData();
-                            case "hospital" -> Material.LIGHT_GRAY_WOOL.createBlockData();
-                            case "sidrat" -> Material.RED_CONCRETE.createBlockData();
-                            default -> Material.STONE_BRICKS.createBlockData();
-                        };
-                    }
-                }
-                if (type.equals(Material.OAK_BUTTON)) {
-                    /*
-                     * Remember it for the Artron Energy Capacitor.
-                     */
-                    String woodbuttonloc = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 6, woodbuttonloc, 0);
-                }
-                if (type.equals(Material.DAYLIGHT_DETECTOR)) {
-                    /*
-                     * remember the telepathic circuit.
-                     */
-                    String telepathicloc = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    plugin.getQueryFactory().insertSyncControl(id, 23, telepathicloc, 0);
-                }
-                if (type.equals(Material.BEACON) && tud.getSchematic().getPermission().equals("ender")) {
-                    /*
-                     * get the ender crystal location
-                     */
-                    ender = world.getBlockAt(x, y, z).getLocation().add(0.5d, 4d, 0.5d);
-                }
-                // if it's an iron/gold/diamond/emerald/beacon/redstone/bedrock/conduit/netherite block put it in the blocks table
-                if (TARDISBuilderInstanceKeeper.getPrecious().contains(type)) {
-                    HashMap<String, Object> setpb = new HashMap<>();
-                    String loc = TARDISStaticLocationGetters.makeLocationStr(world, x, y, z);
-                    setpb.put("tardis_id", id);
-                    setpb.put("location", loc);
-                    setpb.put("data", "minecraft:air");
-                    setpb.put("police_box", 0);
-                    plugin.getQueryFactory().doInsert("blocks", setpb);
-                    plugin.getGeneralKeeper().getProtectBlockMap().put(loc, id);
-                }
-                // if it's the door, don't set it just remember its block then do it at the end
-                if (type.equals(Material.IRON_DOOR)) { // doors
-                    postDoorBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (Tag.BEDS.isTagged(type)) {
-                    postBedBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.LEVER)) {
-                    postLeverBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.LANTERN) || type.equals(Material.SOUL_LANTERN)) {
-                    postLanternBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.REDSTONE_TORCH) || type.equals(Material.REDSTONE_WALL_TORCH)) {
-                    postRedstoneTorchBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.TORCH) || type.equals(Material.WALL_TORCH) || type.equals(Material.SOUL_TORCH) || type.equals(Material.SOUL_WALL_TORCH)) {
-                    postTorchBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.STICKY_PISTON)) {
-                    postStickyPistonBaseBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.PISTON)) {
-                    postPistonBaseBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.PISTON_HEAD)) {
-                    postPistonExtensionBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (Tag.WALL_SIGNS.isTagged(type) || (tud.getSchematic().getPermission().equals("cave") && type.equals(Material.OAK_SIGN))) {
-                    postSignBlocks.put(world.getBlockAt(x, y, z), bb);
-                } else if (type.equals(Material.POINTED_DRIPSTONE)) {
-                    postDripstoneBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.GLOW_LICHEN)) {
-                    postLichenBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.SCULK_VEIN)) {
-                    postSculkVeinBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (Tag.BANNERS.isTagged(type)) {
-                    JsonObject state = bb.has("banner") ? bb.getAsJsonObject("banner") : null;
-                    if (state != null) {
-                        TARDISBannerData tbd = new TARDISBannerData(data, state);
-                        postBannerBlocks.put(world.getBlockAt(x, y, z), tbd);
-                    }
-                } else if (type.equals(Material.PLAYER_HEAD) || type.equals(Material.PLAYER_WALL_HEAD)) {
-                    TARDISBlockSetters.setBlock(world, x, y, z, data);
-                    if (bb.has("head")) {
-                        JsonObject head = bb.get("head").getAsJsonObject();
-                        if (head.has("uuid")) {
-                            try {
-                                UUID uuid = UUID.fromString(head.get("uuid").getAsString());
-                                HeadSetter.textureSkull(plugin, uuid, head, world.getBlockAt(x, y, z));
-                            } catch (IllegalArgumentException ignored) {
-                            }
-                        }
-                    }
-                } else if (type.equals(Material.DECORATED_POT)) {
-                    TARDISBlockSetters.setBlock(world, x, y, z, data);
-                    if (bb.has("pot")) {
-                        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> PotSetter.decorate(plugin, bb.get("pot").getAsJsonObject(), world.getBlockAt(x, y, z)), 1L);
-                    }
-                } else if (Tag.WOODEN_SHELVES.isTagged(type)) {
-                    TARDISBlockSetters.setBlock(world, x, y, z, data);
-                    if (bb.has("items")) {
-                        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> ShelfSetter.stock(world.getBlockAt(x, y, z), bb.get("items").getAsJsonArray()), 3L);
-                    }
-                } else if (MaterialTags.INFESTED_BLOCKS.isTagged(type)) {
-                    // legacy monster egg stone for controls
-                    TARDISBlockSetters.setBlock(world, x, y, z, Material.AIR);
-                } else if (type.equals(Material.PALE_OAK_FENCE) && tud.getSchematic().getPermission().equals("sidrat")) {
-                    sidratFenceBlocks.put(world.getBlockAt(x, y, z), data);
-                } else if (type.equals(Material.ICE) && tud.getSchematic().getPermission().equals("cave")) {
-                    iceBlocks.add(world.getBlockAt(x, y, z));
-                } else if (type.equals(Material.MUSHROOM_STEM)) { // mushroom stem for repeaters
-                    // save repeater location
-                    if (j < 6) {
-                        String repeater = world.getKey().asString() + ":" + x + ":" + y + ":" + z;
-                        data = Material.REPEATER.createBlockData();
-                        Directional directional = (Directional) data;
-                        switch (j) {
-                            case 2 -> {
-                                directional.setFacing(BlockFace.WEST);
-                                postRepeaterBlocks.put(world.getBlockAt(x, y, z), directional);
-                                plugin.getQueryFactory().insertSyncControl(id, 3, repeater, 0);
-                            }
-                            case 3 -> {
-                                directional.setFacing(BlockFace.NORTH);
-                                postRepeaterBlocks.put(world.getBlockAt(x, y, z), directional);
-                                plugin.getQueryFactory().insertSyncControl(id, 2, repeater, 0);
-                            }
-                            case 4 -> {
-                                directional.setFacing(BlockFace.SOUTH);
-                                postRepeaterBlocks.put(world.getBlockAt(x, y, z), directional);
-                                plugin.getQueryFactory().insertSyncControl(id, 5, repeater, 0);
-                            }
-                            default -> {
-                                directional.setFacing(BlockFace.EAST);
-                                postRepeaterBlocks.put(world.getBlockAt(x, y, z), directional);
-                                plugin.getQueryFactory().insertSyncControl(id, 4, repeater, 0);
-                            }
-                        }
-                        j++;
-                    }
-                } else if (type.equals(Material.SPONGE)) {
-                    TARDISBlockSetters.setBlock(world, x, y, z, Material.AIR);
-                } else {
-                    BlockState state = world.getBlockAt(x, y, z).getState();
-                    if (state instanceof BlockState) {
-                        plugin.getTardisHelper().removeTileEntity(state);
-                        TARDISBlockSetters.setBlock(world, x, y, z, data);
-                    } else {
-                        Block tmp = world.getBlockAt(x, y, z);
-                        if (clean && !tmp.getType().equals(type) && !tmp.getType().isAir()) {
-                            TARDISBlockSetters.setBlock(world, x, y, z, data);
-                        } else if (!tmp.getType().equals(type)) {
-                            TARDISBlockSetters.setBlock(world, x, y, z, data);
-                        }
-                    }
-                }
-            }
-            // remove items
-            chunks.forEach((chink) -> {
-                // remove dropped items
-                for (Entity e : chink.getEntities()) {
-                    if (e instanceof Item) {
-                        e.remove();
-                    }
-                }
-            });
-            if (row < w) {
-                row++;
-            }
-            if (row == w && level < h) {
-                row = 0;
-                level++;
             }
         }
     }
 
-    private void setAir(int jx, int jy, int jz, World jw, int plusy) {
-        for (int yy = jy; yy < (jy + plusy); yy++) {
-            for (int xx = jx; xx < (jx + 16); xx++) {
-                for (int zz = jz; zz < (jz + 16); zz++) {
-                    Block b = jw.getBlockAt(xx, yy, zz);
-                    b.setBlockData(TARDISConstants.AIR);
-                }
-            }
+    private void chargeForCondensed() {
+        CondenserData data = plugin.getGeneralKeeper().getRoomCondenserData().remove(uuid);
+        if (data == null) {
+            return;
+        }
+        int amount = 0;
+        for (Map.Entry<String, Integer> entry : data.getBlockIDCount().entrySet()) {
+            HashMap<String, Object> where = new HashMap<>();
+            where.put("tardis_id", data.getTardis_id());
+            where.put("block_data", entry.getKey());
+            plugin.getQueryFactory().alterCondenserBlockCount(entry.getValue(), where);
+            amount += entry.getValue() * plugin.getCondensables().get(entry.getKey());
+        }
+        if (amount > 0) {
+            HashMap<String, Object> where = new HashMap<>();
+            where.put("tardis_id", dbID);
+            plugin.getQueryFactory().alterEnergyLevel("tardis", -amount, where, player);
         }
     }
 }

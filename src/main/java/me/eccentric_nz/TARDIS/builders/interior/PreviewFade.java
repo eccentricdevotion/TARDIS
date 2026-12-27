@@ -40,8 +40,6 @@ public class PreviewFade {
     private final TARDIS plugin;
     private final StructureVariant variant;
     private final Location location;
-    private final List<BlockData> bars = new ArrayList<>();
-
 
     public PreviewFade(TARDIS plugin, StructureVariant variant, World world) {
         this.plugin = plugin;
@@ -60,14 +58,11 @@ public class PreviewFade {
             BlockData[][][] base = BaseBlocks.set(template, variant);
             BlockData[][][] fade = new FadeMutator(TARDISConstants.RANDOM.nextLong(), 7, variant).applyGradient(base, variant.gradient());
             // switch back to the main thread
-            plugin.getServer().getScheduler().runTask(plugin, () -> {
-                place(location, fade, variant);
-            });
+            plugin.getServer().getScheduler().runTask(plugin, () -> place(location, fade, variant));
         });
     }
 
     private void place(Location location, BlockData[][][] materials, StructureVariant variant) {
-        int b = 0;
         int d = 0;
         int p = 0;
         Placer placer = new Placer(plugin);
