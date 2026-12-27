@@ -40,6 +40,7 @@ import me.eccentric_nz.TARDIS.database.resultset.ResultSetTravellers;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.SpaceTimeThrottle;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.info.factory.InfoFactory;
 import me.eccentric_nz.TARDIS.lights.LightsInventory;
 import me.eccentric_nz.TARDIS.listeners.TARDISMenuListener;
 import me.eccentric_nz.TARDIS.move.BlackWoolToggler;
@@ -318,7 +319,7 @@ public class ControlMenuListener extends TARDISMenuListener {
             case 24 -> {
                 // TIS
                 close(player, false);
-                new TARDISInfoMenuButton(plugin, player).clickButton();
+                InfoFactory.of(plugin, player).showCategories();
             }
             case 26 -> {
                 // Companions Menu

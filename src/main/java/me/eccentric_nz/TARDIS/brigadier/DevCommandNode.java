@@ -316,7 +316,6 @@ public class DevCommandNode {
                 .then(Commands.literal("dialog")
                         .executes(ctx -> {
                             if (ctx.getSource().getSender() instanceof Player player) {
-//                                Dialog dialog = new PreferencesDialog(plugin, player.getUniqueId()).create();
                                 Dialog dialog = new ChoiceDialog().create();
                                 Audience.audience(player).showDialog(dialog);
                             }

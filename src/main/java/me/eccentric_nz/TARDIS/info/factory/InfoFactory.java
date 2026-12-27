@@ -14,29 +14,31 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package me.eccentric_nz.TARDIS.info.processors;
+package me.eccentric_nz.TARDIS.info.factory;
 
-import io.papermc.paper.dialog.Dialog;
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.floodgate.TARDISFloodgate;
+import me.eccentric_nz.TARDIS.info.TARDISInfoMenu;
 import me.eccentric_nz.TARDIS.info.TISCategory;
-import me.eccentric_nz.TARDIS.info.dialog.SectionDialog;
-import net.kyori.adventure.audience.Audience;
 import org.bukkit.entity.Player;
 
-public class CategoryProcessor {
+/**
+ * Entry point to the TARDIS Information System for one player.
+ */
+public interface InfoFactory {
 
-    private final TARDIS plugin;
-    private final Player player;
-
-    public CategoryProcessor(TARDIS plugin, Player player) {
-        this.plugin = plugin;
-        this.player = player;
+    static InfoFactory of(TARDIS plugin, Player player) {
+        return TARDISFloodgate.isFloodgateEnabled() && TARDISFloodgate.isBedrockPlayer(player.getUniqueId())
+                ? new FormInfoFactory(plugin, player)
+                : new DialogInfoFactory(plugin, player);
     }
 
-    public void showDialog(String c) {
-        TISCategory category = TISCategory.valueOf(c);
-        plugin.getTrackerKeeper().getInfoGUI().put(player.getUniqueId(), category);
-        Dialog dialog = new SectionDialog().create(category);
-        Audience.audience(player).showDialog(dialog);
-    }
+    void showCategories();
+
+    void showSection(TISCategory category);
+
+    /**
+     * Shows whatever suits the entry: a sub menu, an article or a recipe.
+     */
+    void show(TARDISInfoMenu entry);
 }

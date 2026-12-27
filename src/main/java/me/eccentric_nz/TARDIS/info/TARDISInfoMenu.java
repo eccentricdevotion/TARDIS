@@ -502,7 +502,13 @@ public enum TARDISInfoMenu {
     PAPER_BAG("TIS|Food & Accessories|Paper Bag", "FOOD_ACCESSORIES"),
     PAPER_BAG_INFO("TIS|Food & Accessories|Paper Bag|Info", "PAPER_BAG"),
     PAPER_BAG_RECIPE("TIS|Food & Accessories|Paper Bag|Recipe", "PAPER_BAG"),
-    
+    COMMUNICATOR("TIS|Food & Accessories|TARDIS Communicator", "FOOD_ACCESSORIES"),
+    COMMUNICATOR_INFO("TIS|Food & Accessories|TARDIS Communicator|Info", "COMMUNICATOR"),
+    COMMUNICATOR_RECIPE("TIS|Food & Accessories|TARDIS Communicator|Recipe", "COMMUNICATOR"),
+    SPACE_HELMET("TIS|Food & Accessories|TARDIS Space Helmet", "FOOD_ACCESSORIES"),
+    SPACE_HELMET_INFO("TIS|Food & Accessories|TARDIS Space Helmet|Info", "SPACE_HELMET"),
+    SPACE_HELMET_RECIPE("TIS|Food & Accessories|TARDIS Space Helmet|Recipe", "SPACE_HELMET"),
+
     DARK_STAR_ALLOY("TIS|Planets|Gallifrey|Gallifrey Items|Dark Star Alloy", "GALLIFREY_ITEMS"),
 
     DALEKANIUM("TIS|Dalekanium", ""),
@@ -555,12 +561,6 @@ public enum TARDISInfoMenu {
     UNTEMPERED_SCHISM_INFO("TIS|Regeneration|Untempered Schism|Info", "UNTEMPERED_SCHISM"),
     UNTEMPERED_SCHISM_RECIPE("TIS|Regeneration|Untempered Schism|Recipe", "UNTEMPERED_SCHISM"),
 
-    COMMUNICATOR("TIS|Food & Accessories|TARDIS Communicator", "FOOD_ACCESSORIES"),
-    COMMUNICATOR_INFO("TIS|Food & Accessories|TARDIS Communicator|Info", "COMMUNICATOR"),
-    COMMUNICATOR_RECIPE("TIS|Food & Accessories|TARDIS Communicator|Recipe", "COMMUNICATOR"),
-    SPACE_HELMET("TIS|Food & Accessories|TARDIS Space Helmet", "FOOD_ACCESSORIES"),
-    SPACE_HELMET_INFO("TIS|Food & Accessories|TARDIS Space Helmet|Info", "SPACE_HELMET"),
-    SPACE_HELMET_RECIPE("TIS|Food & Accessories|TARDIS Space Helmet|Recipe", "SPACE_HELMET"),
     PLANETS("TIS|Planets", "TIS"),
     KARN("TIS|Planets|Karn", "PLANETS"),
     KARN_INFO("TIS|Planets|Karn|Info", "KARN"),
@@ -675,7 +675,7 @@ public enum TARDISInfoMenu {
     LIGHT_TWELFTH_INFO("TIS|Blocks|Twelfth Light|Info", "LIGHT_TWELFTH"),
     LIGHT_TWELFTH_RECIPE("TIS|Blocks|Twelfth Light|Recipe", "LIGHT_TWELFTH"),
 
-    MONSTERS("TIS|Monsters", "MONSTERS"),
+    MONSTERS("TIS|Monsters", "TIS"),
     ANGEL_OF_LIBERTY("TIS|Monsters|Angel of Liberty", "MONSTERS"),
     CLAWRANTULAR("TIS|Monsters|Clawrantular", "MONSTERS"),
     CLOCKWORK_DROID("TIS|Monsters|Clockwork Droid", "MONSTERS"),
@@ -697,7 +697,7 @@ public enum TARDISInfoMenu {
     NIMON("TIS|Monsters|Nimon", "MONSTERS"),
     OMEGA("TIS|Monsters|Omega", "MONSTERS"),
     OOD("TIS|Monsters|Ood", "MONSTERS"),
-    OSSIFIED("TIS|Monsters|Ossified", "MONSTERS"),
+    OSSIFIED_TIME_ZOMBIE("TIS|Monsters|Ossified Time Zombie", "MONSTERS"),
     RACNOSS("TIS|Monsters|Racnoss", "MONSTERS"),
     SATURNYNIAN("TIS|Monsters|Saturnynian", "MONSTERS"),
     SCARECROW("TIS|Monsters|Scarecrow", "MONSTERS"),
@@ -762,11 +762,11 @@ public enum TARDISInfoMenu {
 
     public boolean isConsoleBlock() {
         switch (this) {
-            case ARS, CONSOLE_ARS, ADVANCED, STORAGE, ARTRON, BACKDOOR, BUTTON, CHAMELEON, CONDENSER,
-                 DOOR, HANDBRAKE, INFO, KEYBOARD, TOGGLE, LIGHT, SAVE_SIGN, SCANNER, TERMINAL, CUSTARD_CREAM_DISPENSER,
-                 TEMPORAL, WORLD_REPEATER, X_REPEATER, Y_REPEATER, Z_REPEATER, EXTERIOR_LAMP_LEVEL_SWITCH,
-                 INTERIOR_LIGHT_LEVEL_SWITCH, CHARGING_SENSOR, FLIGHT_SENSOR, HANDBRAKE_SENSOR,
-                 MALFUNCTION_SENSOR, POWER_SENSOR, TARDIS_MONITOR, MONITOR_FRAME, RELATIVITY_DIFFERENTIATOR -> {
+            case CONSOLE_ARS, ADVANCED, STORAGE, ARTRON, BACKDOOR, BUTTON, CHAMELEON, CONDENSER, DOOR, HANDBRAKE, INFO,
+                 KEYBOARD, TOGGLE, LIGHT, SAVE_SIGN, SCANNER, TERMINAL, CUSTARD_CREAM_DISPENSER, TEMPORAL,
+                 WORLD_REPEATER, X_REPEATER, Y_REPEATER, Z_REPEATER, EXTERIOR_LAMP_LEVEL_SWITCH,
+                 INTERIOR_LIGHT_LEVEL_SWITCH, CHARGING_SENSOR, FLIGHT_SENSOR, HANDBRAKE_SENSOR, MALFUNCTION_SENSOR,
+                 POWER_SENSOR, TARDIS_MONITOR, MONITOR_FRAME, RELATIVITY_DIFFERENTIATOR -> {
                 return true;
             }
             default -> {
@@ -795,7 +795,7 @@ public enum TARDISInfoMenu {
         switch (this) {
             case KEY, SONIC_SCREWDRIVER, LOCATOR, STATTENHEIM_REMOTE, BIOME_READER, REMOTE_KEY, ARTRON_CAPACITOR,
                  ARTRON_STORAGE_CELL, HAZANDRA, ARTRON_FURNACE, PERCEPTION_FILTER, SONIC_GENERATOR, SONIC_BLASTER,
-                 VORTEX_MANIPULATOR, HANDLES, SCHEMATIC_WAND, BLASTER_BATTERY -> {
+                 VORTEX_MANIPULATOR, HANDLES, SCHEMATIC_WAND, BLASTER_BATTERY, TARDIS_TELEVISION -> {
                 return true;
             }
             default -> {
@@ -885,7 +885,7 @@ public enum TARDISInfoMenu {
 
     public boolean isAccessory() {
         switch (this) {
-            case BOW_TIE, THREE_D_GLASSES, FOB_WATCH, COMMUNICATOR, EMERGENCY_TRANSMAT_PORTAL -> {
+            case BOW_TIE, THREE_D_GLASSES, FOB_WATCH, COMMUNICATOR, EMERGENCY_TRANSMAT_PORTAL, SPACE_HELMET -> {
                 return true;
             }
             default -> {
@@ -931,9 +931,9 @@ public enum TARDISInfoMenu {
         switch (this) {
             case ANGEL_OF_LIBERTY, CLAWRANTULAR, CLOCKWORK_DROID, CYBERMAN, CYBERSHADE, DALEK_SEC, DALEK, DAVROS,
                  EMPTY_CHILD, HATH, HEADLESS_MONK, HEAVENLY_HOST, ICE_WARRIOR, JUDOON, K9, MIRE, NIMON, OMEGA, OOD,
-                 OSSIFIED, RACNOSS, SATURNYNIAN, SCARECROW, SEA_DEVIL, SILENT, SILURIAN, SLITHEEN, SMILER, SONTARAN,
-                 STRAX, SUTEKH, SYCORAX, THE_BEAST, TOCLAFANE, VAMPIRE_OF_VENICE, VASHTA_NERADA, WEEPING_ANGEL,
-                 ZYGON -> {
+                 OSSIFIED_TIME_ZOMBIE, RACNOSS, SATURNYNIAN, SCARECROW, SEA_DEVIL, SILENT, SILURIAN, SLITHEEN, SMILER,
+                 SONTARAN, STRAX, SUTEKH, SYCORAX, THE_BEAST, TOCLAFANE, VAMPIRE_OF_VENICE, VASHTA_NERADA,
+                 WEEPING_ANGEL, ZYGON -> {
                 return true;
             }
             default -> {

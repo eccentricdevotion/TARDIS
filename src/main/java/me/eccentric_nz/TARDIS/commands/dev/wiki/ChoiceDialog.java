@@ -23,7 +23,7 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.handles.wiki.SearchDialog;
-import me.eccentric_nz.TARDIS.info.dialog.CategoryDialog;
+import me.eccentric_nz.TARDIS.info.factory.InfoFactory;
 import me.eccentric_nz.TARDIS.playerprefs.PreferencesDialog;
 import me.eccentric_nz.TARDIS.schematic.FadesDialog;
 import me.eccentric_nz.TARDIS.travel.dialog.TerminalDialog;
@@ -45,7 +45,7 @@ public class ChoiceDialog {
                 audience -> audience.showDialog(new TerminalDialog().create())
         ));
         DialogAction infoAction = DialogAction.staticAction(ClickEvent.callback(
-                audience -> audience.showDialog(new CategoryDialog().create())
+                audience -> InfoFactory.of(TARDIS.plugin, (Player) audience).showCategories()
         ));
         DialogAction wikiAction = DialogAction.staticAction(ClickEvent.callback(
                 audience -> audience.showDialog(new SearchDialog().create())

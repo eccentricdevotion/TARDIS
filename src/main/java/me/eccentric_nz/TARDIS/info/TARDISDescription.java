@@ -61,7 +61,7 @@ public enum TARDISDescription {
     ACID_BATTERY_INFO("Acid Batteries are an ingredient in crafting the Rift Manipulator.", "recipes/planets/acid-battery"),
     RUST_BUCKET_INFO("Rust Buckets are an ingredient in crafting the Rust Plague Sword. Rust Buckets can only be gained on the Skaro planet.", "planets#planet-skaro"),
     RUST_BUCKET_RECIPE("Fill an empty bucket with Rusty lava from the Skaro planet.", "planets#planet-skaro"),
-    RUST_PLAGUE_SWORD("The Rust Plague Sword deals more damage to Daleks.", "planets#planet-skaro"),
+    RUST_PLAGUE_SWORD_INFO("The Rust Plague Sword deals more damage to Daleks.", "planets#planet-skaro"),
     KARN_INFO("The planet Karn is a barren wasteland with terracotta ridges. Crashed Dalek spaceships (shot down by The Sisterhood of Karn) can be found and looted. The Sisterhood of Karn can be found in mazes near the surface.", "planets#planet-karn"),
     KARN_ITEMS("On planet Karn you can obtain Dalekanium from crashed Dalek spaceships, and the Elixir of Life from the Sisterhood of Karn.", "planets#planet-karn"),
     KARN_MONSTERS("The native inhabitants of planet Karn are Clawrantular.", "planets#planet-karn"),
@@ -124,7 +124,7 @@ public enum TARDISDescription {
     COMMUNICATOR_INFO("You can craft a communicator to talk to Handles when he is inside the TARDIS.", "handles#communicator"),
     EXTERIOR_LAMP_LEVEL_SWITCH_INFO("Allows you to set the light level for the TARDIS's exterior lamp. Levels are 2, 4, 6, and 8. The Chameleon Preset must be using an armour stand model e.g. a coloured Police Box.", "recipes/misc/exterior-lamp-level-switch"),
     INTERIOR_LIGHT_LEVEL_SWITCH_INFO("Allows you to set the light level of the custom lights inside the TARDIS.", "recipes/misc/interior-light-level-switch"),
-    TARDIS_TELEVISION("Allows you to change your player skin to a character for the Doctor Who universe.", "recipes/items/tardis-television"),
+    TARDIS_TELEVISION_INFO("Allows you to change your player skin to a character for the Doctor Who universe.", "recipes/items/tardis-television"),
     CHARGING_SENSOR("""
             INFO: The Charging Sensor changes to a Redstone block when the TARDIS is charging.
             USAGE: Automatic.
@@ -498,6 +498,7 @@ public enum TARDISDescription {
     CLAWRANTULAR("Clawrantular are an arachnid-like species which were enslaved at some point by the Daleks. They are found on planet Karn.", "modules/weeping-angels#clawrantular"),
     CLOCKWORK_DROID("Clockwork Droids are ticking automatons. Tick tock.", "modules/weeping-angels#clockwork-droids"),
     CYBERMAN("Cybermen will upgrade villagers and players when they have killed them (a new Cyberman) spawns in their place.", "modules/weeping-angels#cybermen"),
+    CYBERSHADE("Cybershades are a beast-like variant of Cybermen.", "modules/weeping-angels#cybershade"),
     DALEK("Daleks come in different colours, but mostly spawn in their typical bronze colour. Exterminate!", "modules/weeping-angels#daleks"),
     DALEK_SEC("Dalek Sec just looks fabulous! He's passive unless you annoy him.", "modules/weeping-angels#dalek-sec"),
     DAVROS("Davros doesn't do much yet, but probably best not to get in his way.", "modules/weeping-angels#davros"),

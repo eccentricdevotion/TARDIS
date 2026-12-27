@@ -28,6 +28,7 @@ import me.eccentric_nz.TARDIS.enumeration.Control;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.floodgate.FloodgateSavesForm;
 import me.eccentric_nz.TARDIS.floodgate.TARDISFloodgate;
+import me.eccentric_nz.TARDIS.info.factory.InfoFactory;
 import me.eccentric_nz.TARDIS.mobfarming.NautilusEjector;
 import me.eccentric_nz.TARDIS.move.BlackWoolToggler;
 import me.eccentric_nz.TARDIS.rooms.architectural.ArchitecturalReconfiguration;
@@ -188,7 +189,7 @@ public class ControlListener implements Listener {
                                 // Control room light switch
                                 case 12 -> new LightSwitchAction(plugin, id, lights, player, tardis.getSchematic().getLights()).flickSwitch();
                                 // TIS
-                                case 13 -> new TARDISInfoMenuButton(plugin, player).clickButton();
+                                case 13 -> InfoFactory.of(plugin, player).showCategories();
                                 // Disk Storage
                                 case 14 -> new DiskStorageAction(plugin).openGUI(ownerUUID, player, id, block);
                                 // enter zero room

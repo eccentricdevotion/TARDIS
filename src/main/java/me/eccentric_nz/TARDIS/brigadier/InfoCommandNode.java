@@ -22,7 +22,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.control.TARDISInfoMenuButton;
+import me.eccentric_nz.TARDIS.info.factory.InfoFactory;
 import org.bukkit.entity.Player;
 
 public class InfoCommandNode {
@@ -38,7 +38,7 @@ public class InfoCommandNode {
                 .requires(ctx -> ctx.getSender() instanceof Player)
                 .executes(ctx -> {
                     Player player = (Player) ctx.getSource().getSender();
-                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> new TARDISInfoMenuButton(plugin, player).clickButton(), 2L);
+                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> InfoFactory.of(plugin, player).showCategories(), 2L);
                     return Command.SINGLE_SUCCESS;
                 });
         return command.build();
