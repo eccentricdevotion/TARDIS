@@ -2402,7 +2402,7 @@
         "bedrock_identifier": "tardis:item/monster/clawrantular/clawrantular_head",
         "bedrock_options": {
           "icons": {
-            "default": "tardis.item_monster_clawrantular_clawrantular_head_icon"
+            "default": "tardis.item_monster_clawrantular_head_icon"
           }
         },
         "components": {
