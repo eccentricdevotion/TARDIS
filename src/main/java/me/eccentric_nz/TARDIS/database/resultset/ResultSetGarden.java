@@ -53,11 +53,12 @@ public class ResultSetGarden extends AbstractResultSet {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        String query = "SELECT * FROM " + prefix + "gardens WHERE ? BETWEEN minx AND maxx AND y = ? AND ? BETWEEN minz AND maxz";
+        String query = "SELECT * FROM " + prefix + "gardens WHERE ? BETWEEN minx AND maxx AND y = ? AND ? BETWEEN minz AND maxz AND world = ?";
         try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, location.getBlockX());
             statement.setInt(2, location.getBlockY());
             statement.setInt(3, location.getBlockZ());
+            statement.setString(4, location.getWorld().key().asString());
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {
