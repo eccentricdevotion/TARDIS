@@ -873,6 +873,7 @@ RANDOMISER: "Random location set, scanner disabled until TARDIS has travelled an
 REBUILD_FAIL: "Try using the Stattenheim Remote, or the %s command."
 RECIPE_BLASTER: "The Sonic Blaster module is not enabled on this server!"
 RECIPE_CHEMISTRY: "The TARDIS Chemistry module is not enabled on this server!"
+RECIPE_DALEKANIUM: "Dalekanium is not enabled on this server!"
 RECIPE_K9: "The Weeping Angels module is not enabled on this server!"
 RECIPE_REGENERATION: "The TARDIS Regeneration module is not enabled on this server!"
 RECIPE_VIEW: "You can view the following recipes:"

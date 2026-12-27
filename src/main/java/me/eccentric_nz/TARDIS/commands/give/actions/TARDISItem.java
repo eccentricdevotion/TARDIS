@@ -65,6 +65,10 @@ public class TARDISItem {
             plugin.getMessenger().send(player, TardisModule.TARDIS, "RECIPE_BLASTER");
             return;
         }
+        if (item.startsWith("dalekanium") && (!plugin.getPlanetsConfig().getBoolean("planets.karn.enabled") && !plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled"))) {
+            plugin.getMessenger().send(player, TardisModule.TARDIS, "RECIPE_DALEKANIUM");
+            return;
+        }
         if (item.equals("k9") && !plugin.getConfig().getBoolean("modules.weeping_angels")) {
             plugin.getMessenger().send(player, TardisModule.TARDIS, "RECIPE_K9");
             return;
@@ -131,16 +135,12 @@ public class TARDISItem {
                 } else {
                     lore = new ArrayList<>();
                 }
-                Component uses = (plugin.getConfig().getString("circuits.uses.invisibility", "5").equals("0") || !plugin.getConfig().getBoolean("circuits.damage"))
-                        ? Component.text("unlimited", NamedTextColor.YELLOW)
-                        : Component.text(plugin.getConfig().getString("circuits.uses.invisibility", "5"), NamedTextColor.YELLOW);
+                Component uses = (plugin.getConfig().getString("circuits.uses.invisibility", "5").equals("0") || !plugin.getConfig().getBoolean("circuits.damage")) ? Component.text("unlimited", NamedTextColor.YELLOW) : Component.text(plugin.getConfig().getString("circuits.uses.invisibility", "5"), NamedTextColor.YELLOW);
                 lore.set(1, uses);
                 result.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
             }
             if (item.equals("blank") || item.equals("save-disk") || item.equals("preset-disk") || item.equals("biome-disk") || item.equals("player-disk") || item.equals("blaster") || item.equals("control")) {
-                result.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
-                        .addHiddenComponents(TARDISConstants.HIDE)
-                        .build());
+                result.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().addHiddenComponents(TARDISConstants.HIDE).build());
             }
             if (item.equals("key") || item.equals("control")) {
                 result.editPersistentDataContainer(pdc -> pdc.set(plugin.getTimeLordUuidKey(), plugin.getPersistentDataTypeUUID(), player.getUniqueId()));

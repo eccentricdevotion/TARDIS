@@ -42,6 +42,7 @@ public class Give {
         items.put("rust-bucket", "Rust Bucket");
         for (RecipeItem recipeItem : RecipeItem.values()) {
             if (recipeItem.getCategory() != RecipeCategory.SONIC_UPGRADES && recipeItem.getCategory() != RecipeCategory.UNUSED && recipeItem.getCategory() != RecipeCategory.UNCRAFTABLE) {
+                TARDIS.plugin.debug("TAB: " + recipeItem.toTabCompletionString() + ", RECIPE: " + recipeItem.toRecipeString());
                 items.put(recipeItem.toTabCompletionString(), recipeItem.toRecipeString());
             }
             if (recipeItem.getCategory() == RecipeCategory.CUSTOM_BLOCKS) {

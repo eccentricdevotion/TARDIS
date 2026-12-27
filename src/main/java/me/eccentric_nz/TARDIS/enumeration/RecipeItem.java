@@ -35,6 +35,7 @@ public enum RecipeItem {
     CONSOLE_LAMP_SWITCH(ModelledControl.CONSOLE_LAMP_0.getKey(), RecipeCategory.MISC),
     CONVERSION_CIRCUIT(CircuitVariant.CONVERSION.getKey(), RecipeCategory.SONIC_CIRCUITS),
     CUSTARD_CREAM(Food.CUSTARD_CREAM.getKey(), RecipeCategory.FOOD),
+    DALEKANIUM(Whoniverse.DALEKANIUM.getKey(), RecipeCategory.PLANETS),
     DALEKANIUM_HELMET(Whoniverse.DALEKANIUM_HELMET.getKey(), RecipeCategory.PLANETS),
     DALEKANIUM_CHESTPLATE(Whoniverse.DALEKANIUM_CHESTPLATE.getKey(), RecipeCategory.PLANETS),
     DALEKANIUM_LEGGINGS(Whoniverse.DALEKANIUM_LEGGINGS.getKey(), RecipeCategory.PLANETS),
