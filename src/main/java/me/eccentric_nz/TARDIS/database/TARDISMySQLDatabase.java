@@ -53,7 +53,6 @@ public class TARDISMySQLDatabase {
                 String subbed = String.format(query, plugin.getConfig().getString("storage.mysql.prefix"));
                 statement.executeUpdate(subbed);
             }
-
             // update tables
             TARDISMySQLDatabaseUpdater dbu = new TARDISMySQLDatabaseUpdater(plugin, statement);
             dbu.updateTables();

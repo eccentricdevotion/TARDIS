@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,12 +31,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetLightLevel {
+public class ResultSetLightLevel extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private Location location;
     private int c_id;
     private int tardis_id;
@@ -51,11 +45,10 @@ public class ResultSetLightLevel {
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the controls table.
      *
-     * @param plugin   an instance of the main class.
+     * @param plugin an instance of the main class.
      */
     public ResultSetLightLevel(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -65,95 +58,67 @@ public class ResultSetLightLevel {
      * @return true or false depending on whether any data matches the query
      */
     public boolean fromLocation(String loc) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT " + prefix + "controls.*, " + prefix + "tardis.powered_on, " + prefix + "tardis.lights_on, " + prefix + "tardis.chameleon_preset FROM " + prefix + "controls, " + prefix + "tardis WHERE `type` IN (49, 50, 57) AND location = ? AND " + prefix + "controls.tardis_id = " + prefix + "tardis.tardis_id";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, loc);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                c_id = rs.getInt("c_id");
-                tardis_id = rs.getInt("tardis_id");
-                type = rs.getInt("type");
-                level = rs.getInt("secondary");
-                powered = rs.getBoolean("powered_on");
-                lightsOn = rs.getBoolean("lights_on");
-                String[] split = rs.getString("chameleon_preset").split(":");
-                ChameleonPreset preset;
-                try {
-                    preset = ChameleonPreset.valueOf(split[0]);
-                } catch (IllegalArgumentException e) {
-                    preset = ChameleonPreset.FACTORY;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    c_id = rs.getInt("c_id");
+                    tardis_id = rs.getInt("tardis_id");
+                    type = rs.getInt("type");
+                    level = rs.getInt("secondary");
+                    powered = rs.getBoolean("powered_on");
+                    lightsOn = rs.getBoolean("lights_on");
+                    String[] split = rs.getString("chameleon_preset").split(":");
+                    ChameleonPreset preset;
+                    try {
+                        preset = ChameleonPreset.valueOf(split[0]);
+                    } catch (IllegalArgumentException e) {
+                        preset = ChameleonPreset.FACTORY;
+                    }
+                    policeBox = preset.usesArmourStand();
+                } else {
+                    return false;
                 }
-                policeBox = preset.usesArmourStand();
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for light level control table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing light level control table! " + e.getMessage());
-            }
         }
         return true;
     }
 
     public boolean fromTypeAndID(int which, int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT " + prefix + "controls.*, " + prefix + "tardis.powered_on, " + prefix + "tardis.lights_on, " + prefix + "tardis.chameleon_preset FROM " + prefix + "controls, " + prefix + "tardis WHERE `type` = ? AND " + prefix + "controls.tardis_id = ? AND " + prefix + "controls.tardis_id = " + prefix + "tardis.tardis_id";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, which);
             statement.setInt(2, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                c_id = rs.getInt("c_id");
-                tardis_id = rs.getInt("tardis_id");
-                type = rs.getInt("type");
-                location = TARDISStaticLocationGetters.getLocationFromBukkitString(rs.getString("location"));
-                level = rs.getInt("secondary");
-                powered = rs.getBoolean("powered_on");
-                lightsOn = rs.getBoolean("lights_on");
-                String[] split = rs.getString("chameleon_preset").split(":");
-                ChameleonPreset preset;
-                try {
-                    preset = ChameleonPreset.valueOf(split[0]);
-                } catch (IllegalArgumentException e) {
-                    preset = ChameleonPreset.FACTORY;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    c_id = rs.getInt("c_id");
+                    tardis_id = rs.getInt("tardis_id");
+                    type = rs.getInt("type");
+                    location = TARDISStaticLocationGetters.getLocationFromBukkitString(rs.getString("location"));
+                    level = rs.getInt("secondary");
+                    powered = rs.getBoolean("powered_on");
+                    lightsOn = rs.getBoolean("lights_on");
+                    String[] split = rs.getString("chameleon_preset").split(":");
+                    ChameleonPreset preset;
+                    try {
+                        preset = ChameleonPreset.valueOf(split[0]);
+                    } catch (IllegalArgumentException e) {
+                        preset = ChameleonPreset.FACTORY;
+                    }
+                    policeBox = preset.usesArmourStand();
+                } else {
+                    return false;
                 }
-                policeBox = preset.usesArmourStand();
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for light level control [type,id] table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing light level control [type,id] table! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -18,11 +18,9 @@ package me.eccentric_nz.TARDIS.database.resultset;
 
 import com.mojang.datafixers.util.Pair;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
 import org.bukkit.Bukkit;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -38,13 +36,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetOccupiedScreen {
+public class ResultSetOccupiedScreen extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final List<Pair<Integer, UUID>> data = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the travellers table.
@@ -52,8 +46,7 @@ public class ResultSetOccupiedScreen {
      * @param plugin an instance of the main class.
      */
     public ResultSetOccupiedScreen(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void resultSetAsync(final ResultSetOccupiedCallback callback) {
@@ -82,8 +75,7 @@ public class ResultSetOccupiedScreen {
                 + prefix + "tardis.tardis_id = " + prefix + "travellers.tardis_id  AND "
                 + prefix + "tardis.tardis_id = " + prefix + "interactions.tardis_id";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
+            statement = connection().createStatement();
             rs = statement.executeQuery(query);
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {

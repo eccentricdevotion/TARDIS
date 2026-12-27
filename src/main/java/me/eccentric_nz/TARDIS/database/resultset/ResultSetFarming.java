@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Farm;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -31,13 +29,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetFarming {
+public class ResultSetFarming extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int tardis_id;
-    private final String prefix;
     private Farm data;
 
     /**
@@ -47,9 +41,8 @@ public class ResultSetFarming {
      * @param tardis_id the id of the TARDIS to get the farm locations for.
      */
     public ResultSetFarming(TARDIS plugin, int tardis_id) {
-        this.plugin = plugin;
+        super(plugin);
         this.tardis_id = tardis_id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -59,56 +52,42 @@ public class ResultSetFarming {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
 
         String query = "SELECT * FROM " + prefix + "farming WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, tardis_id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                data = new Farm(
-                        rs.getInt("tardis_id"),
-                        rs.getString("allay"),
-                        rs.getString("apiary"),
-                        rs.getString("aquarium"),
-                        rs.getString("bamboo"),
-                        rs.getString("birdcage"),
-                        rs.getString("farm"),
-                        rs.getString("geode"),
-                        rs.getString("happy"),
-                        rs.getString("hutch"),
-                        rs.getString("igloo"),
-                        rs.getString("iistubil"),
-                        rs.getString("lava"),
-                        rs.getString("mangrove"),
-                        rs.getString("nautilus"),
-                        rs.getString("pen"),
-                        rs.getString("stable"),
-                        rs.getString("stall"),
-                        rs.getString("sulphur"),
-                        rs.getString("village")
-                );
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    data = new Farm(
+                            rs.getInt("tardis_id"),
+                            rs.getString("allay"),
+                            rs.getString("apiary"),
+                            rs.getString("aquarium"),
+                            rs.getString("bamboo"),
+                            rs.getString("birdcage"),
+                            rs.getString("farm"),
+                            rs.getString("geode"),
+                            rs.getString("happy"),
+                            rs.getString("hutch"),
+                            rs.getString("igloo"),
+                            rs.getString("iistubil"),
+                            rs.getString("lava"),
+                            rs.getString("mangrove"),
+                            rs.getString("nautilus"),
+                            rs.getString("pen"),
+                            rs.getString("stable"),
+                            rs.getString("stall"),
+                            rs.getString("sulphur"),
+                            rs.getString("village")
+                    );
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for farming table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing farming table! " + e.getMessage());
-            }
         }
         return true;
     }

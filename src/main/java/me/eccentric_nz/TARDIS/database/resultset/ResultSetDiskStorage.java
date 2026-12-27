@@ -17,15 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Tricky van Baalen was the youngest and the smartest of the van Baalen brothers. Tricky worked for his brothers Gregor
@@ -36,13 +32,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetDiskStorage {
+public class ResultSetDiskStorage extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final HashMap<String, Object> where;
-    private final String prefix;
     private String savesOne;
     private String savesTwo;
     private String areas;
@@ -62,9 +54,8 @@ public class ResultSetDiskStorage {
      * @param where  a HashMap&lt;String, Object&gt; of table fields and values to refine the search.
      */
     public ResultSetDiskStorage(TARDIS plugin, HashMap<String, Object> where) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -74,95 +65,67 @@ public class ResultSetDiskStorage {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String wheres = "";
-        if (where != null) {
-            StringBuilder sbw = new StringBuilder();
-            where.forEach((key, value) -> sbw.append(key).append(" = ? AND "));
-            wheres = " WHERE " + sbw.substring(0, sbw.length() - 5);
-        }
+        String wheres = whereClause(where);
+
         String query = "SELECT * FROM " + prefix + "storage" + wheres;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            if (where != null) {
-                int s = 1;
-                for (Map.Entry<String, Object> entry : where.entrySet()) {
-                    if (entry.getValue() instanceof String || entry.getValue() instanceof UUID) {
-                        statement.setString(s, entry.getValue().toString());
-                    } else {
-                        statement.setInt(s, (Integer) entry.getValue());
+        try (PreparedStatement statement = prepare(query)) {
+            bind(statement, where);
+            where.clear();
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        savesOne = rs.getString("saves_one");
+                        if (rs.wasNull()) {
+                            savesOne = "";
+                        }
+                        savesTwo = rs.getString("saves_two");
+                        if (rs.wasNull()) {
+                            savesTwo = "";
+                        }
+                        areas = rs.getString("areas");
+                        if (rs.wasNull()) {
+                            areas = "";
+                        }
+                        players = rs.getString("players");
+                        if (rs.wasNull()) {
+                            players = "";
+                        }
+                        biomesOne = rs.getString("biomes_one");
+                        if (rs.wasNull()) {
+                            biomesOne = "";
+                        }
+                        biomesTwo = rs.getString("biomes_two");
+                        if (rs.wasNull()) {
+                            biomesTwo = "";
+                        }
+                        presetsOne = rs.getString("presets_one");
+                        if (rs.wasNull()) {
+                            presetsOne = "";
+                        }
+                        presetsTwo = rs.getString("presets_two");
+                        if (rs.wasNull()) {
+                            presetsTwo = "";
+                        }
+                        circuits = rs.getString("circuits");
+                        if (rs.wasNull()) {
+                            circuits = "";
+                        }
+                        console = rs.getString("console");
+                        if (rs.wasNull() || console.isEmpty()) {
+                            console = "rO0ABXcEAAAAEnBwcHBwcHBwcHBwcHBwcHBwcA==";
+                        }
+                        versions = rs.getString("versions");
+                        if (rs.wasNull()) {
+                            versions = "0,0,0,0,0,0,0,0,0";
+                        }
                     }
-                    s++;
+                } else {
+                    return false;
                 }
-                where.clear();
-            }
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    savesOne = rs.getString("saves_one");
-                    if (rs.wasNull()) {
-                        savesOne = "";
-                    }
-                    savesTwo = rs.getString("saves_two");
-                    if (rs.wasNull()) {
-                        savesTwo = "";
-                    }
-                    areas = rs.getString("areas");
-                    if (rs.wasNull()) {
-                        areas = "";
-                    }
-                    players = rs.getString("players");
-                    if (rs.wasNull()) {
-                        players = "";
-                    }
-                    biomesOne = rs.getString("biomes_one");
-                    if (rs.wasNull()) {
-                        biomesOne = "";
-                    }
-                    biomesTwo = rs.getString("biomes_two");
-                    if (rs.wasNull()) {
-                        biomesTwo = "";
-                    }
-                    presetsOne = rs.getString("presets_one");
-                    if (rs.wasNull()) {
-                        presetsOne = "";
-                    }
-                    presetsTwo = rs.getString("presets_two");
-                    if (rs.wasNull()) {
-                        presetsTwo = "";
-                    }
-                    circuits = rs.getString("circuits");
-                    if (rs.wasNull()) {
-                        circuits = "";
-                    }
-                    console = rs.getString("console");
-                    if (rs.wasNull() || console.isEmpty()) {
-                        console = "rO0ABXcEAAAAEnBwcHBwcHBwcHBwcHBwcHBwcA==";
-                    }
-                    versions = rs.getString("versions");
-                    if (rs.wasNull()) {
-                        versions = "0,0,0,0,0,0,0,0,0";
-                    }
-                }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for storage table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing storage table! " + e.getMessage());
-            }
         }
         return true;
     }

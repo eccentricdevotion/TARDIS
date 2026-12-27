@@ -17,13 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Follower;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
 import me.eccentric_nz.tardisweepingangels.monsters.ood.OodColour;
 import me.eccentric_nz.tardisweepingangels.utils.Monster;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -38,12 +36,8 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetFollowers {
+public class ResultSetFollowers extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final String uuid;
     private Follower follower;
 
@@ -53,9 +47,8 @@ public class ResultSetFollowers {
      * @param plugin an instance of the TARDIS class.
      */
     public ResultSetFollowers(TARDIS plugin, String uuid) {
-        this.plugin = plugin;
+        super(plugin);
         this.uuid = uuid;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -65,53 +58,39 @@ public class ResultSetFollowers {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "followers WHERE uuid = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                UUID owner = TARDISWeepingAngels.UNCLAIMED;
-                String o = rs.getString("owner");
-                if (!o.isEmpty()) {
-                    owner = UUID.fromString(o);
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    UUID owner = TARDISWeepingAngels.UNCLAIMED;
+                    String o = rs.getString("owner");
+                    if (!o.isEmpty()) {
+                        owner = UUID.fromString(o);
+                    }
+                    OodColour colour = OodColour.BLACK;
+                    String c = rs.getString("colour");
+                    if (!c.isEmpty()) {
+                        colour = OodColour.valueOf(c);
+                    }
+                    follower = new Follower(
+                            UUID.fromString(rs.getString("uuid")),
+                            owner,
+                            Monster.valueOf(rs.getString("species")),
+                            rs.getBoolean("following"),
+                            rs.getBoolean("option"),
+                            colour,
+                            rs.getInt("ammo")
+                    );
+                    return true;
+                } else {
+                    return false;
                 }
-                OodColour colour = OodColour.BLACK;
-                String c = rs.getString("colour");
-                if (!c.isEmpty()) {
-                    colour = OodColour.valueOf(c);
-                }
-                follower = new Follower(
-                    UUID.fromString(rs.getString("uuid")),
-                    owner,
-                    Monster.valueOf(rs.getString("species")),
-                    rs.getBoolean("following"),
-                    rs.getBoolean("option"),
-                    colour,
-                    rs.getInt("ammo")
-                );
-                return true;
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for followers table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing followers table! " + e.getMessage());
-            }
         }
     }
 

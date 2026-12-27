@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import org.bukkit.Bukkit;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -37,13 +35,9 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetOccupied {
+public class ResultSetOccupied extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final List<Integer> data = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the travellers table.
@@ -51,8 +45,7 @@ public class ResultSetOccupied {
      * @param plugin an instance of the main class.
      */
     public ResultSetOccupied(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void resultSetAsync(final ResultSetOccupiedCallback callback) {
@@ -76,8 +69,7 @@ public class ResultSetOccupied {
         long time = System.currentTimeMillis() - 86400000;
         String query = "SELECT DISTINCT " + prefix + "travellers.tardis_id FROM " + prefix + "travellers, " + prefix + "tardis WHERE " + prefix + "tardis.lastuse > " + time + " AND " + prefix + "tardis.tardis_id = " + prefix + "travellers.tardis_id";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
+            statement = connection().createStatement();
             rs = statement.executeQuery(query);
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {

@@ -18,272 +18,96 @@ package me.eccentric_nz.TARDIS.database.converters;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.converters.lookup.LegacyColourTable;
 import me.eccentric_nz.TARDIS.database.converters.lookup.LegacyIdTable;
 import me.eccentric_nz.TARDIS.database.converters.lookup.LegacyTypeTable;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import org.bukkit.Material;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.List;
+import java.util.Objects;
 
-/**
- * @author eccentric_nz
- */
-public class MaterialIDConverter {
+public class MaterialIDConverter extends AbstractConverter {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
-    private final List<Integer> COLOURED = List.of(35, 95, 159, 160, 171, 251, 252);
+    private static final List<Integer> COLOURED = List.of(35, 95, 159, 160, 171, 251, 252);
 
     public MaterialIDConverter(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void checkCondenserData() {
-        PreparedStatement statement = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        String query = "SELECT c_id, block_data FROM " + prefix + "condenser";
-        String update = "UPDATE " + prefix + "condenser SET block_data = ? WHERE c_id = ?";
-        int i = 0;
-        try {
-            service.testConnection(connection);
-            connection.setAutoCommit(false);
-            // do condenser data
-            statement = connection.prepareStatement(query);
-            ps = connection.prepareStatement(update);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    int c_id = rs.getInt("c_id");
-                    String blockData = rs.getString("block_data");
-                    try {
-                        Material.valueOf(blockData);
-                        // if it's a valid material skip it
-                        continue;
-                    } catch (IllegalArgumentException e) {
-                        plugin.debug("Condenser data was not a valid Material");
-                        // look up blockData to get the correct material...
-                        String mat = LegacyTypeTable.LOOKUP.get(blockData);
-                        if (mat != null) {
-                            // update the record
-                            ps.setString(1, mat);
-                            ps.setInt(2, c_id);
-                            ps.addBatch();
-                        }
-                    }
-                    i++;
-                }
-                if (i > 0) {
-                    ps.executeBatch();
-                    connection.commit();
-                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Converted " + i + " condenser IDs to material names");
-                }
-            }
-            plugin.getConfig().set("conversions.condenser_materials", true);
-            plugin.saveConfig();
-        } catch (SQLException e) {
-            plugin.debug("Conversion error for condenser materials! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-                // reset auto commit
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                plugin.debug("Error closing condenser table (converting IDs)! " + e.getMessage());
-            }
-        }
+        Integer count = transaction("condenser materials", (connection) ->
+                rewrite(connection, "condenser", "c_id", List.of("block_data"), "", this::modernName));
+        finish(count, "condenser IDs", "conversions.condenser_materials");
     }
 
     public void checkPlayerPrefsData() {
-        PreparedStatement statement = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        String query = "SELECT pp_id, wall, floor, siege_wall, siege_floor FROM " + prefix + "player_prefs";
-        String update = "UPDATE " + prefix + "player_prefs SET wall = ?, floor = ?, siege_wall = ?, siege_floor = ? WHERE pp_id = ?";
-        int i = 0;
-        try {
-            service.testConnection(connection);
-            connection.setAutoCommit(false);
-            // do condenser data
-            statement = connection.prepareStatement(query);
-            ps = connection.prepareStatement(update);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    String wall = rs.getString("wall");
-                    String floor = rs.getString("floor");
-                    String siegeWall = rs.getString("siege_wall");
-                    String siegeFloor = rs.getString("siege_floor");
-                    String newWall = rs.getString("wall");
-                    String newFloor = rs.getString("floor");
-                    String newSiegeWall = rs.getString("siege_wall");
-                    String newSiegeFloor = rs.getString("siege_floor");
-                    try {
-                        Material.valueOf(wall);
-                    } catch (IllegalArgumentException e) {
-                        // look up blockData to get the correct material...
-                        String mat = LegacyTypeTable.LOOKUP.get(wall);
-                        if (mat != null) {
-                            newWall = mat;
-                        }
-                    }
-                    try {
-                        Material.valueOf(floor);
-                    } catch (IllegalArgumentException e) {
-                        // look up blockData to get the correct material...
-                        String mat = LegacyTypeTable.LOOKUP.get(floor);
-                        if (mat != null) {
-                            newFloor = mat;
-                        }
-                    }
-                    try {
-                        Material.valueOf(siegeWall);
-                    } catch (IllegalArgumentException e) {
-                        // look up blockData to get the correct material...
-                        String mat = LegacyTypeTable.LOOKUP.get(siegeWall);
-                        if (mat != null) {
-                            newSiegeWall = mat;
-                        }
-                    }
-                    try {
-                        Material.valueOf(siegeFloor);
-                    } catch (IllegalArgumentException e) {
-                        // look up blockData to get the correct material...
-                        String mat = LegacyTypeTable.LOOKUP.get(siegeFloor);
-                        if (mat != null) {
-                            newSiegeFloor = mat;
-                        }
-                    }
-                    if (!wall.equals(newWall) || !floor.equals(newFloor) || !siegeWall.equals(newSiegeWall) || !siegeFloor.equals(newSiegeFloor)) {
-                        int pp_id = rs.getInt("pp_id");
-                        // update the record
-                        ps.setString(1, newWall);
-                        ps.setString(2, newFloor);
-                        ps.setString(3, newSiegeWall);
-                        ps.setString(4, newSiegeFloor);
-                        ps.setInt(5, pp_id);
-                        ps.addBatch();
-                        i++;
-                    }
-                }
-                if (i > 0) {
-                    ps.executeBatch();
-                    connection.commit();
-                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Converted " + i + " player_prefs IDs to material names");
-                }
-            }
-            plugin.getConfig().set("conversions.player_prefs_materials", true);
-            plugin.saveConfig();
-        } catch (SQLException e) {
-            plugin.debug("Conversion error for player_prefs materials! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-                // reset auto commit
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                plugin.debug("Error closing player_prefs table (converting IDs)! " + e.getMessage());
-            }
-        }
+        Integer count = transaction("player_prefs materials", (connection) ->
+                rewrite(connection, "player_prefs", "pp_id", List.of("wall", "floor", "siege_wall", "siege_floor"), "", this::modernName));
+        finish(count, "player_prefs IDs", "conversions.player_prefs_materials");
     }
 
     public void checkBlockData() {
-        Statement checker = null;
-        PreparedStatement statement = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        String check = (plugin.getConfig().getString("storage.database").equals("sqlite")) ? "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "blocks' AND sql LIKE '%block INTEGER DEFAULT 0%'" : "SHOW COLUMNS FROM " + prefix + "blocks LIKE 'block'";
-        String query = "SELECT b_id, block, data FROM " + prefix + "blocks";
-        String update = "UPDATE " + prefix + "blocks SET data = ? WHERE b_id = ?";
-        int i = 0;
-        try {
-            service.testConnection(connection);
-            connection.setAutoCommit(false);
-            checker = connection.createStatement();
-            ResultSet rsfc = checker.executeQuery(check);
-            if (rsfc.next()) {
-                // do blocks data
-                statement = connection.prepareStatement(query);
-                ps = connection.prepareStatement(update);
-                rs = statement.executeQuery();
-                if (rs.isBeforeFirst()) {
+        Integer count = transaction("block materials", (connection) -> {
+            boolean sqlite = "sqlite".equals(plugin.getConfig().getString("storage.database"));
+            String check = sqlite
+                    ? "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "blocks' AND sql LIKE '%block INTEGER DEFAULT 0%'"
+                    : "SHOW COLUMNS FROM " + prefix + "blocks LIKE 'block'";
+            int i = 0;
+            try (Statement statement = connection.createStatement()) {
+                // only databases that still have the numeric block column need converting
+                try (ResultSet rs = statement.executeQuery(check)) {
+                    if (!rs.next()) {
+                        return 0;
+                    }
+                }
+                try (PreparedStatement ps = connection.prepareStatement("UPDATE " + prefix + "blocks SET data = ? WHERE b_id = ?");
+                     ResultSet rs = statement.executeQuery("SELECT b_id, block, data FROM " + prefix + "blocks")) {
                     while (rs.next()) {
-                        int b_id = rs.getInt("b_id");
-                        int block = rs.getInt("block");
-                        int data = rs.getInt("data");
-                        Material material = LegacyIdTable.LOOKUP.get(block);
-                        if (material != null) {
-                            if (data != 0) {
-                                if (COLOURED.contains(block)) {
-                                    String white = material.toString();
-                                    String[] tmp = white.split("_");
-                                    String colour = white.replace(tmp[0], LegacyColourTable.LOOKUP.get(data));
-                                    material = Material.valueOf(colour);
-                                }
-                            }
-                            // update the record
-                            ps.setString(1, material.createBlockData().getAsString());
-                        } else {
-                            plugin.debug("Could not convert legacy material, defaulting to AIR!");
-                            // update the record
-                            ps.setString(1, TARDISConstants.AIR.getAsString());
-                        }
-                        ps.setInt(2, b_id);
+                        ps.setString(1, blockData(rs.getInt("block"), rs.getInt("data")));
+                        ps.setInt(2, rs.getInt("b_id"));
                         ps.addBatch();
                         i++;
                     }
-                    if (i > 0) {
-                        ps.executeBatch();
-                        connection.commit();
-                        plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Converted " + i + " blocks IDs to material names");
-                    }
+                    ps.executeBatch();
                 }
             }
-            plugin.getConfig().set("conversions.block_materials", true);
-            plugin.saveConfig();
-        } catch (SQLException e) {
-            plugin.debug("Conversion error for blocks materials! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-                if (checker != null) {
-                    checker.close();
-                }
-                // reset auto commit
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                plugin.debug("Error closing blocks table (converting ID & data)! " + e.getMessage());
-            }
+            return i;
+        });
+        finish(count, "blocks IDs", "conversions.block_materials");
+    }
+
+    private void finish(Integer count, String what, String flag) {
+        // leave the flag unset after a failure, so that it is tried again
+        if (count == null) {
+            return;
         }
+        if (count > 0) {
+            message("Converted " + count + " " + what + " to material names");
+        }
+        plugin.getConfig().set(flag, true);
+        plugin.saveConfig();
+    }
+
+    private String modernName(String name) {
+        if (Material.getMaterial(name) != null) {
+            return name;
+        }
+        return Objects.requireNonNullElse(LegacyTypeTable.LOOKUP.get(name), name);
+    }
+
+    private String blockData(int id, int data) {
+        Material material = LegacyIdTable.LOOKUP.get(id);
+        if (material == null) {
+            plugin.debug("Could not convert legacy material, defaulting to AIR!");
+            return TARDISConstants.AIR.getAsString();
+        }
+        if (data != 0 && COLOURED.contains(id) && LegacyColourTable.LOOKUP.get(data) != null) {
+            String white = material.toString();
+            material = Material.valueOf(white.replace(white.split("_")[0], LegacyColourTable.LOOKUP.get(data)));
+        }
+        return material.createBlockData().getAsString();
     }
 }

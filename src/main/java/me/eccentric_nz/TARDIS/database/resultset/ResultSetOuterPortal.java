@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,13 +31,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetOuterPortal {
+public class ResultSetOuterPortal extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private Location location;
     private COMPASS direction;
 
@@ -50,9 +44,8 @@ public class ResultSetOuterPortal {
      * @param id     the TARDIS id to get the doors for.
      */
     public ResultSetOuterPortal(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -60,33 +53,19 @@ public class ResultSetOuterPortal {
      * supplied and then executes the query. Use the getters to retrieve the results.
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "doors WHERE tardis_id = " + id + " AND door_type = 0";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                location = TARDISStaticLocationGetters.getLocationFromDB(rs.getString("door_location"));
-                direction = COMPASS.valueOf(rs.getString("door_direction"));
-            } else {
-                return false;
+        try (PreparedStatement statement = prepare(query)) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    location = TARDISStaticLocationGetters.getLocationFromDB(rs.getString("door_location"));
+                    direction = COMPASS.valueOf(rs.getString("door_direction"));
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for [exterior portal] doors table! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing [exterior portal] doors table! " + e.getMessage());
-            }
         }
         return true;
     }

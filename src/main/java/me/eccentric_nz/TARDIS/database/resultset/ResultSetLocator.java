@@ -17,11 +17,9 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -35,12 +33,8 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetLocator {
+public class ResultSetLocator extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the structures table.
@@ -48,8 +42,7 @@ public class ResultSetLocator {
      * @param plugin an instance of the main class.
      */
     public ResultSetLocator(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -63,8 +56,7 @@ public class ResultSetLocator {
         ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "structures WHERE world = ?";
         try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+            statement = connection().prepareStatement(query);
             statement.setString(1, world.getKey().asString());
             rs = statement.executeQuery();
             if (rs.isBeforeFirst()) {
@@ -106,14 +98,15 @@ public class ResultSetLocator {
 
     public Location getClosestStructureLocation(World world, int playerChunkX, int playerChunkZ) {
         String sql = """
-        SELECT chunkX, chunkZ, ((chunkX - ?) * (chunkX - ?) + (chunkZ - ?) * (chunkZ - ?)) AS distance
-        FROM coords
-        WHERE world = ?
-        AND claimed = 0
-        ORDER BY distance ASC
-        LIMIT 1
-        """;
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                SELECT origin_chunk_x, origin_chunk_z, y,
+                    ((origin_chunk_x - ?) * (origin_chunk_x - ?) + (origin_chunk_z - ?) * (origin_chunk_z - ?)) AS distance
+                FROM %sstructures
+                WHERE world = ?
+                AND claimed = 0
+                ORDER BY distance ASC
+                LIMIT 1
+                """;
+        try (PreparedStatement statement = connection().prepareStatement(sql.formatted(prefix))) {
             statement.setInt(1, playerChunkX);
             statement.setInt(2, playerChunkX);
             statement.setInt(3, playerChunkZ);
@@ -128,7 +121,8 @@ public class ResultSetLocator {
                             rs.getInt("origin_chunk_z") << 4);
                 }
             }
-        } catch (SQLException ignored) {
+        } catch (SQLException e) {
+            plugin.debug("ResultSet error for structures table! " + e.getMessage());
         }
         return null;
     }

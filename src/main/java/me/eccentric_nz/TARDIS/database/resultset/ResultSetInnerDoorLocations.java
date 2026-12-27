@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,13 +31,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetInnerDoorLocations {
+public class ResultSetInnerDoorLocations extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private Location doorLocation;
     private Location teleportLocation;
     private COMPASS direction;
@@ -51,9 +45,8 @@ public class ResultSetInnerDoorLocations {
      * @param id     the TARDIS id to get the doors for.
      */
     public ResultSetInnerDoorLocations(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -61,60 +54,49 @@ public class ResultSetInnerDoorLocations {
      * supplied and then executes the query. Use the getters to retrieve the results.
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "doors WHERE tardis_id = " + id + " AND door_type = 1";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                doorLocation = TARDISStaticLocationGetters.getLocationFromDB(rs.getString("door_location"));
-                teleportLocation = doorLocation.clone();
-                direction = COMPASS.valueOf(rs.getString("door_direction"));
-                // adjust for location
-                int x = doorLocation.getBlockX();
-                int z = doorLocation.getBlockZ();
-                switch (direction) {
-                    case NORTH -> {
-                        // z -ve
-                        teleportLocation.setX(x + 0.5);
-                        teleportLocation.setZ(z - 0.5);
+        try (PreparedStatement statement = prepare(query)) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    doorLocation = TARDISStaticLocationGetters.getLocationFromDB(rs.getString("door_location"));
+                    if (doorLocation == null) {
+                        return false;
                     }
-                    case EAST -> {
-                        // x +ve
-                        teleportLocation.setX(x + 1.5);
-                        teleportLocation.setZ(z + 0.5);
+                    teleportLocation = doorLocation.clone();
+                    direction = COMPASS.valueOf(rs.getString("door_direction"));
+                    // adjust for location
+                    int x = doorLocation.getBlockX();
+                    int z = doorLocation.getBlockZ();
+                    switch (direction) {
+                        case NORTH -> {
+                            // z -ve
+                            teleportLocation.setX(x + 0.5);
+                            teleportLocation.setZ(z - 0.5);
+                        }
+                        case EAST -> {
+                            // x +ve
+                            teleportLocation.setX(x + 1.5);
+                            teleportLocation.setZ(z + 0.5);
+                        }
+                        case SOUTH -> {
+                            // z +ve
+                            teleportLocation.setX(x + 0.5);
+                            teleportLocation.setZ(z + 1.5);
+                        }
+                        // WEST
+                        default -> {
+                            // x -ve
+                            teleportLocation.setX(x - 0.5);
+                            teleportLocation.setZ(z + 0.5);
+                        }
                     }
-                    case SOUTH -> {
-                        // z +ve
-                        teleportLocation.setX(x + 0.5);
-                        teleportLocation.setZ(z + 1.5);
-                    }
-                    // WEST
-                    default -> {
-                        // x -ve
-                        teleportLocation.setX(x - 0.5);
-                        teleportLocation.setZ(z + 0.5);
-                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for [interior portal] doors table! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing doors [interior portal] table! " + e.getMessage());
-            }
         }
         return true;
     }

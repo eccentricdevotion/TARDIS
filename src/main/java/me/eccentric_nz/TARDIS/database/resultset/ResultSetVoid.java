@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,13 +30,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetVoid {
+public class ResultSetVoid extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int tardis_id;
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the thevoid table.
@@ -47,9 +41,8 @@ public class ResultSetVoid {
      * @param tardis_id the TARDIS id to check
      */
     public ResultSetVoid(TARDIS plugin, int tardis_id) {
-        this.plugin = plugin;
+        super(plugin);
         this.tardis_id = tardis_id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -59,29 +52,15 @@ public class ResultSetVoid {
      * @return true or false depending on whether the TARDIS id exists in the table
      */
     public boolean hasUpdatedToVOID() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT tardis_id FROM " + prefix + "thevoid WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, tardis_id);
-            rs = statement.executeQuery();
-            return rs.isBeforeFirst();
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.isBeforeFirst();
+            }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for thevoid table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing thevoid table! " + e.getMessage());
-            }
         }
     }
 }

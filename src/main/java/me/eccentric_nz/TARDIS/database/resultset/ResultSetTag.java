@@ -17,9 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
@@ -30,13 +32,9 @@ import java.util.Locale;
  *
  * @author eccentric_nz
  */
-public class ResultSetTag {
+public class ResultSetTag extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final ArrayList<HashMap<String, String>> data = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the tag table.
@@ -44,8 +42,7 @@ public class ResultSetTag {
      * @param plugin an instance of the main class.
      */
     public ResultSetTag(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -55,40 +52,26 @@ public class ResultSetTag {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "tag ORDER BY time DESC LIMIT 5";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    HashMap<String, String> row = new HashMap<>();
-                    ResultSetMetaData rsmd = rs.getMetaData();
-                    int columns = rsmd.getColumnCount();
-                    for (int i = 1; i < columns + 1; i++) {
-                        row.put(rsmd.getColumnName(i).toLowerCase(Locale.ROOT), rs.getString(i));
+        try (PreparedStatement statement = prepare(query)) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        HashMap<String, String> row = new HashMap<>();
+                        ResultSetMetaData rsmd = rs.getMetaData();
+                        int columns = rsmd.getColumnCount();
+                        for (int i = 1; i < columns + 1; i++) {
+                            row.put(rsmd.getColumnName(i).toLowerCase(Locale.ROOT), rs.getString(i));
+                        }
+                        data.add(row);
                     }
-                    data.add(row);
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for tag table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing tag table! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -17,13 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -35,13 +33,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetForcefield {
+public class ResultSetForcefield extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String where;
-    private final String prefix;
     private UUID uuid;
     private Location location;
 
@@ -52,9 +46,8 @@ public class ResultSetForcefield {
      * @param where  a HashMap&lt;String, Object&gt; of table fields and values to refine the search.
      */
     public ResultSetForcefield(TARDIS plugin, String where) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -64,47 +57,33 @@ public class ResultSetForcefield {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String currentTable = prefix + "current";
         String tardisTable = prefix + "tardis";
         String query = String.format("SELECT %s.uuid, %s.* FROM %s, %s WHERE %s.uuid = ? AND %s.tardis_id = %s.tardis_id", tardisTable, currentTable, tardisTable, currentTable, tardisTable, tardisTable, currentTable);
         World world;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, where);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                uuid = UUID.fromString(rs.getString("uuid"));
-                world = TARDISWorldResolver.getFromString(rs.getString("world"));
-                int x = rs.getInt("x");
-                int y = rs.getInt("y");
-                int z = rs.getInt("z");
-                location = new Location(world, x, y, z);
-                // check location is not in a TARDIS area
-                if (plugin.getTardisArea().isInExistingArea(location)) {
-                    plugin.getMessenger().send(plugin.getServer().getPlayer(uuid), TardisModule.TARDIS, "FORCE_FIELD_IN_AREA");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    uuid = UUID.fromString(rs.getString("uuid"));
+                    world = TARDISWorldResolver.getFromString(rs.getString("world"));
+                    int x = rs.getInt("x");
+                    int y = rs.getInt("y");
+                    int z = rs.getInt("z");
+                    location = new Location(world, x, y, z);
+                    // check location is not in a TARDIS area
+                    if (plugin.getTardisArea().isInExistingArea(location)) {
+                        plugin.getMessenger().send(plugin.getServer().getPlayer(uuid), TardisModule.TARDIS, "FORCE_FIELD_IN_AREA");
+                        return false;
+                    }
+                } else {
                     return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for forcefield query! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing forcefield query! " + e.getMessage());
-            }
         }
         return world != null;
     }

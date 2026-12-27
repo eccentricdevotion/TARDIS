@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,13 +31,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetDoorBlocks {
+public class ResultSetDoorBlocks extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private Block innerBlock;
     private Block outerBlock;
 
@@ -50,9 +44,8 @@ public class ResultSetDoorBlocks {
      * @param id     the TARDIS id to get the doors for.
      */
     public ResultSetDoorBlocks(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -61,41 +54,27 @@ public class ResultSetDoorBlocks {
      * @return the door block.
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "doors WHERE door_type IN (0,1) AND tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    // get block
-                    String door = rs.getString("door_location");
-                    Location doorLocation = TARDISStaticLocationGetters.getLocationFromDB(door);
-                    if (rs.getInt("door_type") == 0) {
-                        outerBlock = (doorLocation == null) ? null : doorLocation.getBlock();
-                    } else {
-                        innerBlock = (doorLocation == null) ? null : doorLocation.getBlock();
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        // get block
+                        String door = rs.getString("door_location");
+                        Location doorLocation = TARDISStaticLocationGetters.getLocationFromDB(door);
+                        if (rs.getInt("door_type") == 0) {
+                            outerBlock = (doorLocation == null) ? null : doorLocation.getBlock();
+                        } else {
+                            innerBlock = (doorLocation == null) ? null : doorLocation.getBlock();
+                        }
                     }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for door! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing door! " + e.getMessage());
-            }
         }
         return true;
     }

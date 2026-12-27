@@ -17,19 +17,13 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class ResultSetARSWithTIPS {
+public class ResultSetARSWithTIPS extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private int tips;
     private int east;
     private int id;
@@ -43,8 +37,7 @@ public class ResultSetARSWithTIPS {
      * @param plugin an instance of the main class.
      */
     public ResultSetARSWithTIPS(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -54,45 +47,31 @@ public class ResultSetARSWithTIPS {
      * @return true or false depending on whether any data matches the query
      */
     public boolean fromId(int tardis_id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT " + prefix + "ars" + ".*, " + prefix + "tardis.tips FROM " + prefix + "ars, " + prefix + "tardis WHERE "
                 + prefix + "ars.tardis_id = ? AND "
                 + prefix + "ars.tardis_id = " + prefix + "tardis.tardis_id";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, tardis_id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    tips = rs.getInt("tips");
-                    id = rs.getInt("ars_id");
-                    east = rs.getInt("ars_x_east");
-                    south = rs.getInt("ars_z_south");
-                    layer = rs.getInt("ars_y_layer");
-                    json = rs.getString("json");
-                    if (rs.wasNull()) {
-                        json = "";
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        tips = rs.getInt("tips");
+                        id = rs.getInt("ars_id");
+                        east = rs.getInt("ars_x_east");
+                        south = rs.getInt("ars_z_south");
+                        layer = rs.getInt("ars_y_layer");
+                        json = rs.getString("json");
+                        if (rs.wasNull()) {
+                            json = "";
+                        }
                     }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for ars table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing ars table! " + e.getMessage());
-            }
         }
         return true;
     }

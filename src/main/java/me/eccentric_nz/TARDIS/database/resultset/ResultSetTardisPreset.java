@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,12 +31,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetTardisPreset {
+public class ResultSetTardisPreset extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private ChameleonPreset preset;
 
     /**
@@ -47,8 +41,7 @@ public class ResultSetTardisPreset {
      * @param plugin an instance of the main class.
      */
     public ResultSetTardisPreset(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -59,43 +52,29 @@ public class ResultSetTardisPreset {
      * @return true or false depending on whether the TARDIS is powered on
      */
     public boolean fromID(int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT chameleon_preset FROM " + prefix + "tardis WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                String p = rs.getString("chameleon_preset");
-                if (p.startsWith("ITEM:")) {
-                    preset = ChameleonPreset.ITEM;
-                } else {
-                    try {
-                        preset = ChameleonPreset.valueOf(p);
-                    } catch (IllegalArgumentException e) {
-                        preset = ChameleonPreset.FACTORY;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    String p = rs.getString("chameleon_preset");
+                    if (p.startsWith("ITEM:")) {
+                        preset = ChameleonPreset.ITEM;
+                    } else {
+                        try {
+                            preset = ChameleonPreset.valueOf(p);
+                        } catch (IllegalArgumentException e) {
+                            preset = ChameleonPreset.FACTORY;
+                        }
                     }
+                    return true;
                 }
-                return true;
+                return false;
             }
-            return false;
         } catch (SQLException e) {
             plugin.debug("ResultSet error for tardis [chameleon_preset fromID] table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing tardis [chameleon_preset fromID] table! " + e.getMessage());
-            }
         }
     }
 

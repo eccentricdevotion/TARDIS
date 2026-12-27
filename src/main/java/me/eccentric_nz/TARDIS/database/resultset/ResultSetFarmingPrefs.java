@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.FarmPrefs;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,25 +30,20 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetFarmingPrefs {
+public class ResultSetFarmingPrefs extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String uuid;
-    private final String prefix;
     private FarmPrefs data;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the farming_prefs table.
      *
-     * @param plugin    an instance of the main class.
-     * @param uuid the unique id of the player to get the farming preferences for.
+     * @param plugin an instance of the main class.
+     * @param uuid   the unique id of the player to get the farming preferences for.
      */
     public ResultSetFarmingPrefs(TARDIS plugin, String uuid) {
-        this.plugin = plugin;
+        super(plugin);
         this.uuid = uuid;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -60,56 +53,42 @@ public class ResultSetFarmingPrefs {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
 
         String query = "SELECT * FROM " + prefix + "farming_prefs WHERE uuid = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                data = new FarmPrefs(
-                        UUID.fromString(rs.getString("uuid")),
-                        rs.getBoolean("allay"),
-                        rs.getBoolean("apiary"),
-                        rs.getBoolean("aquarium"),
-                        rs.getBoolean("bamboo"),
-                        rs.getBoolean("birdcage"),
-                        rs.getBoolean("farm"),
-                        rs.getBoolean("geode"),
-                        rs.getBoolean("happy"),
-                        rs.getBoolean("hutch"),
-                        rs.getBoolean("igloo"),
-                        rs.getBoolean("iistubil"),
-                        rs.getBoolean("lava"),
-                        rs.getBoolean("mangrove"),
-                        rs.getBoolean("nautilus"),
-                        rs.getBoolean("pen"),
-                        rs.getBoolean("stable"),
-                        rs.getBoolean("stall"),
-                        rs.getBoolean("sulphur"),
-                        rs.getBoolean("village")
-                );
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    data = new FarmPrefs(
+                            UUID.fromString(rs.getString("uuid")),
+                            rs.getBoolean("allay"),
+                            rs.getBoolean("apiary"),
+                            rs.getBoolean("aquarium"),
+                            rs.getBoolean("bamboo"),
+                            rs.getBoolean("birdcage"),
+                            rs.getBoolean("farm"),
+                            rs.getBoolean("geode"),
+                            rs.getBoolean("happy"),
+                            rs.getBoolean("hutch"),
+                            rs.getBoolean("igloo"),
+                            rs.getBoolean("iistubil"),
+                            rs.getBoolean("lava"),
+                            rs.getBoolean("mangrove"),
+                            rs.getBoolean("nautilus"),
+                            rs.getBoolean("pen"),
+                            rs.getBoolean("stable"),
+                            rs.getBoolean("stall"),
+                            rs.getBoolean("sulphur"),
+                            rs.getBoolean("village")
+                    );
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for farming_prefs table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing farming_prefs table! " + e.getMessage());
-            }
         }
         return true;
     }

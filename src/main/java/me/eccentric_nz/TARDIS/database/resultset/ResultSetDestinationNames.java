@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,12 +30,8 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetDestinationNames {
+public class ResultSetDestinationNames extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final List<String> names = new ArrayList<>();
 
     /**
@@ -46,8 +40,7 @@ public class ResultSetDestinationNames {
      * @param plugin an instance of the main class.
      */
     public ResultSetDestinationNames(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -58,37 +51,23 @@ public class ResultSetDestinationNames {
      * @return true or false depending on whether any data matches the query
      */
     public boolean fromUUID(String uuid) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT " + prefix + "destinations.dest_name FROM "
                 + prefix + "destinations," + prefix + "tardis WHERE "
                 + prefix + "tardis.uuid = ? AND " + prefix + "destinations.tardis_id = " + prefix + "tardis.tardis_id";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    names.add(rs.getString("dest_name"));
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        names.add(rs.getString("dest_name"));
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for destination names! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing destination names! " + e.getMessage());
-            }
         }
         return true;
     }

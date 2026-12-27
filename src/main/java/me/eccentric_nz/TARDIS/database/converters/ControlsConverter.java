@@ -17,111 +17,61 @@
 package me.eccentric_nz.TARDIS.database.converters;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 
-public class ControlsConverter {
-
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+public class ControlsConverter extends AbstractConverter {
 
     public ControlsConverter(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void update() {
-        Statement statement = null;
-        PreparedStatement ps = null;
-        int i = 0;
-        try {
-            service.testConnection(connection);
-            connection.setAutoCommit(false);
-            statement = connection.createStatement();
-            // transfer chameleon (31), save-sign (32) & scanner (33) locations from `tardis` table to `controls` table
-            String tardisQuery = "SELECT tardis_id, chameleon, condenser, save_sign, scanner FROM " + prefix + "tardis";
-            String controlsInsert = "INSERT INTO " + prefix + "controls (tardis_id, type, location) VALUES (?, ?, ?)";
-            ps = connection.prepareStatement(controlsInsert);
-            connection.setAutoCommit(false);
-            // get TARDIS records
-            ResultSet rst = statement.executeQuery(tardisQuery);
-            String location;
-            if (rst.isBeforeFirst()) {
-                while (rst.next()) {
-                    // if there is a chameleon record
-                    if (!rst.getString("chameleon").isEmpty()) {
-                        ps.setInt(1, rst.getInt("tardis_id"));
-                        ps.setInt(2, 31);
-                        // convert world:x:y:z to Bukkit Location.toString()
-                        location = getLocationFromString(rst.getString("chameleon"));
-                        ps.setString(3, location);
-                        ps.addBatch();
-                        i++;
-                    }
-                    // if there is a save_sign record
-                    if (!rst.getString("save_sign").isEmpty()) {
-                        ps.setInt(1, rst.getInt("tardis_id"));
-                        ps.setInt(2, 32);
-                        location = getLocationFromString(rst.getString("save_sign"));
-                        ps.setString(3, location);
-                        ps.addBatch();
-                        i++;
-                    }
-                    // if there is a scanner record
-                    if (!rst.getString("scanner").isEmpty()) {
-                        ps.setInt(1, rst.getInt("tardis_id"));
-                        ps.setInt(2, 33);
-                        location = getLocationFromString(rst.getString("scanner"));
-                        ps.setString(3, location);
-                        ps.addBatch();
-                        i++;
-                    }
-                    // if there is a condenser record
-                    if (!rst.getString("condenser").isEmpty()) {
-                        ps.setInt(1, rst.getInt("tardis_id"));
-                        ps.setInt(2, 34);
-                        location = getLocationFromString(rst.getString("condenser"));
-                        ps.setString(3, location);
-                        ps.addBatch();
-                        i++;
+        // chameleon (31), save sign (32), scanner (33) and condenser (34) move from the tardis table to controls
+        String[] columns = {"chameleon", "save_sign", "scanner", "condenser"};
+        Integer count = transaction("old TARDIS controls", (connection) -> {
+            int i = 0;
+            String select = "SELECT tardis_id, " + String.join(", ", columns) + " FROM " + prefix + "tardis";
+            String insert = "INSERT INTO " + prefix + "controls (tardis_id, type, location) VALUES (?, ?, ?)";
+            try (Statement statement = connection.createStatement();
+                 PreparedStatement ps = connection.prepareStatement(insert);
+                 ResultSet rs = statement.executeQuery(select)) {
+                while (rs.next()) {
+                    for (int c = 0; c < columns.length; c++) {
+                        String location = getLocationFromString(rs.getString(columns[c]));
+                        if (location != null) {
+                            ps.setInt(1, rs.getInt("tardis_id"));
+                            ps.setInt(2, 31 + c);
+                            ps.setString(3, location);
+                            ps.addBatch();
+                            i++;
+                        }
                     }
                 }
-                if (i > 0) {
-                    ps.executeBatch();
-                    connection.commit();
-                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Converted " + i + " old TARDIS control records");
-                }
-                connection.setAutoCommit(true);
+                ps.executeBatch();
             }
-        } catch (SQLException e) {
-            plugin.debug("Conversion error for tardis/controls tables (converting old TARDIS controls)! " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-                // reset auto commit
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                plugin.debug("Error closing tardis/controls tables (converting old TARDIS controls)! " + e.getMessage());
-            }
+            return i;
+        });
+        if (count != null && count > 0) {
+            message("Converted " + count + " old TARDIS control records");
         }
     }
 
+    /**
+     * @return the location, or null if the string is empty or malformed
+     */
     private String getLocationFromString(String s) {
-        String[] split = s.split(":");
-        if (split.length == 5) {
-            return TARDISStaticLocationGetters.makeLocationStr(split[1], split[2], split[3], split[4]);
-        } else {
-            return TARDISStaticLocationGetters.makeLocationStr(split[0], split[1], split[2], split[3]);
+        if (s == null) {
+            return null;
         }
+        String[] split = s.split(":");
+        if (split.length < 4) {
+            return null;
+        }
+        int i = split.length == 5 ? 1 : 0;
+        return TARDISStaticLocationGetters.makeLocationStr(split[i], split[i + 1], split[i + 2], split[i + 3]);
     }
 }

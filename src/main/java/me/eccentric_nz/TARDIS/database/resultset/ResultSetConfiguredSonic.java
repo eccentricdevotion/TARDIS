@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.ConfiguredSonic;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,13 +30,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetConfiguredSonic {
+public class ResultSetConfiguredSonic extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final UUID where;
-    private final String prefix;
     private ConfiguredSonic configuredSonic;
 
     /**
@@ -48,9 +42,8 @@ public class ResultSetConfiguredSonic {
      * @param where  a HashMap&lt;String, Object&gt; of table fields and values to refine the search.
      */
     public ResultSetConfiguredSonic(TARDIS plugin, UUID where) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -60,48 +53,35 @@ public class ResultSetConfiguredSonic {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String query = "SELECT * FROM " + prefix + "sonic WHERE sonic_uuid = '" + where.toString() + "'";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                configuredSonic = new ConfiguredSonic(
-                        rs.getInt("sonic_id"),
-                        UUID.fromString(rs.getString("uuid")),
-                        rs.getInt("bio"),
-                        rs.getInt("diamond"),
-                        rs.getInt("emerald"),
-                        rs.getInt("redstone"),
-                        rs.getInt("painter"),
-                        rs.getInt("ignite"),
-                        rs.getInt("arrow"),
-                        rs.getInt("knockback"),
-                        rs.getInt("brush"),
-                        rs.getInt("conversion"),
-                        rs.getInt("charm"),
-                        UUID.fromString(rs.getString("sonic_uuid"))
-                );
-            } else {
-                return false;
+        String query = "SELECT * FROM " + prefix + "sonic WHERE sonic_uuid = ?";
+        try (PreparedStatement statement = prepare(query)) {
+            statement.setString(1, where.toString());
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    configuredSonic = new ConfiguredSonic(
+                            rs.getInt("sonic_id"),
+                            UUID.fromString(rs.getString("uuid")),
+                            rs.getInt("bio"),
+                            rs.getInt("diamond"),
+                            rs.getInt("emerald"),
+                            rs.getInt("redstone"),
+                            rs.getInt("painter"),
+                            rs.getInt("ignite"),
+                            rs.getInt("arrow"),
+                            rs.getInt("knockback"),
+                            rs.getInt("brush"),
+                            rs.getInt("conversion"),
+                            rs.getInt("charm"),
+                            UUID.fromString(rs.getString("sonic_uuid"))
+                    );
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for sonic config table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing sonic config table! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -17,13 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Planet;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.World;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -37,13 +35,9 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetPlanets {
+public class ResultSetPlanets extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final List<Planet> data = new ArrayList<>();
-    private final String prefix;
     private final int id;
 
     /**
@@ -53,9 +47,8 @@ public class ResultSetPlanets {
      * @param id     the tardis id to get saves for.
      */
     public ResultSetPlanets(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -65,47 +58,33 @@ public class ResultSetPlanets {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT DISTINCT world FROM " + prefix + "destinations WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    String planet = rs.getString("world");
-                    World world = plugin.getServer().getWorld(Key.key(planet));
-                    if (world != null) {
-                        String key = world.getKey().getKey();
-                        Material material;
-                        try {
-                            String m = plugin.getPlanetsConfig().getString("planets." + key + ".icon");
-                            material = (m != null) ? Material.valueOf(m) : getIcon(world.getEnvironment());
-                        } catch (IllegalArgumentException e) {
-                            material = getIcon(world.getEnvironment());
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        String planet = rs.getString("world");
+                        World world = plugin.getServer().getWorld(Key.key(planet));
+                        if (world != null) {
+                            String key = world.getKey().getKey();
+                            Material material;
+                            try {
+                                String m = plugin.getPlanetsConfig().getString("planets." + key + ".icon");
+                                material = (m != null) ? Material.valueOf(m) : getIcon(world.getEnvironment());
+                            } catch (IllegalArgumentException e) {
+                                material = getIcon(world.getEnvironment());
+                            }
+                            data.add(new Planet(key, material));
                         }
-                        data.add(new Planet(key, material));
                     }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for destinations table when getting dimensions! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing destinations table when getting dimensions! " + e.getMessage());
-            }
         }
         return true;
     }

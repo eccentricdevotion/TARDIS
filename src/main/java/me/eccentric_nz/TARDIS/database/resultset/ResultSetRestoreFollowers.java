@@ -17,13 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Follower;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
 import me.eccentric_nz.tardisweepingangels.monsters.ood.OodColour;
 import me.eccentric_nz.tardisweepingangels.utils.Monster;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -40,12 +38,8 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetRestoreFollowers {
+public class ResultSetRestoreFollowers extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final List<Follower> followers = new ArrayList<>();
 
     /**
@@ -54,8 +48,7 @@ public class ResultSetRestoreFollowers {
      * @param plugin an instance of the TARDIS class.
      */
     public ResultSetRestoreFollowers(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -69,8 +62,7 @@ public class ResultSetRestoreFollowers {
         ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "followers";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
+            statement = connection().createStatement();
             rs = statement.executeQuery(query);
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {
@@ -85,13 +77,13 @@ public class ResultSetRestoreFollowers {
                         colour = OodColour.valueOf(c);
                     }
                     followers.add(new Follower(
-                            UUID.fromString(rs.getString("uuid")),
-                            owner,
-                            Monster.valueOf(rs.getString("species")),
-                            rs.getBoolean("following"),
-                            rs.getBoolean("option"),
-                            colour,
-                            rs.getInt("ammo")
+                                    UUID.fromString(rs.getString("uuid")),
+                                    owner,
+                                    Monster.valueOf(rs.getString("species")),
+                                    rs.getBoolean("following"),
+                                    rs.getBoolean("option"),
+                                    colour,
+                                    rs.getInt("ammo")
                             )
                     );
                 }

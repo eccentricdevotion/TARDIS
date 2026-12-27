@@ -17,59 +17,38 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class ResultSetRegenerations {
+public class ResultSetRegenerations extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private int artronLevel = 0;
     private int count = 0;
     private boolean regenBlockOn = false;
 
     public ResultSetRegenerations(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public boolean fromUUID(String uuid) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT artron_level, regenerations, regen_block_on FROM " + prefix + "player_prefs WHERE " + prefix + "player_prefs.uuid = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                artronLevel = rs.getInt("artron_level");
-                count = rs.getInt("regenerations");
-                regenBlockOn = rs.getBoolean("regen_block_on");
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    artronLevel = rs.getInt("artron_level");
+                    count = rs.getInt("regenerations");
+                    regenBlockOn = rs.getBoolean("regen_block_on");
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for player_prefs (regenerations from UUID) table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing player_prefs (regenerations from UUID) statement! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -17,23 +17,17 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class ResultSetTransmat {
+public class ResultSetTransmat extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
     private final String name;
-    private final String prefix;
     private int transmat_id;
     private int tardis_id;
     private String transmat_name;
@@ -52,10 +46,9 @@ public class ResultSetTransmat {
      * @param name   the name of the transmat location to refine the search.
      */
     public ResultSetTransmat(TARDIS plugin, int id, String name) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
         this.name = name;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -65,44 +58,30 @@ public class ResultSetTransmat {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "transmats WHERE tardis_id = ? AND name = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
             statement.setString(2, name);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    transmat_id = rs.getInt("transmat_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    transmat_name = rs.getString("name");
-                    world = rs.getString("world");
-                    x = rs.getFloat("x");
-                    y = rs.getFloat("y");
-                    z = rs.getFloat("z");
-                    yaw = rs.getFloat("yaw");
-                    location = new Location(TARDISWorldResolver.getFromString(world), x, y, z, yaw, 0);
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        transmat_id = rs.getInt("transmat_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        transmat_name = rs.getString("name");
+                        world = rs.getString("world");
+                        x = rs.getFloat("x");
+                        y = rs.getFloat("y");
+                        z = rs.getFloat("z");
+                        yaw = rs.getFloat("yaw");
+                        location = new Location(TARDISWorldResolver.getFromString(world), x, y, z, yaw, 0);
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for transmats table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing transmats table! " + e.getMessage());
-            }
         }
         return true;
     }

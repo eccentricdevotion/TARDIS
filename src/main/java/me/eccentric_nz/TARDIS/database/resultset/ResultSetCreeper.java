@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,13 +28,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetCreeper {
+public class ResultSetCreeper extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String location;
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the tardis table.
@@ -45,9 +39,8 @@ public class ResultSetCreeper {
      * @param location the location to check for.
      */
     public ResultSetCreeper(TARDIS plugin, String location) {
-        this.plugin = plugin;
+        super(plugin);
         this.location = location;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -57,29 +50,16 @@ public class ResultSetCreeper {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String query = "SELECT creeper FROM " + prefix + "tardis WHERE creeper = '" + location + "'";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            // reverse it as we don't want an Artron Creeper
-            return !rs.isBeforeFirst();
+        String query = "SELECT creeper FROM " + prefix + "tardis WHERE creeper = ?";
+        try (PreparedStatement statement = prepare(query)) {
+            statement.setString(1, location);
+            try (ResultSet rs = statement.executeQuery()) {
+                // reverse it as we don't want an Artron Creeper
+                return !rs.isBeforeFirst();
+            }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for creeper! " + e.getMessage());
             return true;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing creeper! " + e.getMessage());
-            }
         }
     }
 }

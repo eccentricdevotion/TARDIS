@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -28,14 +26,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-public class ResultSetPaperBag {
+public class ResultSetPaperBag extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final UUID uuid;
     private final List<Integer> flavours = new ArrayList<>(List.of(1, 2, 3, 4));
-    private final String prefix;
     private int paperBagID;
     private String flavour1;
     private int amount1;
@@ -53,9 +47,8 @@ public class ResultSetPaperBag {
      * @param uuid   a player's UUID to refine the search.
      */
     public ResultSetPaperBag(TARDIS plugin, UUID uuid) {
-        this.plugin = plugin;
+        super(plugin);
         this.uuid = uuid;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -69,8 +62,7 @@ public class ResultSetPaperBag {
         ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "paper_bag WHERE uuid = ?";
         try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+            statement = connection().prepareStatement(query);
             statement.setString(1, uuid.toString());
             rs = statement.executeQuery();
             if (rs.isBeforeFirst()) {
@@ -116,8 +108,7 @@ public class ResultSetPaperBag {
         ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "paper_bag WHERE uuid = ?";
         try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+            statement = connection().prepareStatement(query);
             statement.setString(1, uuid.toString());
             rs = statement.executeQuery();
             if (rs.isBeforeFirst()) {
@@ -127,7 +118,7 @@ public class ResultSetPaperBag {
                     int amount = rs.getInt("amount_" + f);
                     if (amount > 0) {
                         String update = "UPDATE " + prefix + "paper_bag set amount_" + f + " = ? WHERE uuid = ?";
-                        ps = connection.prepareStatement(update);
+                        ps = connection().prepareStatement(update);
                         ps.setInt(1, amount - 1);
                         ps.setString(2, uuid.toString());
                         ps.executeUpdate();

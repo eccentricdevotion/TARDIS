@@ -18,62 +18,21 @@ package me.eccentric_nz.TARDIS.database;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
-/**
- * @author eccentric_nz
- */
-class TARDISSQLRemoveSensor implements Runnable {
+class TARDISSQLRemoveSensor extends DatabaseTask {
 
-    private final TARDIS plugin;
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
     private final int id;
     private final String type;
-    private final String prefix;
 
-    /**
-     * Updates data in an SQLite database table. This method builds an SQL query string from the parameters supplied and
-     * then executes the update.
-     *
-     * @param plugin   an instance of the main plugin class
-     * @param id       the unique TARDIS identifier
-     * @param type     the type of sensor to insert
-     */
     TARDISSQLRemoveSensor(TARDIS plugin, int id, String type) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
         this.type = type;
-        prefix = this.plugin.getPrefix();
     }
 
     @Override
-    public void run() {
-        Statement statement = null;
-        try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
-            String select = "SELECT sensor_id FROM " + prefix + "sensors WHERE tardis_id = " + id;
-            ResultSet rs = statement.executeQuery(select);
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                // update
-                String update = "UPDATE " + prefix + "sensors SET " + type + " = '' WHERE sensor_id = " + rs.getInt("sensor_id");
-                statement.executeUpdate(update);
-            }
-        } catch (SQLException e) {
-            plugin.debug("Remove sensor error! " + e.getMessage());
-        } finally {
-            try {
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing remove sensor statement! " + e.getMessage());
-            }
-        }
+    protected void execute() throws SQLException {
+        update("UPDATE " + prefix + "sensors SET " + type + " = '' WHERE tardis_id = ?", id);
     }
 }

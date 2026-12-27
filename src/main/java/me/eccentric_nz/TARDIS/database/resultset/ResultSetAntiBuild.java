@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -31,13 +29,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetAntiBuild {
+public class ResultSetAntiBuild extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String uuid;
-    private final String prefix;
     private Integer tardis_id;
 
     /**
@@ -47,9 +41,8 @@ public class ResultSetAntiBuild {
      * @param uuid   the uuid who is trying to build.
      */
     public ResultSetAntiBuild(TARDIS plugin, UUID uuid) {
-        this.plugin = plugin;
+        super(plugin);
         this.uuid = uuid.toString();
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -59,36 +52,22 @@ public class ResultSetAntiBuild {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT " + prefix + "tardis.tardis_id FROM " + prefix + "tardis, " + prefix + "travellers, " + prefix + "player_prefs WHERE " + prefix + "travellers.uuid = ? AND " + prefix + "tardis.uuid != ? AND " + prefix + "player_prefs.build_on = 0 AND " + prefix + "tardis.tardis_id = " + prefix + "travellers.tardis_id AND " + prefix + "tardis.uuid = " + prefix + "player_prefs.uuid";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
             statement.setString(2, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    tardis_id = rs.getInt("tardis_id");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        tardis_id = rs.getInt("tardis_id");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for antibuild tables! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing antibuild tables! " + e.getMessage());
-            }
         }
         return true;
     }

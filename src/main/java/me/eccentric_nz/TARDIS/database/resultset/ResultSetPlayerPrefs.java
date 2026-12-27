@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.Autonomous;
 import me.eccentric_nz.TARDIS.enumeration.HADS;
 import me.eccentric_nz.TARDIS.enumeration.TardisLight;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,13 +31,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetPlayerPrefs {
+public class ResultSetPlayerPrefs extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String where;
-    private final String prefix;
     private int pp_id;
     private boolean announceRepeatersOn;
     private boolean autoOn;
@@ -87,9 +81,8 @@ public class ResultSetPlayerPrefs {
      * @param uuid   the UUID to select the preferences for.
      */
     public ResultSetPlayerPrefs(TARDIS plugin, String uuid) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = uuid;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -100,8 +93,7 @@ public class ResultSetPlayerPrefs {
      */
     public boolean resultSet() {
         String query = "SELECT * FROM " + prefix + "player_prefs WHERE uuid = ?";
-        service.testConnection(connection);
-        try (PreparedStatement statement = connection.prepareStatement(query)) {
+        try (PreparedStatement statement = connection().prepareStatement(query)) {
             statement.setString(1, where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {

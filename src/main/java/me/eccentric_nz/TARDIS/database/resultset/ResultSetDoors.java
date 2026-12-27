@@ -17,14 +17,15 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Many facts, figures, and formulas are contained within the Matrix, including... the location of the TARDIS doors in
@@ -32,15 +33,11 @@ import java.util.Map;
  *
  * @author eccentric_nz
  */
-public class ResultSetDoors {
+public class ResultSetDoors extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final HashMap<String, Object> where;
     private final boolean multiple;
     private final ArrayList<HashMap<String, String>> data = new ArrayList<>();
-    private final String prefix;
     private int door_id;
     private int tardis_id;
     private int door_type;
@@ -57,10 +54,9 @@ public class ResultSetDoors {
      *                 be looped through later.
      */
     public ResultSetDoors(TARDIS plugin, HashMap<String, Object> where, boolean multiple) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
         this.multiple = multiple;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -70,66 +66,38 @@ public class ResultSetDoors {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String wheres = "";
-        if (where != null) {
-            StringBuilder sbw = new StringBuilder();
-            where.forEach((key, value) -> sbw.append(key).append(" = ? AND "));
-            wheres = " WHERE " + sbw.substring(0, sbw.length() - 5);
-        }
+        String wheres = whereClause(where);
+
         String query = "SELECT * FROM " + prefix + "doors" + wheres;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            if (where != null) {
-                int s = 1;
-                for (Map.Entry<String, Object> entry : where.entrySet()) {
-                    if (entry.getValue() instanceof String) {
-                        statement.setString(s, entry.getValue().toString());
-                    } else {
-                        statement.setInt(s, (Integer) entry.getValue());
-                    }
-                    s++;
-                }
-                where.clear();
-            }
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    if (multiple) {
-                        HashMap<String, String> row = new HashMap<>();
-                        ResultSetMetaData rsmd = rs.getMetaData();
-                        int columns = rsmd.getColumnCount();
-                        for (int i = 1; i < columns + 1; i++) {
-                            row.put(rsmd.getColumnName(i).toLowerCase(Locale.ROOT), rs.getString(i));
+        try (PreparedStatement statement = prepare(query)) {
+            bind(statement, where);
+            where.clear();
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        if (multiple) {
+                            HashMap<String, String> row = new HashMap<>();
+                            ResultSetMetaData rsmd = rs.getMetaData();
+                            int columns = rsmd.getColumnCount();
+                            for (int i = 1; i < columns + 1; i++) {
+                                row.put(rsmd.getColumnName(i).toLowerCase(Locale.ROOT), rs.getString(i));
+                            }
+                            data.add(row);
                         }
-                        data.add(row);
+                        door_id = rs.getInt("door_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        door_type = rs.getInt("door_type");
+                        door_location = rs.getString("door_location");
+                        door_direction = COMPASS.valueOf(rs.getString("door_direction"));
+                        locked = rs.getBoolean("locked");
                     }
-                    door_id = rs.getInt("door_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    door_type = rs.getInt("door_type");
-                    door_location = rs.getString("door_location");
-                    door_direction = COMPASS.valueOf(rs.getString("door_direction"));
-                    locked = rs.getBoolean("locked");
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for doors table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing doors table! " + e.getMessage());
-            }
         }
         return true;
     }

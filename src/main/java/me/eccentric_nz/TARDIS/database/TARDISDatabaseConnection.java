@@ -51,7 +51,7 @@ public class TARDISDatabaseConnection {
 
     public void setConnection() {
         try {
-            Class.forName("com.mysql.jdbc.Driver");
+            Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Cannot find the driver in the classpath!", e);
         }
@@ -96,9 +96,10 @@ public class TARDISDatabaseConnection {
      *
      * @param connection the database connection to test
      */
-    public void testConnection(Connection connection) {
+    public synchronized void testConnection(Connection ignored) {
+        // test the live connection: callers may still hold one that has already been replaced
         try {
-            if (isMySQL && !connection.isValid(1)) {
+            if (isMySQL && (connection == null || !connection.isValid(1))) {
                 setConnection();
             }
         } catch (SQLException ex) {

@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.SmelterChest;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,12 +31,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetVault {
+public class ResultSetVault extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private int vault_id;
     private int tardis_id;
     private String location;
@@ -53,8 +47,7 @@ public class ResultSetVault {
      * @param plugin an instance of the main class.
      */
     public ResultSetVault(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -65,41 +58,27 @@ public class ResultSetVault {
      * @return true or false depending on whether any data matches the query.
      */
     public boolean fromLocation(String where) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "vaults WHERE location = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, where);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    vault_id = rs.getInt("v_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    location = rs.getString("location");
-                    chestType = SmelterChest.valueOf(rs.getString("chest_type"));
-                    x = rs.getInt("x");
-                    y = rs.getInt("y");
-                    z = rs.getInt("z");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        vault_id = rs.getInt("v_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        location = rs.getString("location");
+                        chestType = SmelterChest.valueOf(rs.getString("chest_type"));
+                        x = rs.getInt("x");
+                        y = rs.getInt("y");
+                        z = rs.getInt("z");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for vaults table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing vaults table! " + e.getMessage());
-            }
         }
         return true;
     }
@@ -108,47 +87,33 @@ public class ResultSetVault {
      * Retrieves an SQL ResultSet from the vaults table. This method builds an SQL query string from the parameters
      * supplied and then executes the query. Use the getters to retrieve the results.
      *
-     * @param where the location of the drop chest.
+     * @param where     the location of the drop chest.
      * @param chestType the type of chest to get the record for.
      * @return true or false depending on whether any data matches the query.
      */
     public boolean fromLocationAndChestType(String where, SmelterChest chestType) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "vaults WHERE location = ? AND chest_type = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, where);
             statement.setString(2, chestType.toString());
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    vault_id = rs.getInt("v_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    location = rs.getString("location");
-                    this.chestType = chestType;
-                    x = rs.getInt("x");
-                    y = rs.getInt("y");
-                    z = rs.getInt("z");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        vault_id = rs.getInt("v_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        location = rs.getString("location");
+                        this.chestType = chestType;
+                        x = rs.getInt("x");
+                        y = rs.getInt("y");
+                        z = rs.getInt("z");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for vaults table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing vaults table! " + e.getMessage());
-            }
         }
         return true;
     }
@@ -161,41 +126,27 @@ public class ResultSetVault {
      * @return true or false depending on whether any data matches the query.
      */
     public boolean fromId(int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String query = "SELECT * FROM " + prefix + "vaults WHERE id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        String query = "SELECT * FROM " + prefix + "vaults WHERE v_id = ?";
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    vault_id = rs.getInt("v_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    location = rs.getString("location");
-                    chestType = SmelterChest.valueOf(rs.getString("chest_type"));
-                    x = rs.getInt("x");
-                    y = rs.getInt("y");
-                    z = rs.getInt("z");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        vault_id = rs.getInt("v_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        location = rs.getString("location");
+                        chestType = SmelterChest.valueOf(rs.getString("chest_type"));
+                        x = rs.getInt("x");
+                        y = rs.getInt("y");
+                        z = rs.getInt("z");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for vaults table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing vaults table! " + e.getMessage());
-            }
         }
         return true;
     }
@@ -204,47 +155,33 @@ public class ResultSetVault {
      * Retrieves an SQL ResultSet from the vaults table. This method builds an SQL query string from the parameters
      * supplied and then executes the query. Use the getters to retrieve the results.
      *
-     * @param id the tardis_id of the player updating the drop chest.
+     * @param id        the tardis_id of the player updating the drop chest.
      * @param chestType the type of chest to get the record for.
      * @return true or false depending on whether any data matches the query.
      */
     public boolean fromIdAndChestType(int id, SmelterChest chestType) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "vaults WHERE tardis_id = ? AND chest_type = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
             statement.setString(2, chestType.toString());
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    vault_id = rs.getInt("v_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    location = rs.getString("location");
-                    this.chestType = chestType;
-                    x = rs.getInt("x");
-                    y = rs.getInt("y");
-                    z = rs.getInt("z");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        vault_id = rs.getInt("v_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        location = rs.getString("location");
+                        this.chestType = chestType;
+                        x = rs.getInt("x");
+                        y = rs.getInt("y");
+                        z = rs.getInt("z");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for vaults table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing vaults table! " + e.getMessage());
-            }
         }
         return true;
     }

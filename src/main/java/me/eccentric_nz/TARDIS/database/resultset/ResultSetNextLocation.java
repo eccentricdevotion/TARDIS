@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import org.bukkit.World;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,13 +31,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetNextLocation {
+public class ResultSetNextLocation extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private int tardis_id;
     private World world;
     private int x;
@@ -55,9 +49,8 @@ public class ResultSetNextLocation {
      * @param id     a HashMap&lt;String, Object&gt; of table fields and values to refine the search.
      */
     public ResultSetNextLocation(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -67,41 +60,27 @@ public class ResultSetNextLocation {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "next WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    tardis_id = rs.getInt("tardis_id");
-                    world = TARDISWorldResolver.getFromString(rs.getString("world"));
-                    x = rs.getInt("x");
-                    y = rs.getInt("y");
-                    z = rs.getInt("z");
-                    direction = COMPASS.valueOf(rs.getString("direction"));
-                    submarine = rs.getBoolean("submarine");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        tardis_id = rs.getInt("tardis_id");
+                        world = TARDISWorldResolver.getFromString(rs.getString("world"));
+                        x = rs.getInt("x");
+                        y = rs.getInt("y");
+                        z = rs.getInt("z");
+                        direction = COMPASS.valueOf(rs.getString("direction"));
+                        submarine = rs.getBoolean("submarine");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for next table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing next table! " + e.getMessage());
-            }
         }
         return world != null;
     }

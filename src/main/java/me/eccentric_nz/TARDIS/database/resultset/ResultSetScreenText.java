@@ -17,11 +17,9 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
 import org.bukkit.Bukkit;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,13 +32,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetScreenText {
+public class ResultSetScreenText extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private UUID uuid;
 
     /**
@@ -49,9 +43,8 @@ public class ResultSetScreenText {
      * @param plugin an instance of the main class.
      */
     public ResultSetScreenText(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     public void resultSetAsync(final ResultSetOccupiedCallback callback) {
@@ -70,36 +63,22 @@ public class ResultSetScreenText {
      * supplied and then executes the query. Use the getters to retrieve the results.
      */
     public void resultSet() {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
         String query = "SELECT uuid FROM " + prefix + "interactions WHERE control = 'SCREEN' AND tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            ps = connection.prepareStatement(query);
+        try (PreparedStatement ps = prepare(query)) {
             ps.setInt(1, id);
-            rs = ps.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    try {
-                        uuid = UUID.fromString(rs.getString("uuid"));
-                    } catch (IllegalArgumentException e) {
-                        uuid = TARDISStaticUtils.getZERO_UUID();
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        try {
+                            uuid = UUID.fromString(rs.getString("uuid"));
+                        } catch (IllegalArgumentException e) {
+                            uuid = TARDISStaticUtils.getZERO_UUID();
+                        }
                     }
                 }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for ResultSetOccupiedScreen! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing ResultSetOccupiedScreen! " + e.getMessage());
-            }
         }
     }
 

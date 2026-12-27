@@ -17,67 +17,46 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class ResultSetHappy {
+public class ResultSetHappy extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private String slots;
     private int freeSlots;
     private int availableIndex = -1;
 
     public ResultSetHappy(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public boolean fromId(int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT slots FROM " + prefix + "happy WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                slots = rs.getString("slots");
-                String[] split = slots.split(",");
-                for (int i = 0; i < split.length; i++) {
-                    String s = split[i];
-                    if (s.equals("0")) {
-                        freeSlots++;
-                        if (availableIndex == -1) {
-                            availableIndex = i;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    slots = rs.getString("slots");
+                    String[] split = slots.split(",");
+                    for (int i = 0; i < split.length; i++) {
+                        String s = split[i];
+                        if (s.equals("0")) {
+                            freeSlots++;
+                            if (availableIndex == -1) {
+                                availableIndex = i;
+                            }
                         }
                     }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for happy table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing happy statement! " + e.getMessage());
-            }
         }
         return true;
     }

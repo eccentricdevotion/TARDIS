@@ -17,13 +17,14 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Antigravity was the process of creating objects free from or releasing objects from the force of gravity. The Time
@@ -31,15 +32,11 @@ import java.util.Map;
  *
  * @author eccentric_nz
  */
-public class ResultSetGravity {
+public class ResultSetGravity extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final HashMap<String, Object> where;
     private final boolean multiple;
     private final ArrayList<HashMap<String, String>> data = new ArrayList<>();
-    private final String prefix;
     private int gravity_id;
     private int tardis_id;
     private String location;
@@ -55,10 +52,9 @@ public class ResultSetGravity {
      * @param multiple boolean determining whether to return multiple records
      */
     public ResultSetGravity(TARDIS plugin, HashMap<String, Object> where, boolean multiple) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
         this.multiple = multiple;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -68,74 +64,38 @@ public class ResultSetGravity {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String wheres = "";
-        if (where != null) {
-            StringBuilder sbw = new StringBuilder();
-            where.forEach((key, value) -> sbw.append(key).append(" = ? AND "));
-            wheres = " WHERE " + sbw.substring(0, sbw.length() - 5);
-        }
+        String wheres = whereClause(where);
+
         String query = "SELECT * FROM " + prefix + "gravity_well" + wheres;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            if (where != null) {
-                int s = 1;
-                for (Map.Entry<String, Object> entry : where.entrySet()) {
-                    if (entry.getValue() instanceof String) {
-                        statement.setString(s, entry.getValue().toString());
-                    } else {
-                        if (entry.getValue() instanceof Integer) {
-                            statement.setInt(s, (Integer) entry.getValue());
-                        } else if (entry.getValue() instanceof Double) {
-                            statement.setDouble(s, (Double) entry.getValue());
-                        } else if (entry.getValue() instanceof Float) {
-                            statement.setFloat(s, (Float) entry.getValue());
-                        } else if (entry.getValue() instanceof Long) {
-                            statement.setLong(s, (Long) entry.getValue());
+        try (PreparedStatement statement = prepare(query)) {
+            bind(statement, where);
+            where.clear();
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        if (multiple) {
+                            HashMap<String, String> row = new HashMap<>();
+                            ResultSetMetaData rsmd = rs.getMetaData();
+                            int columns = rsmd.getColumnCount();
+                            for (int i = 1; i < columns + 1; i++) {
+                                row.put(rsmd.getColumnName(i).toLowerCase(Locale.ROOT), rs.getString(i));
+                            }
+                            data.add(row);
                         }
+                        gravity_id = rs.getInt("g_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        location = rs.getString("location");
+                        direction = rs.getInt("direction");
+                        distance = rs.getDouble("distance");
+                        velocity = rs.getDouble("velocity");
                     }
-                    s++;
+                } else {
+                    return false;
                 }
-                where.clear();
-            }
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    if (multiple) {
-                        HashMap<String, String> row = new HashMap<>();
-                        ResultSetMetaData rsmd = rs.getMetaData();
-                        int columns = rsmd.getColumnCount();
-                        for (int i = 1; i < columns + 1; i++) {
-                            row.put(rsmd.getColumnName(i).toLowerCase(Locale.ROOT), rs.getString(i));
-                        }
-                        data.add(row);
-                    }
-                    gravity_id = rs.getInt("g_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    location = rs.getString("location");
-                    direction = rs.getInt("direction");
-                    distance = rs.getDouble("distance");
-                    velocity = rs.getDouble("velocity");
-                }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for gravity_well table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing gravity_well table! " + e.getMessage());
-            }
         }
         return true;
     }

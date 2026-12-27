@@ -17,106 +17,65 @@
 package me.eccentric_nz.TARDIS.database.converters;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 
-import java.sql.*;
-import java.util.HashMap;
-import java.util.Map;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
-public class FarmingConverter {
+public class FarmingConverter extends AbstractConverter {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+    private static final String[] ROOMS = {"birdcage", "farm", "hutch", "igloo", "stable", "stall", "village"};
 
     public FarmingConverter(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void update() {
-        Statement statement = null;
-        PreparedStatement ps = null;
-        int i = 0;
-        try {
-            service.testConnection(connection);
-            connection.setAutoCommit(false);
-            // do condenser data
-            statement = connection.createStatement();
-            // transfer farming locations from `tardis` table to `farming` table
-            String farmQuery = "SELECT farm_id FROM " + prefix + "farming";
-            ResultSet rsf = statement.executeQuery(farmQuery);
-            if (!rsf.isBeforeFirst()) {
-                // check for database fields
-                HashMap<String, Boolean> rooms = new HashMap<>();
-                rooms.put("birdcage", false);
-                rooms.put("farm", false);
-                rooms.put("hutch", false);
-                rooms.put("igloo", false);
-                rooms.put("stable", false);
-                rooms.put("stall", false);
-                rooms.put("village", false);
-                StringBuilder tardisFarms = new StringBuilder("SELECT tardis_id, ");
-                String check = (plugin.getConfig().getString("storage.database").equals("sqlite")) ? "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "tardis' AND sql LIKE '%%%s%%'" : "SHOW COLUMNS FROM " + prefix + "tardis LIKE '%s'";
-                ResultSet rsr;
-                for (Map.Entry<String, Boolean> r : rooms.entrySet()) {
-                    String rquery = String.format(check, r.getKey());
-                    rsr = statement.executeQuery(rquery);
-                    if (rsr.isBeforeFirst()) {
-                        tardisFarms.append(r.getKey()).append(", ");
-                        rooms.put(r.getKey(), true);
+        Integer count = transaction("farming records", (connection) -> {
+            try (Statement statement = connection.createStatement()) {
+                // only convert into an empty table
+                try (ResultSet rs = statement.executeQuery("SELECT farm_id FROM " + prefix + "farming")) {
+                    if (rs.next()) {
+                        return 0;
                     }
                 }
-                // delete final comma
-                tardisFarms.delete(tardisFarms.length() - 2, tardisFarms.length());
-                tardisFarms.append(" FROM ").append(prefix).append("tardis");
-                ResultSet rstf = statement.executeQuery(tardisFarms.toString());
-                String updateFarms = String.format("INSERT INTO %sfarming (tardis_id, birdcage, farm, hutch, igloo, stable, stall, village) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", prefix);
-                ps = connection.prepareStatement(updateFarms);
-                if (rstf.isBeforeFirst()) {
-                    while (rstf.next()) {
-                        String birdcage = (rooms.get("birdcage")) ? rstf.getString("birdcage") : "";
-                        String farm = (rooms.get("farm")) ? rstf.getString("farm") : "";
-                        String hutch = (rooms.get("hutch")) ? rstf.getString("hutch") : "";
-                        String igloo = (rooms.get("igloo")) ? rstf.getString("igloo") : "";
-                        String stable = (rooms.get("stable")) ? rstf.getString("stable") : "";
-                        String stall = (rooms.get("stall")) ? rstf.getString("stall") : "";
-                        String village = (rooms.get("village")) ? rstf.getString("village") : "";
-                        ps.setInt(1, rstf.getInt("tardis_id"));
-                        ps.setString(2, birdcage);
-                        ps.setString(3, farm);
-                        ps.setString(4, hutch);
-                        ps.setString(5, igloo);
-                        ps.setString(6, stable);
-                        ps.setString(7, stall);
-                        ps.setString(8, village);
+                // which of the old columns does this database have?
+                boolean sqlite = "sqlite".equals(plugin.getConfig().getString("storage.database"));
+                List<String> present = new ArrayList<>();
+                for (String room : ROOMS) {
+                    String check = sqlite
+                            ? "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "tardis' AND sql LIKE '%" + room + "%'"
+                            : "SHOW COLUMNS FROM " + prefix + "tardis LIKE '" + room + "'";
+                    try (ResultSet rs = statement.executeQuery(check)) {
+                        if (rs.next()) {
+                            present.add(room);
+                        }
+                    }
+                }
+                StringBuilder select = new StringBuilder("SELECT tardis_id");
+                present.forEach((room) -> select.append(", ").append(room));
+                select.append(" FROM ").append(prefix).append("tardis");
+                String insert = "INSERT INTO " + prefix + "farming (tardis_id, " + String.join(", ", ROOMS) + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                int i = 0;
+                try (PreparedStatement ps = connection.prepareStatement(insert);
+                     ResultSet rs = statement.executeQuery(select.toString())) {
+                    while (rs.next()) {
+                        ps.setInt(1, rs.getInt("tardis_id"));
+                        for (int r = 0; r < ROOMS.length; r++) {
+                            ps.setString(r + 2, present.contains(ROOMS[r]) ? rs.getString(ROOMS[r]) : "");
+                        }
                         ps.addBatch();
                         i++;
                     }
-                }
-                if (i > 0) {
                     ps.executeBatch();
-                    connection.commit();
-                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Converted " + i + " farming records");
                 }
+                return i;
             }
-        } catch (SQLException e) {
-            plugin.debug("Conversion error for condenser materials! " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-                // reset auto commit
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                plugin.debug("Error closing condenser table (converting IDs)! " + e.getMessage());
-            }
+        });
+        if (count != null && count > 0) {
+            message("Converted " + count + " farming records");
         }
     }
 }

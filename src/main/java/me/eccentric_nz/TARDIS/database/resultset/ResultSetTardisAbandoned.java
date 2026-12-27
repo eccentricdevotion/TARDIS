@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.Desktops;
 import me.eccentric_nz.TARDIS.enumeration.Schematic;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,12 +32,8 @@ import java.util.Locale;
  *
  * @author eccentric_nz
  */
-public class ResultSetTardisAbandoned {
+public class ResultSetTardisAbandoned extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private int tardis_id;
     private int artron_level;
     private Schematic schematic;
@@ -57,8 +51,7 @@ public class ResultSetTardisAbandoned {
      * @param plugin an instance of the main class.
      */
     public ResultSetTardisAbandoned(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -70,51 +63,37 @@ public class ResultSetTardisAbandoned {
      * @return true if the TARDIS is not yet abandoned
      */
     public boolean fromUUID(String uuid) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT tardis_id, artron_level, size, chameleon_preset, handbrake_on, hidden, tardis_init, powered_on, lights_on FROM " + prefix + "tardis WHERE uuid = ? AND abandoned = 0";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                tardis_id = rs.getInt("tardis_id");
-                artron_level = rs.getInt("artron_level");
-                schematic = Desktops.schematicFor(rs.getString("size").toLowerCase(Locale.ROOT));
-                String p = rs.getString("chameleon_preset");
-                if (p.startsWith("ITEM:")) {
-                    preset = ChameleonPreset.ITEM;
-                } else {
-                    try {
-                        preset = ChameleonPreset.valueOf(p);
-                    } catch (IllegalArgumentException e) {
-                        preset = ChameleonPreset.FACTORY;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    tardis_id = rs.getInt("tardis_id");
+                    artron_level = rs.getInt("artron_level");
+                    schematic = Desktops.schematicFor(rs.getString("size").toLowerCase(Locale.ROOT));
+                    String p = rs.getString("chameleon_preset");
+                    if (p.startsWith("ITEM:")) {
+                        preset = ChameleonPreset.ITEM;
+                    } else {
+                        try {
+                            preset = ChameleonPreset.valueOf(p);
+                        } catch (IllegalArgumentException e) {
+                            preset = ChameleonPreset.FACTORY;
+                        }
                     }
+                    handbrake_on = rs.getBoolean("handbrake_on");
+                    hidden = rs.getBoolean("hidden");
+                    tardis_init = rs.getBoolean("tardis_init");
+                    powered_on = rs.getBoolean("powered_on");
+                    lights_on = rs.getBoolean("lights_on");
+                    return true;
                 }
-                handbrake_on = rs.getBoolean("handbrake_on");
-                hidden = rs.getBoolean("hidden");
-                tardis_init = rs.getBoolean("tardis_init");
-                powered_on = rs.getBoolean("powered_on");
-                lights_on = rs.getBoolean("lights_on");
-                return true;
+                return false;
             }
-            return false;
         } catch (SQLException e) {
             plugin.debug("ResultSet error for tardis [not abandoned] table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing tardis [not abandoned] table! " + e.getMessage());
-            }
         }
     }
 

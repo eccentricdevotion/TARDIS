@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import org.bukkit.Bukkit;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -31,13 +29,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetScreen {
+public class ResultSetScreen extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int tardis_id;
-    private final String prefix;
     private String preset;
     private String world;
     private String location;
@@ -53,9 +47,8 @@ public class ResultSetScreen {
      * @param tardis_id - the tardis_id to get the data for
      */
     public ResultSetScreen(TARDIS plugin, int tardis_id) {
-        this.plugin = plugin;
+        super(plugin);
         this.tardis_id = tardis_id;
-        prefix = this.plugin.getPrefix();
     }
 
     public void locationAsync(final ResultSetControlCallback callback) {
@@ -76,38 +69,24 @@ public class ResultSetScreen {
      * @return true or false depending on whether any data matches the query
      */
     public boolean locationData() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT " + prefix + "current.* FROM " + prefix + "tardis, " + prefix + "current " + "WHERE " + prefix + "tardis.tardis_id = ? AND " + prefix + "tardis.abandoned = 0 " + "AND " + prefix + "tardis.tardis_id = " + prefix + "current.tardis_id";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, tardis_id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                world = rs.getString("world");
-                x = rs.getString("x");
-                y = rs.getString("y");
-                z = rs.getString("z");
-                location = x + ", " + y + ", " + z;
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    world = rs.getString("world");
+                    x = rs.getString("x");
+                    y = rs.getString("y");
+                    z = rs.getString("z");
+                    location = x + ", " + y + ", " + z;
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for console tables! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing console tables! " + e.getMessage());
-            }
         }
         return true;
     }
@@ -130,35 +109,21 @@ public class ResultSetScreen {
      * @return true or false depending on whether any data matches the query
      */
     public boolean artronData() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT artron_level, chameleon_preset FROM " + prefix + "tardis WHERE tardis_id = ? AND abandoned = 0";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, tardis_id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                artronLevel = rs.getString("artron_level");
-                preset = rs.getString("chameleon_preset");
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    artronLevel = rs.getString("artron_level");
+                    preset = rs.getString("chameleon_preset");
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for controls table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing controls table! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,12 +30,7 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetBlueprint {
-
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+public class ResultSetBlueprint extends AbstractResultSet {
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the vaults table.
@@ -45,8 +38,7 @@ public class ResultSetBlueprint {
      * @param plugin an instance of the main class.
      */
     public ResultSetBlueprint(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -58,30 +50,16 @@ public class ResultSetBlueprint {
      * @return true or false depending on whether the Time Lord has the permission node
      */
     public boolean getPerm(String uuid, String node) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "blueprint WHERE uuid = ? AND permission = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
             statement.setString(2, node);
-            rs = statement.executeQuery();
-            return rs.isBeforeFirst();
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.isBeforeFirst();
+            }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for blueprint table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing blueprint table! " + e.getMessage());
-            }
         }
     }
 
@@ -94,35 +72,21 @@ public class ResultSetBlueprint {
      * @return true or false depending on whether the Time Lord has the permission node
      */
     public int getRecordId(String uuid, String node) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT bp_id FROM " + prefix + "blueprint WHERE uuid = ? AND permission = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
             statement.setString(2, node);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                return rs.getInt("bp_id");
-            } else {
-                return -1;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    return rs.getInt("bp_id");
+                } else {
+                    return -1;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for blueprint table! " + e.getMessage());
             return -1;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing blueprint table! " + e.getMessage());
-            }
         }
     }
 
@@ -135,32 +99,18 @@ public class ResultSetBlueprint {
      */
     public List<String> getRoomBlueprints(String uuid) {
         List<String> rooms = new ArrayList<>();
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT permission FROM " + prefix + "blueprint WHERE uuid = ? AND permission LIKE 'tardis.room.%'";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    rooms.add(rs.getString("permission"));
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        rooms.add(rs.getString("permission"));
+                    }
                 }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for blueprint table! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing blueprint table! " + e.getMessage());
-            }
         }
         if (rooms.size() > 1) {
             Collections.sort(rooms);

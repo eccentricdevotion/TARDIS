@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -29,12 +27,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetTardisID {
+public class ResultSetTardisID extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private int tardisId;
 
     /**
@@ -43,8 +37,7 @@ public class ResultSetTardisID {
      * @param plugin an instance of the main class.
      */
     public ResultSetTardisID(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -55,34 +48,20 @@ public class ResultSetTardisID {
      * @return true or false depending on whether the TARDIS id exists in the table
      */
     public boolean fromUUID(String uuid) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT tardis_id FROM " + prefix + "tardis WHERE uuid = ? AND abandoned = 0";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                tardisId = rs.getInt("tardis_id");
-                return true;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    tardisId = rs.getInt("tardis_id");
+                    return true;
+                }
+                return false;
             }
-            return false;
         } catch (SQLException e) {
             plugin.debug("ResultSet error for tardis [tardis_id fromUUID] table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing tardis [tardis_id fromUUID] table! " + e.getMessage());
-            }
         }
     }
 
@@ -94,34 +73,20 @@ public class ResultSetTardisID {
      * @return true or false depending on whether the TARDIS id exists in the table
      */
     public boolean fromTIPSSlot(int slot) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT tardis_id FROM " + prefix + "tardis WHERE tips = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, slot);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                tardisId = rs.getInt("tardis_id");
-                return true;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    tardisId = rs.getInt("tardis_id");
+                    return true;
+                }
+                return false;
             }
-            return false;
         } catch (SQLException e) {
             plugin.debug("ResultSet error for tardis [tardis_id fromTIPSSlot] table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing tardis [tardis_id fromTIPSSlot] table! " + e.getMessage());
-            }
         }
     }
 

@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Program;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,14 +31,10 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetProgramFromEvent {
+public class ResultSetProgramFromEvent extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String uuid;
     private final String event;
-    private final String prefix;
     private Program program;
 
     /**
@@ -51,10 +45,9 @@ public class ResultSetProgramFromEvent {
      * @param event  an event string to refine the search.
      */
     public ResultSetProgramFromEvent(TARDIS plugin, String uuid, String event) {
-        this.plugin = plugin;
+        super(plugin);
         this.uuid = uuid;
         this.event = event;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -64,42 +57,28 @@ public class ResultSetProgramFromEvent {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "programs WHERE uuid = ? AND parsed = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
             statement.setString(2, event);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                program = new Program(
-                        rs.getInt("program_id"),
-                        rs.getString("uuid"),
-                        rs.getString("name"),
-                        rs.getString("inventory"),
-                        rs.getString("parsed"),
-                        rs.getBoolean("checked")
-                );
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    program = new Program(
+                            rs.getInt("program_id"),
+                            rs.getString("uuid"),
+                            rs.getString("name"),
+                            rs.getString("inventory"),
+                            rs.getString("parsed"),
+                            rs.getBoolean("checked")
+                    );
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for programs table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing programs table! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -35,13 +33,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetInteractionsFromId {
+public class ResultSetInteractionsFromId extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private final List<UUID> uuids = new ArrayList<>();
 
     /**
@@ -50,9 +44,8 @@ public class ResultSetInteractionsFromId {
      * @param plugin an instance of the main class.
      */
     public ResultSetInteractionsFromId(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -62,39 +55,25 @@ public class ResultSetInteractionsFromId {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "interactions WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    try {
-                        UUID uuid = UUID.fromString(rs.getString("uuid"));
-                        uuids.add(uuid);
-                    } catch (IllegalArgumentException ignored) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        try {
+                            UUID uuid = UUID.fromString(rs.getString("uuid"));
+                            uuids.add(uuid);
+                        } catch (IllegalArgumentException ignored) {
+                        }
                     }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for interactions table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing interactions table! " + e.getMessage());
-            }
         }
         return true;
     }

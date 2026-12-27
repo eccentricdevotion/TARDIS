@@ -18,9 +18,7 @@ package me.eccentric_nz.TARDIS.database.resultset;
 
 import com.mojang.datafixers.util.Pair;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,12 +30,8 @@ import java.util.ArrayList;
  *
  * @author eccentric_nz
  */
-public class ResultSetAutonomousSave {
+public class ResultSetAutonomousSave extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final ArrayList<Pair<String, Integer>> data = new ArrayList<>();
     private String autonomous = "";
 
@@ -47,8 +41,7 @@ public class ResultSetAutonomousSave {
      * @param plugin an instance of the main class.
      */
     public ResultSetAutonomousSave(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -58,46 +51,32 @@ public class ResultSetAutonomousSave {
      * @return true or false depending on whether any data matches the query
      */
     public boolean fromID(int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT dest_id, dest_name, autonomous FROM " + prefix + "destinations WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            String firstSave = "";
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    String name = rs.getString("dest_name");
-                    if (firstSave.isEmpty()) {
-                        firstSave = name;
+            try (ResultSet rs = statement.executeQuery()) {
+                String firstSave = "";
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        String name = rs.getString("dest_name");
+                        if (firstSave.isEmpty()) {
+                            firstSave = name;
+                        }
+                        data.add(new Pair<>(name, rs.getInt("dest_id")));
+                        if (rs.getBoolean("autonomous")) {
+                            autonomous = name;
+                        }
                     }
-                    data.add(new Pair<>(name, rs.getInt("dest_id")));
-                    if (rs.getBoolean("autonomous")) {
-                        autonomous = name;
+                    if (autonomous.isEmpty()) {
+                        autonomous = firstSave;
                     }
+                } else {
+                    return false;
                 }
-                if (autonomous.isEmpty()) {
-                    autonomous = firstSave;
-                }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for autonomous destinations table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing autonomous destinations table! " + e.getMessage());
-            }
         }
         return true;
     }

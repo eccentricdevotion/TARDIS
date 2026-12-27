@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,15 +32,11 @@ import java.util.*;
  *
  * @author eccentric_nz
  */
-public class ResultSetTravellers {
+public class ResultSetTravellers extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final HashMap<String, Object> where;
     private final boolean multiple;
     private final List<UUID> data = new ArrayList<>();
-    private final String prefix;
     private int traveller_id;
     private int tardis_id;
 
@@ -55,10 +49,9 @@ public class ResultSetTravellers {
      *                 be looped through later.
      */
     public ResultSetTravellers(TARDIS plugin, HashMap<String, Object> where, boolean multiple) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
         this.multiple = multiple;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -68,56 +61,28 @@ public class ResultSetTravellers {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String wheres = "";
-        if (where != null) {
-            StringBuilder sbw = new StringBuilder();
-            where.forEach((key, value) -> sbw.append(key).append(" = ? AND "));
-            wheres = " WHERE " + sbw.substring(0, sbw.length() - 5);
-        }
+        String wheres = whereClause(where);
+
         String query = "SELECT * FROM " + prefix + "travellers" + wheres;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            if (where != null) {
-                int s = 1;
-                for (Map.Entry<String, Object> entry : where.entrySet()) {
-                    if (entry.getValue() instanceof String || entry.getValue() instanceof UUID) {
-                        statement.setString(s, entry.getValue().toString());
-                    } else {
-                        statement.setInt(s, (Integer) entry.getValue());
+        try (PreparedStatement statement = prepare(query)) {
+            bind(statement, where);
+            where.clear();
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        if (multiple) {
+                            data.add(UUID.fromString(rs.getString("uuid")));
+                        }
+                        traveller_id = rs.getInt("traveller_id");
+                        tardis_id = rs.getInt("tardis_id");
                     }
-                    s++;
+                } else {
+                    return false;
                 }
-                where.clear();
-            }
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    if (multiple) {
-                        data.add(UUID.fromString(rs.getString("uuid")));
-                    }
-                    traveller_id = rs.getInt("traveller_id");
-                    tardis_id = rs.getInt("tardis_id");
-                }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for travellers table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing travellers table! " + e.getMessage());
-            }
         }
         return true;
     }

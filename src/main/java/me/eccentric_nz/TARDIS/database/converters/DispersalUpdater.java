@@ -17,100 +17,39 @@
 package me.eccentric_nz.TARDIS.database.converters;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 
-/**
- * Cyber-conversion into Cybermen involves the replacement of body parts (including limbs, organs, and vital systems)
- * with artificial components. Partial conversion, with the victim retaining autonomy and a human identity and body
- * parts, is possible.
- *
- * @author eccentric_nz
- */
-public class DispersalUpdater {
-
-    private final TARDIS plugin;
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final String prefix;
+public class DispersalUpdater extends AbstractConverter {
 
     public DispersalUpdater(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
-    /**
-     * Convert pre-TARDIS v2.3 controls to the new system.
-     */
     public void updateTardis_ids() {
-        int i = 0;
-        Statement statement = null;
-        ResultSet rs = null;
-        ResultSet rst = null;
-        PreparedStatement ps_select = null;
-        PreparedStatement ps_update = null;
-        try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
-            rs = statement.executeQuery("SELECT d_id, uuid FROM " + prefix + "dispersed");
-            // insert values from tardis table
-            if (rs.isBeforeFirst()) {
-                ps_select = connection.prepareStatement("SELECT tardis_id FROM " + prefix + "tardis WHERE uuid = ?");
-                ps_update = connection.prepareStatement("UPDATE " + prefix + "dispersed SET tardis_id = ? WHERE d_id = ?");
+        Integer count = transaction("dispersed records", (connection) -> {
+            int i = 0;
+            try (Statement statement = connection.createStatement();
+                 PreparedStatement select = connection.prepareStatement("SELECT tardis_id FROM " + prefix + "tardis WHERE uuid = ?");
+                 PreparedStatement update = connection.prepareStatement("UPDATE " + prefix + "dispersed SET tardis_id = ? WHERE d_id = ?");
+                 ResultSet rs = statement.executeQuery("SELECT d_id, uuid FROM " + prefix + "dispersed")) {
                 while (rs.next()) {
-                    ps_select.setString(1, rs.getString("uuid"));
-                    rst = ps_select.executeQuery();
-                    if (rst.next()) {
-                        ps_update.setInt(1, rst.getInt("tardis_id"));
-                        ps_update.setInt(2, rs.getInt("d_id"));
-                        ps_update.executeUpdate();
-                        i++;
+                    select.setString(1, rs.getString("uuid"));
+                    try (ResultSet tardis = select.executeQuery()) {
+                        if (tardis.next()) {
+                            update.setInt(1, tardis.getInt("tardis_id"));
+                            update.setInt(2, rs.getInt("d_id"));
+                            i += update.executeUpdate();
+                        }
                     }
                 }
             }
-        } catch (SQLException e) {
-            plugin.debug("Dispersal update error: " + e.getMessage());
-        } finally {
-            if (statement != null) {
-                try {
-                    statement.close();
-                } catch (SQLException e) {
-                    plugin.debug("Dispersal statement close error: " + e.getMessage());
-                }
-            }
-            if (rs != null) {
-                try {
-                    rs.close();
-                } catch (SQLException e) {
-                    plugin.debug("Dispersal statement close error: " + e.getMessage());
-                }
-            }
-            if (rst != null) {
-                try {
-                    rst.close();
-                } catch (SQLException e) {
-                    plugin.debug("Dispersal statement close error: " + e.getMessage());
-                }
-            }
-            if (ps_select != null) {
-                try {
-                    ps_select.close();
-                } catch (SQLException e) {
-                    plugin.debug("Dispersal select prepared statement close error: " + e.getMessage());
-                }
-            }
-            if (ps_update != null) {
-                try {
-                    ps_update.close();
-                } catch (SQLException e) {
-                    plugin.debug("Dispersal update prepared statement close error: " + e.getMessage());
-                }
-            }
-        }
-        if (i > 0) {
-            plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Updated " + i + " dispersed records");
+            return i;
+        });
+        if (count != null && count > 0) {
+            message("Updated " + count + " dispersed records");
         }
     }
 }

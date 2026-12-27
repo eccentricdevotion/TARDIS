@@ -17,14 +17,12 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Current;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -35,13 +33,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetCurrentFromId {
+public class ResultSetCurrentFromId extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private Current current = null;
 
     /**
@@ -51,9 +45,8 @@ public class ResultSetCurrentFromId {
      * @param id     a HashMap&lt;String, Object&gt; of table fields and values to refine the search.
      */
     public ResultSetCurrentFromId(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -63,41 +56,27 @@ public class ResultSetCurrentFromId {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "current WHERE tardis_id = ?";
         World world;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                world = TARDISWorldResolver.getFromString(rs.getString("world"));
-                int x = rs.getInt("x");
-                int y = rs.getInt("y");
-                int z = rs.getInt("z");
-                COMPASS direction = COMPASS.valueOf(rs.getString("direction"));
-                boolean submarine = rs.getBoolean("submarine");
-                current = new Current(new Location(world, x, y, z), direction, submarine);
-            } else {
-                return false;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    world = TARDISWorldResolver.getFromString(rs.getString("world"));
+                    int x = rs.getInt("x");
+                    int y = rs.getInt("y");
+                    int z = rs.getInt("z");
+                    COMPASS direction = COMPASS.valueOf(rs.getString("direction"));
+                    boolean submarine = rs.getBoolean("submarine");
+                    current = new Current(new Location(world, x, y, z), direction, submarine);
+                } else {
+                    return false;
+                }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for current from id table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing current from id table! " + e.getMessage());
-            }
         }
         return world != null;
     }

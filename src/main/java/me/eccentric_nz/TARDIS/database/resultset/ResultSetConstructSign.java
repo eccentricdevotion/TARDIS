@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,13 +28,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetConstructSign {
+public class ResultSetConstructSign extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private String line1;
     private String line2;
     private String line3;
@@ -49,9 +43,8 @@ public class ResultSetConstructSign {
      * @param id     the tardis_id of this chameleon construct
      */
     public ResultSetConstructSign(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -61,37 +54,23 @@ public class ResultSetConstructSign {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "chameleon WHERE tardis_id = " + id;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    line1 = rs.getString("line1");
-                    line2 = rs.getString("line2");
-                    line3 = rs.getString("line3");
-                    line4 = rs.getString("line4");
+        try (PreparedStatement statement = prepare(query)) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        line1 = rs.getString("line1");
+                        line2 = rs.getString("line2");
+                        line3 = rs.getString("line3");
+                        line4 = rs.getString("line4");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for chameleon (sign) table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing chameleon (sign) table! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -18,27 +18,20 @@ package me.eccentric_nz.TARDIS.database.resultset;
 
 import com.mojang.datafixers.util.Pair;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import org.bukkit.Bukkit;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ResultSetPoweredFurnaces {
+public class ResultSetPoweredFurnaces extends AbstractResultSet {
 
-    private final TARDIS plugin;
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final String prefix;
     private final List<Pair<String, Integer>> data = new ArrayList<>();
 
     public ResultSetPoweredFurnaces(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void fetchAsync(final FurnaceCallback callback) {
@@ -57,8 +50,7 @@ public class ResultSetPoweredFurnaces {
         ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "artron_powered";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
+            statement = connection().createStatement();
             rs = statement.executeQuery(query);
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {

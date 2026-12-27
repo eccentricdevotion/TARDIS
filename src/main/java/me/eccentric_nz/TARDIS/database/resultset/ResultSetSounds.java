@@ -17,9 +17,11 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,13 +36,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetSounds {
+public class ResultSetSounds extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final List<UUID> data = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the travellers table.
@@ -48,8 +46,7 @@ public class ResultSetSounds {
      * @param plugin an instance of the main class.
      */
     public ResultSetSounds(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -68,10 +65,9 @@ public class ResultSetSounds {
         String queryTARDIS = "SELECT tardis_id, powered_on FROM " + prefix + "tardis WHERE tardis_id = ?";
         String queryTravellers = "SELECT uuid FROM " + prefix + "travellers WHERE tardis_id = ?";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
-            tardis = connection.prepareStatement(queryTARDIS);
-            travellers = connection.prepareStatement(queryTravellers);
+            statement = connection().createStatement();
+            tardis = connection().prepareStatement(queryTARDIS);
+            travellers = connection().prepareStatement(queryTravellers);
             rs = statement.executeQuery("SELECT DISTINCT tardis_id FROM " + prefix + "travellers");
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {

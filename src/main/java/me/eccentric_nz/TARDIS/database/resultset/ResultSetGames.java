@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -27,12 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class ResultSetGames {
+public class ResultSetGames extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final List<UUID> pongUUIDs = new ArrayList<>();
     private int game_id;
     private String playerLocation;
@@ -40,8 +34,7 @@ public class ResultSetGames {
     private String tetrisSign;
 
     public ResultSetGames(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -52,42 +45,28 @@ public class ResultSetGames {
      * @return true or false depending on whether any data matches the query
      */
     public boolean fromId(int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "games WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                game_id = rs.getInt("game_id");
-                playerLocation = rs.getString("player_location");
-                tetrisBoard = rs.getString("tetris_board");
-                tetrisSign = rs.getString("tetris_sign");
-                for (String u : rs.getString("pong_uuids").split(":")) {
-                    try {
-                        pongUUIDs.add(UUID.fromString(u));
-                    } catch (IllegalArgumentException ignored) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    game_id = rs.getInt("game_id");
+                    playerLocation = rs.getString("player_location");
+                    tetrisBoard = rs.getString("tetris_board");
+                    tetrisSign = rs.getString("tetris_sign");
+                    for (String u : rs.getString("pong_uuids").split(":")) {
+                        try {
+                            pongUUIDs.add(UUID.fromString(u));
+                        } catch (IllegalArgumentException ignored) {
+                        }
                     }
+                    return true;
                 }
-                return true;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for games table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing games table! " + e.getMessage());
-            }
         }
         return false;
     }

@@ -17,11 +17,9 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -35,14 +33,10 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetCompanions {
+public class ResultSetCompanions extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
     private final List<UUID> companions = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the current locations table.
@@ -51,9 +45,8 @@ public class ResultSetCompanions {
      * @param id     the TARDIS id to get the companions for.
      */
     public ResultSetCompanions(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -62,45 +55,31 @@ public class ResultSetCompanions {
      * @return a list of companion UUIDs or if none an empty list.
      */
     public List<UUID> getCompanions() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT uuid, companions FROM " + prefix + "tardis WHERE tardis_id =" + id;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                // always add the Time Lord of the TARDIS
-                companions.add(UUID.fromString(rs.getString("uuid")));
-                String comps = rs.getString("companions");
-                if (!rs.wasNull() && !comps.isEmpty()) {
-                    // add companions
-                    String compStr = rs.getString("companions");
-                    if (compStr.equalsIgnoreCase("everyone")) {
-                        for (Player p : Bukkit.getServer().getOnlinePlayers()) {
-                            companions.add(p.getUniqueId());
-                        }
-                    } else {
-                        for (String c : rs.getString("companions").split(":")) {
-                            companions.add(UUID.fromString(c));
+        try (PreparedStatement statement = prepare(query)) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    // always add the Time Lord of the TARDIS
+                    companions.add(UUID.fromString(rs.getString("uuid")));
+                    String comps = rs.getString("companions");
+                    if (!rs.wasNull() && !comps.isEmpty()) {
+                        // add companions
+                        String compStr = rs.getString("companions");
+                        if (compStr.equalsIgnoreCase("everyone")) {
+                            for (Player p : Bukkit.getServer().getOnlinePlayers()) {
+                                companions.add(p.getUniqueId());
+                            }
+                        } else {
+                            for (String c : rs.getString("companions").split(":")) {
+                                companions.add(UUID.fromString(c));
+                            }
                         }
                     }
                 }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for companions! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing companions! " + e.getMessage());
-            }
         }
         return companions;
     }

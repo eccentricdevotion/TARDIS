@@ -17,11 +17,9 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.TardisLight;
 import org.bukkit.Material;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -31,12 +29,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetLightPrefs {
+public class ResultSetLightPrefs extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private int tardisId;
     private TardisLight light;
     private Material material;
@@ -50,8 +44,7 @@ public class ResultSetLightPrefs {
      * @param plugin an instance of the main class.
      */
     public ResultSetLightPrefs(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -62,44 +55,30 @@ public class ResultSetLightPrefs {
      * @return true or false depending on whether the TARDIS id exists in the table
      */
     public boolean fromID(int id) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "light_prefs WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                tardisId = rs.getInt("tardis_id");
-                try {
-                    light = TardisLight.valueOf(rs.getString("light"));
-                    material = Material.valueOf(rs.getString("material"));
-                } catch (IllegalArgumentException e) {
-                    light = TardisLight.LAMP;
-                    material = Material.BONE_BLOCK;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    tardisId = rs.getInt("tardis_id");
+                    try {
+                        light = TardisLight.valueOf(rs.getString("light"));
+                        material = Material.valueOf(rs.getString("material"));
+                    } catch (IllegalArgumentException e) {
+                        light = TardisLight.LAMP;
+                        material = Material.BONE_BLOCK;
+                    }
+                    sequence = rs.getString("pattern");
+                    delays = rs.getString("delays");
+                    levels = rs.getString("levels");
+                    return true;
                 }
-                sequence = rs.getString("pattern");
-                delays = rs.getString("delays");
-                levels = rs.getString("levels");
-                return true;
+                return false;
             }
-            return false;
         } catch (SQLException e) {
             plugin.debug("ResultSet error for light_prefs table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing light_prefs table! " + e.getMessage());
-            }
         }
     }
 

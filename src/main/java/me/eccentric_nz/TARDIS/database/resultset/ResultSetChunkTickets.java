@@ -17,12 +17,14 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.rooms.loader.Ticket;
 import org.bukkit.World;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -33,13 +35,9 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetChunkTickets {
+public class ResultSetChunkTickets extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final List<Ticket> data = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the chunks table.
@@ -47,8 +45,7 @@ public class ResultSetChunkTickets {
      * @param plugin an instance of the main class.
      */
     public ResultSetChunkTickets(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -62,8 +59,7 @@ public class ResultSetChunkTickets {
         ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "chunks WHERE tardis_id = ? AND ticket = 1";
         try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+            statement = connection().prepareStatement(query);
             statement.setInt(1, tardis_id);
             rs = statement.executeQuery();
             if (rs.isBeforeFirst()) {
@@ -103,8 +99,7 @@ public class ResultSetChunkTickets {
         ResultSet rs = null;
         String query = "SELECT DISTINCT tardis_id FROM " + prefix + "chunks WHERE ticket = 1";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
+            statement = connection().createStatement();
             rs = statement.executeQuery(query);
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {
@@ -134,8 +129,7 @@ public class ResultSetChunkTickets {
         ResultSet rs = null;
         String query = "SELECT COUNT(*) AS count FROM " + prefix + "chunks WHERE tardis_id = ? AND ticket = 1";
         try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+            statement = connection().prepareStatement(query);
             statement.setInt(1, id);
             rs = statement.executeQuery();
             if (rs.isBeforeFirst()) {

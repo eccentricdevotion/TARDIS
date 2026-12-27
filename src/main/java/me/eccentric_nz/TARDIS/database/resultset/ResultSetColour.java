@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,13 +28,9 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetColour {
+public class ResultSetColour extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
-    private final String prefix;
     private int colour_id;
     private int tardis_id;
     private int red;
@@ -46,13 +40,12 @@ public class ResultSetColour {
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the colour table.
      *
-     * @param plugin   an instance of the main class.
-     * @param id    the tardis_id to get the colour for.
+     * @param plugin an instance of the main class.
+     * @param id     the tardis_id to get the colour for.
      */
     public ResultSetColour(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -62,39 +55,25 @@ public class ResultSetColour {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "colour WHERE tardis_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    colour_id = rs.getInt("colour_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    red = rs.getInt("red");
-                    green = rs.getInt("green");
-                    blue = rs.getInt("blue");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        colour_id = rs.getInt("colour_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        red = rs.getInt("red");
+                        green = rs.getInt("green");
+                        blue = rs.getInt("blue");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for colour table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing colour table! " + e.getMessage());
-            }
         }
         return true;
     }

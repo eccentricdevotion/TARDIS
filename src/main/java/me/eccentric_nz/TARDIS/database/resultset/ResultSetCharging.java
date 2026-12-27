@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -32,13 +30,9 @@ import java.util.Set;
  *
  * @author eccentric_nz
  */
-public class ResultSetCharging {
+public class ResultSetCharging extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final Set<Integer> data = new HashSet<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the chameleon table.
@@ -46,8 +40,7 @@ public class ResultSetCharging {
      * @param plugin an instance of the main class.
      */
     public ResultSetCharging(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -61,12 +54,11 @@ public class ResultSetCharging {
         ResultSet rs = null;
         String query = "SELECT tardis_id FROM " + prefix + "tardis WHERE recharging = 1";
         try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
+            statement = connection().createStatement();
             rs = statement.executeQuery(query);
             if (rs.isBeforeFirst()) {
                 while (rs.next()) {
-                        data.add(rs.getInt("tardis_id"));
+                    data.add(rs.getInt("tardis_id"));
                 }
             } else {
                 return false;

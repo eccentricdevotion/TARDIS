@@ -17,11 +17,9 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,14 +32,10 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetAreaLocations {
+public class ResultSetAreaLocations extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final int id;
     private final List<Location> locations = new ArrayList<>();
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the area_locations table.
@@ -50,9 +44,8 @@ public class ResultSetAreaLocations {
      * @param id     the area_id to get the locations for.
      */
     public ResultSetAreaLocations(TARDIS plugin, int id) {
-        this.plugin = plugin;
+        super(plugin);
         this.id = id;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -62,42 +55,28 @@ public class ResultSetAreaLocations {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "area_locations WHERE area_id = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    locations.add(
-                        new Location(
-                            plugin.getServer().getWorld(Key.key(rs.getString("world"))),
-                            rs.getInt("x"),
-                            rs.getInt("y"),
-                            rs.getInt("z")
-                        )
-                    );
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        locations.add(
+                                new Location(
+                                        plugin.getServer().getWorld(Key.key(rs.getString("world"))),
+                                        rs.getInt("x"),
+                                        rs.getInt("y"),
+                                        rs.getInt("z")
+                                )
+                        );
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for area_locations table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing area_locations table! " + e.getMessage());
-            }
         }
         return true;
     }

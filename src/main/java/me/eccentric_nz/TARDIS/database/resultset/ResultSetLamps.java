@@ -17,20 +17,17 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Lamp;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import org.bukkit.Location;
 import org.bukkit.Material;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * A fission lamp was a type of lamp used around the 50th century. They were very powerful. According to the Tenth
@@ -39,15 +36,11 @@ import java.util.Map;
  *
  * @author eccentric_nz
  */
-public class ResultSetLamps {
+public class ResultSetLamps extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final HashMap<String, Object> where;
     private final boolean multiple;
     private final List<Lamp> data = new ArrayList<>();
-    private final String prefix;
     private Lamp lamp = null;
 
     /**
@@ -58,10 +51,9 @@ public class ResultSetLamps {
      * @param multiple a boolean indicating whether multiple rows should be fetched
      */
     public ResultSetLamps(TARDIS plugin, HashMap<String, Object> where, boolean multiple) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
         this.multiple = multiple;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -71,75 +63,47 @@ public class ResultSetLamps {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String wheres = "";
-        if (where != null) {
-            StringBuilder sbw = new StringBuilder();
-            where.forEach((key, value) -> sbw.append(key).append(" = ? AND "));
-            wheres = " WHERE " + sbw.substring(0, sbw.length() - 5);
-        }
+        String wheres = whereClause(where);
+
         String query = "SELECT * FROM " + prefix + "lamps" + wheres;
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            if (where != null) {
-                int s = 1;
-                for (Map.Entry<String, Object> entry : where.entrySet()) {
-                    if (entry.getValue() instanceof String) {
-                        statement.setString(s, entry.getValue().toString());
-                    } else {
-                        statement.setInt(s, (Integer) entry.getValue());
-                    }
-                    s++;
-                }
-                where.clear();
-            }
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    Location loc = TARDISStaticLocationGetters.getLocationFromDB(rs.getString("location"));
-                    if (loc != null) {
-                        String materialOnStr = rs.getString("material_on");
-                        Material materialOn = null;
-                        if (materialOnStr != null && !materialOnStr.isEmpty()) {
-                            try {
-                                materialOn = Material.valueOf(materialOnStr);
-                            } catch (IllegalArgumentException ignored) {
+        try (PreparedStatement statement = prepare(query)) {
+            bind(statement, where);
+            where.clear();
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        Location loc = TARDISStaticLocationGetters.getLocationFromDB(rs.getString("location"));
+                        if (loc != null) {
+                            String materialOnStr = rs.getString("material_on");
+                            Material materialOn = null;
+                            if (materialOnStr != null && !materialOnStr.isEmpty()) {
+                                try {
+                                    materialOn = Material.valueOf(materialOnStr);
+                                } catch (IllegalArgumentException ignored) {
+                                }
                             }
-                        }
-                        String materialOffStr = rs.getString("material_off");
-                        Material materialOff = null;
-                        if (materialOffStr != null && !materialOffStr.isEmpty()) {
-                            try {
-                                materialOff = Material.valueOf(materialOffStr);
-                            } catch (IllegalArgumentException ignored) {
+                            String materialOffStr = rs.getString("material_off");
+                            Material materialOff = null;
+                            if (materialOffStr != null && !materialOffStr.isEmpty()) {
+                                try {
+                                    materialOff = Material.valueOf(materialOffStr);
+                                } catch (IllegalArgumentException ignored) {
+                                }
                             }
+                            float percentage = Math.clamp(rs.getFloat("percentage"), 0.0f, 1.0f);
+                            if (multiple) {
+                                data.add(new Lamp(loc.getBlock(), materialOn, materialOff, percentage));
+                            }
+                            lamp = new Lamp(loc.getBlock(), materialOn, materialOff, percentage);
                         }
-                        float percentage = Math.clamp(rs.getFloat("percentage"), 0.0f, 1.0f);
-                        if (multiple) {
-                            data.add(new Lamp(loc.getBlock(), materialOn, materialOff, percentage));
-                        }
-                        lamp = new Lamp(loc.getBlock(), materialOn, materialOff, percentage);
                     }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for lamps table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing lamps table! " + e.getMessage());
-            }
         }
         return true;
     }
@@ -148,5 +112,7 @@ public class ResultSetLamps {
         return data;
     }
 
-    public Lamp getLamp() { return lamp; }
+    public Lamp getLamp() {
+        return lamp;
+    }
 }

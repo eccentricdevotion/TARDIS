@@ -17,11 +17,9 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.Throticle;
 import me.eccentric_nz.TARDIS.enumeration.SpaceTimeThrottle;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,12 +30,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetThrottle {
+public class ResultSetThrottle extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the player_prefs table.
@@ -45,8 +39,7 @@ public class ResultSetThrottle {
      * @param plugin an instance of the main class.
      */
     public ResultSetThrottle(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -64,14 +57,13 @@ public class ResultSetThrottle {
         String throttleQuery = "SELECT throttle FROM " + prefix + "player_prefs WHERE uuid = ?";
         String particleQuery = "SELECT particles_on FROM " + prefix + "particle_prefs WHERE uuid = ?";
         try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(throttleQuery);
+            statement = connection().prepareStatement(throttleQuery);
             statement.setString(1, uuid);
             rs = statement.executeQuery();
             if (rs.next()) {
                 throttle = SpaceTimeThrottle.getByDelay().get(rs.getInt("throttle"));
             }
-            statement = connection.prepareStatement(particleQuery);
+            statement = connection().prepareStatement(particleQuery);
             statement.setString(1, uuid);
             rs = statement.executeQuery();
             if (rs.next()) {

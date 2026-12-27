@@ -17,14 +17,12 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.StandbyData;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.Desktops;
 import me.eccentric_nz.TARDIS.enumeration.TardisLight;
 import me.eccentric_nz.TARDIS.schematic.archive.ResultSetArchiveByUse;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -36,78 +34,59 @@ import java.util.UUID;
  *
  * @author eccentric_nz
  */
-public class ResultSetStandby {
-
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+public class ResultSetStandby extends AbstractResultSet {
 
     public ResultSetStandby(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public HashMap<Integer, StandbyData> onStandby() {
         HashMap<Integer, StandbyData> ids = new HashMap<>();
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT tardis_id, artron_level, chameleon_preset, size, hidden, lights_on, uuid FROM " + prefix + "tardis WHERE powered_on = 1 AND abandoned = 0";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    StandbyData sd;
-                    ChameleonPreset preset;
-                    try {
-                        if (rs.getString("chameleon_preset").startsWith("ITEM")) {
-                            preset = ChameleonPreset.ITEM;
-                        } else {
-                            preset = ChameleonPreset.valueOf(rs.getString("chameleon_preset"));
-                        }
-                    } catch (IllegalArgumentException e) {
-                        preset = ChameleonPreset.FACTORY;
-                    }
-                    switch (rs.getString("size")) {
-                        case "JUNK" -> sd = new StandbyData(Integer.MAX_VALUE, UUID.fromString(rs.getString("uuid")), false, false, ChameleonPreset.JUNK, TardisLight.TENTH);
-                        case "ARCHIVE" -> {
-                            ResultSetArchiveByUse rsa = new ResultSetArchiveByUse(plugin, rs.getString("uuid"), 1);
-                            TardisLight lightType = TardisLight.LAMP;
-                            if (rsa.resultSet()) {
-                                lightType = rsa.getArchive().getLight();
-                            }
-                            sd = new StandbyData(Integer.MAX_VALUE, UUID.fromString(rs.getString("uuid")), rs.getBoolean("hidden"), rs.getBoolean("lights_on"), preset, lightType);
-                        }
-                        default -> {
-                            // get the TARDIS/player's light preference
-                            TardisLight light;
-                            ResultSetLightPrefs rsp = new ResultSetLightPrefs(plugin);
-                            if (rsp.fromID(rs.getInt("tardis_id"))) {
-                                light = rsp.getLight();
+        try (PreparedStatement statement = prepare(query)) {
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        StandbyData sd;
+                        ChameleonPreset preset;
+                        try {
+                            if (rs.getString("chameleon_preset").startsWith("ITEM")) {
+                                preset = ChameleonPreset.ITEM;
                             } else {
-                                light = Desktops.getBY_NAMES().get(rs.getString("size")).getLights();
+                                preset = ChameleonPreset.valueOf(rs.getString("chameleon_preset"));
                             }
-                            sd = new StandbyData(rs.getInt("artron_level"), UUID.fromString(rs.getString("uuid")), rs.getBoolean("hidden"), rs.getBoolean("lights_on"), preset, light);
+                        } catch (IllegalArgumentException e) {
+                            preset = ChameleonPreset.FACTORY;
                         }
+                        switch (rs.getString("size")) {
+                            case "JUNK" ->
+                                    sd = new StandbyData(Integer.MAX_VALUE, UUID.fromString(rs.getString("uuid")), false, false, ChameleonPreset.JUNK, TardisLight.TENTH);
+                            case "ARCHIVE" -> {
+                                ResultSetArchiveByUse rsa = new ResultSetArchiveByUse(plugin, rs.getString("uuid"), 1);
+                                TardisLight lightType = TardisLight.LAMP;
+                                if (rsa.resultSet()) {
+                                    lightType = rsa.getArchive().getLight();
+                                }
+                                sd = new StandbyData(Integer.MAX_VALUE, UUID.fromString(rs.getString("uuid")), rs.getBoolean("hidden"), rs.getBoolean("lights_on"), preset, lightType);
+                            }
+                            default -> {
+                                // get the TARDIS/player's light preference
+                                TardisLight light;
+                                ResultSetLightPrefs rsp = new ResultSetLightPrefs(plugin);
+                                if (rsp.fromID(rs.getInt("tardis_id"))) {
+                                    light = rsp.getLight();
+                                } else {
+                                    light = Desktops.getBY_NAMES().get(rs.getString("size")).getLights();
+                                }
+                                sd = new StandbyData(rs.getInt("artron_level"), UUID.fromString(rs.getString("uuid")), rs.getBoolean("hidden"), rs.getBoolean("lights_on"), preset, light);
+                            }
+                        }
+                        ids.put(rs.getInt("tardis_id"), sd);
                     }
-                    ids.put(rs.getInt("tardis_id"), sd);
                 }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for standby! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing standby! " + e.getMessage());
-            }
         }
         return ids;
     }

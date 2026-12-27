@@ -18,20 +18,17 @@ package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISBuilderInstanceKeeper;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
-public class ResultSetTIPS {
+public class ResultSetTIPS extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
 
     public ResultSetTIPS(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -39,7 +36,7 @@ public class ResultSetTIPS {
      */
     public void fillUsedSlotList() {
         String query = "SELECT tips FROM " + prefix + "tardis";
-        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(query)) {
+        try (Statement statement = connection().createStatement(); ResultSet rs = statement.executeQuery(query)) {
             try {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {
@@ -60,7 +57,7 @@ public class ResultSetTIPS {
      */
     public int getHighestSlot() {
         String query = "SELECT MAX(tips) as highest FROM " + prefix + "tardis";
-        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(query)) {
+        try (Statement statement = connection().createStatement(); ResultSet rs = statement.executeQuery(query)) {
             try {
                 if (rs.isBeforeFirst()) {
                     rs.next();
@@ -83,7 +80,7 @@ public class ResultSetTIPS {
         ResultSet rs = null;
         String query = "SELECT tips FROM " + prefix + "tardis WHERE tardis_id = ?";
         try {
-            statement = connection.prepareStatement(query);
+            statement = connection().prepareStatement(query);
             statement.setInt(1, id);
             rs = statement.executeQuery();
             if (rs.isBeforeFirst()) {

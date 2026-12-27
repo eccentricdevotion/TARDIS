@@ -17,7 +17,6 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.SmelterChest;
 import me.eccentric_nz.TARDIS.rooms.smelter.Smelter;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
@@ -27,7 +26,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.util.Vector;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -42,13 +40,9 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetSmelter {
+public class ResultSetSmelter extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String where;
-    private final String prefix;
     private int smelter_id;
     private int tardis_id;
     private String location;
@@ -63,9 +57,8 @@ public class ResultSetSmelter {
      * @param where  the location of the smelter chest.
      */
     public ResultSetSmelter(TARDIS plugin, String where) {
-        this.plugin = plugin;
+        super(plugin);
         this.where = where;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -75,40 +68,26 @@ public class ResultSetSmelter {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "vaults WHERE location = ? AND x = 0 AND y = 0 AND z = 0 AND chest_type != 'LIBRARY'";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, where);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    smelter_id = rs.getInt("v_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    location = rs.getString("location");
-                    type = SmelterChest.valueOf(rs.getString("chest_type"));
-                    fuelChests = getChests(location, true);
-                    oreChests = getChests(location, false);
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        smelter_id = rs.getInt("v_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        location = rs.getString("location");
+                        type = SmelterChest.valueOf(rs.getString("chest_type"));
+                        fuelChests = getChests(location, true);
+                        oreChests = getChests(location, false);
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for smelter record! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing smelter record! " + e.getMessage());
-            }
         }
         return true;
     }

@@ -38,7 +38,6 @@ public class VehicleUtility {
     public static boolean isNotFlightReady(Location location) {
         for (Entity e : location.getWorld().getNearbyEntities(location, 1.5d, 1.5d, 1.5d, (s) -> s.getType() == EntityType.ARMOR_STAND)) {
             if (e instanceof ArmorStand as) {
-//                TARDIS.plugin.debug("Found armour stand");
                 if (((CraftArmorStand) as).getHandle() instanceof TARDISArmourStand) {
                     TARDIS.plugin.debug("Found TARDISArmourStand");
                 } else {
@@ -81,17 +80,23 @@ public class VehicleUtility {
     }
 
     public static ArmorStand convertStand(ArmorStand old) {
+        TARDIS.plugin.debug("Converting stand...");
         Location location = old.getLocation();
         // spawn a custom armour stand at the location
         ServerLevel world = ((CraftWorld) location.getWorld()).getHandle();
         TARDISArmourStand entity = new TARDISArmourStand(net.minecraft.world.entity.EntityTypes.ARMOR_STAND, world);
         entity.setPosRaw(location.getBlockX() + 0.5d, location.getY(), location.getBlockZ() + 0.5d);
-        world.addFreshEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
+        boolean success = world.addFreshEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
         ArmorStand stand = (ArmorStand) entity.getBukkitEntity();
         ItemStack is = old.getEquipment().getHelmet();
         stand.getEquipment().setHelmet(is, true);
         stand.setRotation(location.getYaw(), 0.0f);
-        old.remove();
+        if (success) {
+            TARDIS.plugin.debug("Removing OLD stand");
+            old.remove();
+        } else {
+            TARDIS.plugin.debug("Could not add TARDISArmourStand to world!");
+        }
         return stand;
     }
 

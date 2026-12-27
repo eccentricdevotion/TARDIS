@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,15 +28,11 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetChunkContainsTARDIS {
+public class ResultSetChunkContainsTARDIS extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
     private final String world;
     private final int minX;
     private final int minZ;
-    private final String prefix;
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the current locations table.
@@ -49,11 +43,10 @@ public class ResultSetChunkContainsTARDIS {
      * @param minZ   the minimum blockZ coordinate of the chunk.
      */
     public ResultSetChunkContainsTARDIS(TARDIS plugin, String world, int minX, int minZ) {
-        this.plugin = plugin;
+        super(plugin);
         this.world = world;
         this.minX = minX;
         this.minZ = minZ;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -63,34 +56,20 @@ public class ResultSetChunkContainsTARDIS {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT tardis_id FROM " + prefix + "current WHERE world = ?" +
-                "AND x >= ? AND x < ? AND z >= ? AND z < ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+                " AND x >= ? AND x < ? AND z >= ? AND z < ?";
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, world);
             statement.setInt(2, minX);
-            statement.setInt(3, minZ);
-            statement.setInt(4, minX + 16);
+            statement.setInt(3, minX + 16);
+            statement.setInt(4, minZ);
             statement.setInt(5, minZ + 16);
-            rs = statement.executeQuery();
-            return rs.isBeforeFirst();
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.isBeforeFirst();
+            }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for [ChunkContains] current table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing [ChunkContains] current table! " + e.getMessage());
-            }
         }
     }
 }

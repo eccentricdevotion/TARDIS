@@ -17,9 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,12 +28,7 @@ import java.sql.SQLException;
  *
  * @author Technoguyfication, eccentric_nz
  */
-public class ResultSetTravelledTo {
-
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+public class ResultSetTravelledTo extends AbstractResultSet {
 
     /**
      * Creates a class instance that can be used to retrieve an SQL ResultSet from the traveled_to table.
@@ -43,8 +36,7 @@ public class ResultSetTravelledTo {
      * @param plugin an instance of the main class.
      */
     public ResultSetTravelledTo(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -56,31 +48,17 @@ public class ResultSetTravelledTo {
      * @return true or false depending on whether the player has traveled to the environment
      */
     public boolean resultSet(String uuid, String environment) {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "traveled_to WHERE uuid = ? AND environment = ?";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, uuid);
             statement.setString(2, environment);
-            rs = statement.executeQuery();
-            // if row exists, player has visited environment
-            return rs.isBeforeFirst();
+            try (ResultSet rs = statement.executeQuery()) {
+                // if row exists, player has visited environment
+                return rs.isBeforeFirst();
+            }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for traveled_to table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing traveled_to table! " + e.getMessage());
-            }
         }
     }
 }

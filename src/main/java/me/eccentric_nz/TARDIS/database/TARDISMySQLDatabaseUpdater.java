@@ -37,22 +37,22 @@ import java.util.Map;
  */
 class TARDISMySQLDatabaseUpdater {
 
-    private final List<String> areaupdates = new ArrayList<>();
-    private final List<String> tardisupdates = new ArrayList<>();
-    private final List<String> prefsupdates = new ArrayList<>();
-    private final List<String> destsupdates = new ArrayList<>();
-    private final List<String> chunksupdates = new ArrayList<>();
-    private final List<String> countupdates = new ArrayList<>();
-    private final List<String> portalsupdates = new ArrayList<>();
-    private final List<String> inventoryupdates = new ArrayList<>();
-    private final List<String> chameleonupdates = new ArrayList<>();
-    private final List<String> farmingupdates = new ArrayList<>();
-    private final List<String> farmingprefsupdates = new ArrayList<>();
-    private final List<String> sonicupdates = new ArrayList<>();
-    private final List<String> flightupdates = new ArrayList<>();
-    private final List<String> systemupdates = new ArrayList<>();
-    private final List<String> lampsupdates = new ArrayList<>();
-    private final List<String> particleupdates = new ArrayList<>();
+    private final List<String> areaUpdates = new ArrayList<>();
+    private final List<String> tardisUpdates = new ArrayList<>();
+    private final List<String> prefsUpdates = new ArrayList<>();
+    private final List<String> destsUpdates = new ArrayList<>();
+    private final List<String> chunksUpdates = new ArrayList<>();
+    private final List<String> countUpdates = new ArrayList<>();
+    private final List<String> portalsUpdates = new ArrayList<>();
+    private final List<String> inventoryUpdates = new ArrayList<>();
+    private final List<String> chameleonUpdates = new ArrayList<>();
+    private final List<String> farmingUpdates = new ArrayList<>();
+    private final List<String> farmingPrefsUpdates = new ArrayList<>();
+    private final List<String> sonicUpdates = new ArrayList<>();
+    private final List<String> flightUpdates = new ArrayList<>();
+    private final List<String> systemUpdates = new ArrayList<>();
+    private final List<String> lampsUpdates = new ArrayList<>();
+    private final List<String> particleUpdates = new ArrayList<>();
     private final HashMap<String, String> uuidUpdates = new HashMap<>();
     private final Statement statement;
     private final TARDIS plugin;
@@ -69,103 +69,103 @@ class TARDISMySQLDatabaseUpdater {
         uuidUpdates.put("t_count", "t_id");
         uuidUpdates.put("tardis", "tardis_id");
         uuidUpdates.put("travellers", "tardis_id");
-        areaupdates.add("parking_distance int(2) DEFAULT '2'");
-        areaupdates.add("invisibility varchar(32) DEFAULT 'ALLOW'");
-        areaupdates.add("direction varchar(5) DEFAULT ''");
-        areaupdates.add("grid int(1) DEFAULT '1'");
-        tardisupdates.add("abandoned int(1) DEFAULT '0'");
-        tardisupdates.add("bedrock int(1) DEFAULT '0'");
-        tardisupdates.add("furnaces int(2) DEFAULT '0'");
-        tardisupdates.add("last_known_name varchar(32) DEFAULT ''");
-        tardisupdates.add("lights_on int(1) DEFAULT '1'");
-        tardisupdates.add("monsters int(2) DEFAULT '0'");
-        tardisupdates.add("powered_on int(1) DEFAULT '0'");
-        tardisupdates.add("renderer varchar(512) DEFAULT ''");
-        tardisupdates.add("rotor varchar(48) DEFAULT ''");
-        tardisupdates.add("siege_on int(1) DEFAULT '0'");
-        tardisupdates.add("zero varchar(512) DEFAULT ''");
-        particleupdates.add("colour varchar(16) DEFAULT 'WHITE'");
-        particleupdates.add("block varchar(48) DEFAULT 'STONE'");
-        particleupdates.add("density int(2) DEFAULT '16'");
-        prefsupdates.add("announce_repeaters_on int(1) DEFAULT '0'");
-        prefsupdates.add("auto_type varchar(32) DEFAULT 'CLOSEST'");
-        prefsupdates.add("auto_default varchar(12) DEFAULT 'HOME'");
-        prefsupdates.add("auto_rescue_on int(1) DEFAULT '0'");
-        prefsupdates.add("auto_siege_on int(1) DEFAULT '0'");
-        prefsupdates.add("build_on int(1) DEFAULT '1'");
-        prefsupdates.add("close_gui_on int(1) DEFAULT '1'");
-        prefsupdates.add("dialogs_on int(1) DEFAULT '0'");
-        prefsupdates.add("dnd_on int(1) DEFAULT '0'");
-        prefsupdates.add("dynamic_lamps_on int(1) DEFAULT '0'");
-        prefsupdates.add("farm_on int(1) DEFAULT '0'");
-        prefsupdates.add("flying_mode int(1) DEFAULT '1'");
-        prefsupdates.add("throttle int(1) DEFAULT '4'");
-        prefsupdates.add("hads_type varchar(12) DEFAULT 'DISPLACEMENT'");
-        prefsupdates.add("hum varchar(24) DEFAULT ''");
-        prefsupdates.add("language varchar(32) DEFAULT 'ENGLISH'");
-        prefsupdates.add("lights varchar(32) DEFAULT 'TENTH'");
-        prefsupdates.add("minecart_on int(1) DEFAULT '0'");
-        prefsupdates.add("open_display_door_on int(1) DEFAULT '0'");
-        prefsupdates.add("renderer_on int(1) DEFAULT '1'");
-        prefsupdates.add("siege_floor varchar(64) DEFAULT 'BLACK_TERRACOTTA'");
-        prefsupdates.add("siege_wall varchar(64) DEFAULT 'GRAY_TERRACOTTA'");
-        prefsupdates.add("sign_on int(1) DEFAULT '1'");
-        prefsupdates.add("telepathy_on int(1) DEFAULT '0'");
-        prefsupdates.add("travelbar_on int(1) DEFAULT '0'");
-        prefsupdates.add("auto_powerup_on int(1) DEFAULT '0'");
-        prefsupdates.add("regenerations int(2) DEFAULT '15'");
-        prefsupdates.add("regen_block_on int(1) DEFAULT '0'");
-        destsupdates.add("preset varchar(32) DEFAULT ''");
-        destsupdates.add("slot int(1) DEFAULT '-1'");
-        destsupdates.add("icon varchar(64) DEFAULT ''");
-        destsupdates.add("autonomous int(1) DEFAULT '0'");
-        chunksupdates.add("uuid varchar(48) DEFAULT ''");
-        chunksupdates.add("ticket int(1) DEFAULT '0'");
-        countupdates.add("grace int(3) DEFAULT '0'");
-        portalsupdates.add("abandoned int(1) DEFAULT '0'");
-        inventoryupdates.add("attributes text");
-        inventoryupdates.add("armour_attributes text");
-        chameleonupdates.add("line1 varchar(48) DEFAULT ''");
-        chameleonupdates.add("line2 varchar(48) DEFAULT ''");
-        chameleonupdates.add("line3 varchar(48) DEFAULT ''");
-        chameleonupdates.add("line4 varchar(48) DEFAULT ''");
-        chameleonupdates.add("active int(1) DEFAULT '0'");
-        farmingupdates.add("allay varchar(512) DEFAULT ''");
-        farmingupdates.add("apiary varchar(512) DEFAULT ''");
-        farmingupdates.add("bamboo varchar(512) DEFAULT ''");
-        farmingupdates.add("geode varchar(512) DEFAULT ''");
-        farmingupdates.add("happy varchar(512) DEFAULT ''");
-        farmingupdates.add("lava varchar(512) DEFAULT ''");
-        farmingupdates.add("mangrove varchar(512) DEFAULT ''");
-        farmingupdates.add("iistubil varchar(512) DEFAULT ''");
-        farmingupdates.add("pen varchar(512) DEFAULT ''");
-        farmingupdates.add("nautilus varchar(512) DEFAULT ''");
-        farmingupdates.add("sulphur varchar(512) DEFAULT ''");
-        sonicupdates.add("arrow int(1) DEFAULT '0'");
-        sonicupdates.add("knockback int(1) DEFAULT '0'");
-        sonicupdates.add("brush int(1) DEFAULT '0'");
-        sonicupdates.add("conversion int(1) DEFAULT '0'");
-        sonicupdates.add("charm int(1) DEFAULT '0'");
-        sonicupdates.add("model int(11) DEFAULT '111'");
-        sonicupdates.add("sonic_uuid varchar(48) DEFAULT ''");
-        sonicupdates.add("last_scanned varchar(512) DEFAULT ''");
-        sonicupdates.add("scan_type int(1) DEFAULT '0'");
-        flightupdates.add("stand varchar(48) DEFAULT ''");
-        flightupdates.add("display varchar(48) DEFAULT ''");
-        systemupdates.add("monitor int(1) DEFAULT '0'");
-        systemupdates.add("telepathic int(1) DEFAULT '0'");
-        systemupdates.add("feature int(1) DEFAULT '0'");
-        systemupdates.add("throttle int(1) DEFAULT '0'");
-        systemupdates.add("faster int(1) DEFAULT '0'");
-        systemupdates.add("rapid int(1) DEFAULT '0'");
-        systemupdates.add("warp int(1) DEFAULT '0'");
-        systemupdates.add("flight int(1) DEFAULT '0'");
-        lampsupdates.add("material_on varchar(64) DEFAULT ''");
-        lampsupdates.add("material_off varchar(64) DEFAULT ''");
-        lampsupdates.add("percentage float DEFAULT '1.0'");
-        farmingprefsupdates.add("happy int(1) DEFAULT '1'");
-        farmingprefsupdates.add("nautilus int(1) DEFAULT '1'");
-        farmingprefsupdates.add("sulphur int(1) DEFAULT '1'");
+        areaUpdates.add("parking_distance int(2) DEFAULT '2'");
+        areaUpdates.add("invisibility varchar(32) DEFAULT 'ALLOW'");
+        areaUpdates.add("direction varchar(5) DEFAULT ''");
+        areaUpdates.add("grid int(1) DEFAULT '1'");
+        tardisUpdates.add("abandoned int(1) DEFAULT '0'");
+        tardisUpdates.add("bedrock int(1) DEFAULT '0'");
+        tardisUpdates.add("furnaces int(2) DEFAULT '0'");
+        tardisUpdates.add("last_known_name varchar(32) DEFAULT ''");
+        tardisUpdates.add("lights_on int(1) DEFAULT '1'");
+        tardisUpdates.add("monsters int(2) DEFAULT '0'");
+        tardisUpdates.add("powered_on int(1) DEFAULT '0'");
+        tardisUpdates.add("renderer varchar(512) DEFAULT ''");
+        tardisUpdates.add("rotor varchar(48) DEFAULT ''");
+        tardisUpdates.add("siege_on int(1) DEFAULT '0'");
+        tardisUpdates.add("zero varchar(512) DEFAULT ''");
+        particleUpdates.add("colour varchar(16) DEFAULT 'WHITE'");
+        particleUpdates.add("block varchar(48) DEFAULT 'STONE'");
+        particleUpdates.add("density int(2) DEFAULT '16'");
+        prefsUpdates.add("announce_repeaters_on int(1) DEFAULT '0'");
+        prefsUpdates.add("auto_type varchar(32) DEFAULT 'CLOSEST'");
+        prefsUpdates.add("auto_default varchar(12) DEFAULT 'HOME'");
+        prefsUpdates.add("auto_rescue_on int(1) DEFAULT '0'");
+        prefsUpdates.add("auto_siege_on int(1) DEFAULT '0'");
+        prefsUpdates.add("build_on int(1) DEFAULT '1'");
+        prefsUpdates.add("close_gui_on int(1) DEFAULT '1'");
+        prefsUpdates.add("dialogs_on int(1) DEFAULT '0'");
+        prefsUpdates.add("dnd_on int(1) DEFAULT '0'");
+        prefsUpdates.add("dynamic_lamps_on int(1) DEFAULT '0'");
+        prefsUpdates.add("farm_on int(1) DEFAULT '0'");
+        prefsUpdates.add("flying_mode int(1) DEFAULT '1'");
+        prefsUpdates.add("throttle int(1) DEFAULT '4'");
+        prefsUpdates.add("hads_type varchar(12) DEFAULT 'DISPLACEMENT'");
+        prefsUpdates.add("hum varchar(24) DEFAULT ''");
+        prefsUpdates.add("language varchar(32) DEFAULT 'ENGLISH'");
+        prefsUpdates.add("lights varchar(32) DEFAULT 'TENTH'");
+        prefsUpdates.add("minecart_on int(1) DEFAULT '0'");
+        prefsUpdates.add("open_display_door_on int(1) DEFAULT '0'");
+        prefsUpdates.add("renderer_on int(1) DEFAULT '1'");
+        prefsUpdates.add("siege_floor varchar(64) DEFAULT 'BLACK_TERRACOTTA'");
+        prefsUpdates.add("siege_wall varchar(64) DEFAULT 'GRAY_TERRACOTTA'");
+        prefsUpdates.add("sign_on int(1) DEFAULT '1'");
+        prefsUpdates.add("telepathy_on int(1) DEFAULT '0'");
+        prefsUpdates.add("travelbar_on int(1) DEFAULT '0'");
+        prefsUpdates.add("auto_powerup_on int(1) DEFAULT '0'");
+        prefsUpdates.add("regenerations int(2) DEFAULT '15'");
+        prefsUpdates.add("regen_block_on int(1) DEFAULT '0'");
+        destsUpdates.add("preset varchar(32) DEFAULT ''");
+        destsUpdates.add("slot int(1) DEFAULT '-1'");
+        destsUpdates.add("icon varchar(64) DEFAULT ''");
+        destsUpdates.add("autonomous int(1) DEFAULT '0'");
+        chunksUpdates.add("uuid varchar(48) DEFAULT ''");
+        chunksUpdates.add("ticket int(1) DEFAULT '0'");
+        countUpdates.add("grace int(3) DEFAULT '0'");
+        portalsUpdates.add("abandoned int(1) DEFAULT '0'");
+        inventoryUpdates.add("attributes text");
+        inventoryUpdates.add("armour_attributes text");
+        chameleonUpdates.add("line1 varchar(48) DEFAULT ''");
+        chameleonUpdates.add("line2 varchar(48) DEFAULT ''");
+        chameleonUpdates.add("line3 varchar(48) DEFAULT ''");
+        chameleonUpdates.add("line4 varchar(48) DEFAULT ''");
+        chameleonUpdates.add("active int(1) DEFAULT '0'");
+        farmingUpdates.add("allay varchar(512) DEFAULT ''");
+        farmingUpdates.add("apiary varchar(512) DEFAULT ''");
+        farmingUpdates.add("bamboo varchar(512) DEFAULT ''");
+        farmingUpdates.add("geode varchar(512) DEFAULT ''");
+        farmingUpdates.add("happy varchar(512) DEFAULT ''");
+        farmingUpdates.add("lava varchar(512) DEFAULT ''");
+        farmingUpdates.add("mangrove varchar(512) DEFAULT ''");
+        farmingUpdates.add("iistubil varchar(512) DEFAULT ''");
+        farmingUpdates.add("pen varchar(512) DEFAULT ''");
+        farmingUpdates.add("nautilus varchar(512) DEFAULT ''");
+        farmingUpdates.add("sulphur varchar(512) DEFAULT ''");
+        sonicUpdates.add("arrow int(1) DEFAULT '0'");
+        sonicUpdates.add("knockback int(1) DEFAULT '0'");
+        sonicUpdates.add("brush int(1) DEFAULT '0'");
+        sonicUpdates.add("conversion int(1) DEFAULT '0'");
+        sonicUpdates.add("charm int(1) DEFAULT '0'");
+        sonicUpdates.add("model int(11) DEFAULT '111'");
+        sonicUpdates.add("sonic_uuid varchar(48) DEFAULT ''");
+        sonicUpdates.add("last_scanned varchar(512) DEFAULT ''");
+        sonicUpdates.add("scan_type int(1) DEFAULT '0'");
+        flightUpdates.add("stand varchar(48) DEFAULT ''");
+        flightUpdates.add("display varchar(48) DEFAULT ''");
+        systemUpdates.add("monitor int(1) DEFAULT '0'");
+        systemUpdates.add("telepathic int(1) DEFAULT '0'");
+        systemUpdates.add("feature int(1) DEFAULT '0'");
+        systemUpdates.add("throttle int(1) DEFAULT '0'");
+        systemUpdates.add("faster int(1) DEFAULT '0'");
+        systemUpdates.add("rapid int(1) DEFAULT '0'");
+        systemUpdates.add("warp int(1) DEFAULT '0'");
+        systemUpdates.add("flight int(1) DEFAULT '0'");
+        lampsUpdates.add("material_on varchar(64) DEFAULT ''");
+        lampsUpdates.add("material_off varchar(64) DEFAULT ''");
+        lampsUpdates.add("percentage float DEFAULT '1.0'");
+        farmingPrefsUpdates.add("happy int(1) DEFAULT '1'");
+        farmingPrefsUpdates.add("nautilus int(1) DEFAULT '1'");
+        farmingPrefsUpdates.add("sulphur int(1) DEFAULT '1'");
     }
 
     /**
@@ -183,7 +183,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(u_alter);
                 }
             }
-            for (String a : areaupdates) {
+            for (String a : areaUpdates) {
                 String[] asplit = a.split(" ");
                 String a_query = "SHOW COLUMNS FROM " + prefix + "areas LIKE '" + asplit[0] + "'";
                 ResultSet rsa = statement.executeQuery(a_query);
@@ -193,7 +193,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(a_alter);
                 }
             }
-            for (String t : tardisupdates) {
+            for (String t : tardisUpdates) {
                 String[] tsplit = t.split(" ");
                 String t_query = "SHOW COLUMNS FROM " + prefix + "tardis LIKE '" + tsplit[0] + "'";
                 ResultSet rst = statement.executeQuery(t_query);
@@ -203,7 +203,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(t_alter);
                 }
             }
-            for (String p : prefsupdates) {
+            for (String p : prefsUpdates) {
                 String[] psplit = p.split(" ");
                 String p_query = "SHOW COLUMNS FROM " + prefix + "player_prefs LIKE '" + psplit[0] + "'";
                 ResultSet rsp = statement.executeQuery(p_query);
@@ -213,7 +213,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(p_alter);
                 }
             }
-            for (String p : particleupdates) {
+            for (String p : particleUpdates) {
                 String[] psplit = p.split(" ");
                 String p_query = "SHOW COLUMNS FROM " + prefix + "particle_prefs LIKE '" + psplit[0] + "'";
                 ResultSet rsp = statement.executeQuery(p_query);
@@ -223,7 +223,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(p_alter);
                 }
             }
-            for (String d : destsupdates) {
+            for (String d : destsUpdates) {
                 String[] dsplit = d.split(" ");
                 String d_query = "SHOW COLUMNS FROM " + prefix + "destinations LIKE '" + dsplit[0] + "'";
                 ResultSet rsd = statement.executeQuery(d_query);
@@ -233,7 +233,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(d_alter);
                 }
             }
-            for (String c : chunksupdates) {
+            for (String c : chunksUpdates) {
                 String[] csplit = c.split(" ");
                 String c_query = "SHOW COLUMNS FROM " + prefix + "chunks LIKE '" + csplit[0] + "'";
                 ResultSet rsc = statement.executeQuery(c_query);
@@ -243,7 +243,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(c_alter);
                 }
             }
-            for (String c : countupdates) {
+            for (String c : countUpdates) {
                 String[] csplit = c.split(" ");
                 String c_query = "SHOW COLUMNS FROM " + prefix + "t_count LIKE '" + csplit[0] + "'";
                 ResultSet rsc = statement.executeQuery(c_query);
@@ -253,7 +253,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(c_alter);
                 }
             }
-            for (String o : portalsupdates) {
+            for (String o : portalsUpdates) {
                 String[] osplit = o.split(" ");
                 String o_query = "SHOW COLUMNS FROM " + prefix + "portals LIKE '" + osplit[0] + "'";
                 ResultSet rso = statement.executeQuery(o_query);
@@ -263,7 +263,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(o_alter);
                 }
             }
-            for (String v : inventoryupdates) {
+            for (String v : inventoryUpdates) {
                 String[] vsplit = v.split(" ");
                 String v_query = "SHOW COLUMNS FROM " + prefix + "inventories LIKE '" + vsplit[0] + "'";
                 ResultSet rsv = statement.executeQuery(v_query);
@@ -273,7 +273,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(v_alter);
                 }
             }
-            for (String h : chameleonupdates) {
+            for (String h : chameleonUpdates) {
                 String[] hsplit = h.split(" ");
                 String h_query = "SHOW COLUMNS FROM " + prefix + "chameleon LIKE '" + hsplit[0] + "'";
                 ResultSet rsh = statement.executeQuery(h_query);
@@ -283,7 +283,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(h_alter);
                 }
             }
-            for (String f : farmingupdates) {
+            for (String f : farmingUpdates) {
                 String[] fsplit = f.split(" ");
                 String f_query = "SHOW COLUMNS FROM " + prefix + "farming LIKE '" + fsplit[0] + "'";
                 ResultSet fsa = statement.executeQuery(f_query);
@@ -293,7 +293,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(f_alter);
                 }
             }
-            for (String s : sonicupdates) {
+            for (String s : sonicUpdates) {
                 String[] ssplit = s.split(" ");
                 String s_query = "SHOW COLUMNS FROM " + prefix + "sonic LIKE '" + ssplit[0] + "'";
                 ResultSet ssa = statement.executeQuery(s_query);
@@ -303,7 +303,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(s_alter);
                 }
             }
-            for (String f : flightupdates) {
+            for (String f : flightUpdates) {
                 String[] fsplit = f.split(" ");
                 String f_query = "SHOW COLUMNS FROM " + prefix + "flight LIKE '" + fsplit[0] + "'";
                 ResultSet fa = statement.executeQuery(f_query);
@@ -313,7 +313,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(f_alter);
                 }
             }
-            for (String sys : systemupdates) {
+            for (String sys : systemUpdates) {
                 String[] ssplit = sys.split(" ");
                 String sys_query = "SHOW COLUMNS FROM " + prefix + "system_upgrades LIKE '" + ssplit[0] + "'";
                 ResultSet tem = statement.executeQuery(sys_query);
@@ -323,7 +323,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(sys_alter);
                 }
             }
-            for (String l : lampsupdates) {
+            for (String l : lampsUpdates) {
                 String[] lsplit = l.split(" ");
                 String sys_query = "SHOW COLUMNS FROM " + prefix + "lamps LIKE '" + lsplit[0] + "'";
                 ResultSet rsl = statement.executeQuery(sys_query);
@@ -333,7 +333,7 @@ class TARDISMySQLDatabaseUpdater {
                     statement.executeUpdate(l_alter);
                 }
             }
-            for (String fp : farmingprefsupdates) {
+            for (String fp : farmingPrefsUpdates) {
                 String[] fpsplit = fp.split(" ");
                 String fp_query = "SHOW COLUMNS FROM " + prefix + "farming_prefs LIKE '" + fpsplit[0] + "'";
                 ResultSet rsfp = statement.executeQuery(fp_query);

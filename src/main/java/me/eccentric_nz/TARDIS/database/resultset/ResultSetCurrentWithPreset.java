@@ -17,10 +17,8 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -31,12 +29,8 @@ import java.sql.SQLException;
  *
  * @author eccentric_nz
  */
-public class ResultSetCurrentWithPreset {
+public class ResultSetCurrentWithPreset extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final String world;
     private final int x;
     private final int y;
@@ -55,12 +49,11 @@ public class ResultSetCurrentWithPreset {
      * @param z      the Z coordinate of the armour stand.
      */
     public ResultSetCurrentWithPreset(TARDIS plugin, String world, int x, int y, int z) {
-        this.plugin = plugin;
+        super(plugin);
         this.world = world;
         this.x = x;
         this.y = y;
         this.z = z;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -70,54 +63,40 @@ public class ResultSetCurrentWithPreset {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
 
         // chameleon_preset & tardis_id + signOn preference
         String query = "SELECT " + prefix + "tardis.tardis_id, " + prefix + "tardis.uuid, " + prefix + "tardis.chameleon_preset FROM " + prefix + "tardis, " + prefix + "current WHERE " + prefix + "current.world = ? AND " + prefix + "current.x = ? AND " + prefix + "current.y = ? AND " + prefix + "current.z = ? AND " + prefix + "tardis.tardis_id = " + prefix + "current.tardis_id";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setString(1, world);
             statement.setInt(2, x);
             statement.setInt(3, y);
             statement.setInt(4, z);
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                rs.next();
-                id = rs.getInt("tardis_id");
-                String p = rs.getString("chameleon_preset");
-                if (p.startsWith("ITEM:")) {
-                    preset = ChameleonPreset.ITEM;
-                } else {
-                    try {
-                        preset = ChameleonPreset.valueOf(p);
-                    } catch (IllegalArgumentException e) {
-                        preset = ChameleonPreset.FACTORY;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    rs.next();
+                    id = rs.getInt("tardis_id");
+                    String p = rs.getString("chameleon_preset");
+                    if (p.startsWith("ITEM:")) {
+                        preset = ChameleonPreset.ITEM;
+                    } else {
+                        try {
+                            preset = ChameleonPreset.valueOf(p);
+                        } catch (IllegalArgumentException e) {
+                            preset = ChameleonPreset.FACTORY;
+                        }
                     }
+                    ResultSetPlayerPrefs rsp = new ResultSetPlayerPrefs(plugin, rs.getString("uuid"));
+                    if (rsp.resultSet()) {
+                        sign = rsp.isSignOn();
+                    }
+                    return true;
+                } else {
+                    return false;
                 }
-                ResultSetPlayerPrefs rsp = new ResultSetPlayerPrefs(plugin, rs.getString("uuid"));
-                if (rsp.resultSet()) {
-                    sign = rsp.isSignOn();
-                }
-                return true;
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for current vehicle table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing current vehicle table! " + e.getMessage());
-            }
         }
     }
 

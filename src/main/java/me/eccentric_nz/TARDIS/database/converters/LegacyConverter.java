@@ -17,62 +17,15 @@
 package me.eccentric_nz.TARDIS.database.converters;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
-import java.sql.*;
-
-/**
- *
- * @author eccentric_nz
- */
-public class LegacyConverter {
-
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+public class LegacyConverter extends AbstractConverter {
 
     public LegacyConverter(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void setOriginal() {
-        Statement statement = null;
-        PreparedStatement ps = null;
-        String query = "SELECT tardis_id FROM " + prefix + "tardis WHERE `size` = 'LEGACY_BUDGET'";
-        String update = "UPDATE " + prefix + "tardis SET size = 'ORIGINAL' WHERE tardis_id = ?";
-        ResultSet rs = null;
-        try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
-            rs = statement.executeQuery(query);
-            if (rs.isBeforeFirst()) {
-                ps = connection.prepareStatement(update);
-                connection.setAutoCommit(false);
-                while (rs.next()) {
-                    ps.setInt(1, rs.getInt("tardis_id"));
-                    ps.addBatch();
-                }
-                ps.executeBatch();
-                connection.commit();
-            }
-        } catch (SQLException e) {
-            plugin.debug("Update error for legacy budget! " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
-                }
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing legacy budget associated tables! " + e.getMessage());
-            }
-        }
+        transaction("legacy budget", (connection) ->
+                execute(connection, "UPDATE " + prefix + "tardis SET size = 'ORIGINAL' WHERE size = 'LEGACY_BUDGET'"));
     }
 }

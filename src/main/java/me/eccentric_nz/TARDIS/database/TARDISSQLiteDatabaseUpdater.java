@@ -34,25 +34,25 @@ import java.util.List;
  */
 class TARDISSQLiteDatabaseUpdater {
 
-    private final List<String> areaupdates = new ArrayList<>();
-    private final List<String> blockupdates = new ArrayList<>();
-    private final List<String> chunksupdates = new ArrayList<>();
-    private final List<String> countupdates = new ArrayList<>();
-    private final List<String> destupdates = new ArrayList<>();
-    private final List<String> doorupdates = new ArrayList<>();
-    private final List<String> gravityupdates = new ArrayList<>();
-    private final List<String> portalsupdates = new ArrayList<>();
-    private final List<String> prefsupdates = new ArrayList<>();
-    private final List<String> tardisupdates = new ArrayList<>();
-    private final List<String> inventoryupdates = new ArrayList<>();
-    private final List<String> chameleonupdates = new ArrayList<>();
-    private final List<String> farmingupdates = new ArrayList<>();
-    private final List<String> farmingprefsupdates = new ArrayList<>();
-    private final List<String> sonicupdates = new ArrayList<>();
-    private final List<String> flightupdates = new ArrayList<>();
-    private final List<String> systemupdates = new ArrayList<>();
-    private final List<String> particleupdates = new ArrayList<>();
-    private final List<String> lampsupdates = new ArrayList<>();
+    private final List<String> areaUpdates = new ArrayList<>();
+    private final List<String> blockUpdates = new ArrayList<>();
+    private final List<String> chunksUpdates = new ArrayList<>();
+    private final List<String> countUpdates = new ArrayList<>();
+    private final List<String> destUpdates = new ArrayList<>();
+    private final List<String> doorUpdates = new ArrayList<>();
+    private final List<String> gravityUpdates = new ArrayList<>();
+    private final List<String> portalsUpdates = new ArrayList<>();
+    private final List<String> prefsUpdates = new ArrayList<>();
+    private final List<String> tardisUpdates = new ArrayList<>();
+    private final List<String> inventoryUpdates = new ArrayList<>();
+    private final List<String> chameleonUpdates = new ArrayList<>();
+    private final List<String> farmingUpdates = new ArrayList<>();
+    private final List<String> farmingPrefsUpdates = new ArrayList<>();
+    private final List<String> sonicUpdates = new ArrayList<>();
+    private final List<String> flightUpdates = new ArrayList<>();
+    private final List<String> systemUpdates = new ArrayList<>();
+    private final List<String> particleUpdates = new ArrayList<>();
+    private final List<String> lampsUpdates = new ArrayList<>();
     private final List<String> uuidUpdates = List.of("achievements", "ars", "player_prefs", "storage", "t_count", "tardis", "travellers");
     private final Statement statement;
     private final TARDIS plugin;
@@ -62,138 +62,138 @@ class TARDISSQLiteDatabaseUpdater {
         this.plugin = plugin;
         prefix = this.plugin.getPrefix();
         this.statement = statement;
-        areaupdates.add("y INTEGER");
-        areaupdates.add("parking_distance INTEGER DEFAULT 2");
-        areaupdates.add("invisibility TEXT DEFAULT 'ALLOW'");
-        areaupdates.add("direction TEXT DEFAULT ''");
-        areaupdates.add("grid INTEGER DEFAULT 1");
-        blockupdates.add("police_box INTEGER DEFAULT 0");
-        chunksupdates.add("uuid TEXT DEFAULT ''");
-        chunksupdates.add("ticket INTEGER DEFAULT 0");
-        countupdates.add("grace INTEGER DEFAULT 0");
-        destupdates.add("preset TEXT DEFAULT ''");
-        destupdates.add("bind TEXT DEFAULT ''");
-        destupdates.add("type INTEGER DEFAULT 0");
-        destupdates.add("direction TEXT DEFAULT ''");
-        destupdates.add("submarine INTEGER DEFAULT 0");
-        destupdates.add("slot INTEGER DEFAULT '-1'");
-        destupdates.add("icon TEXT DEFAULT ''");
-        destupdates.add("autonomous INTEGER DEFAULT '0'");
-        doorupdates.add("locked INTEGER DEFAULT 0");
-        gravityupdates.add("distance INTEGER DEFAULT 11");
-        gravityupdates.add("velocity REAL DEFAULT 0.5");
-        particleupdates.add("colour TEXT DEFAULT 'WHITE'");
-        particleupdates.add("block TEXT DEFAULT 'STONE'");
-        particleupdates.add("density INTEGER DEFAULT 16");
-        portalsupdates.add("abandoned INTEGER DEFAULT 0");
-        prefsupdates.add("announce_repeaters_on INTEGER DEFAULT 0");
-        prefsupdates.add("artron_level INTEGER DEFAULT 0");
-        prefsupdates.add("auto_on INTEGER DEFAULT 0");
-        prefsupdates.add("auto_type TEXT DEFAULT 'CLOSEST'");
-        prefsupdates.add("auto_default TEXT DEFAULT 'HOME'");
-        prefsupdates.add("auto_rescue_on INTEGER DEFAULT 0");
-        prefsupdates.add("auto_siege_on INTEGER DEFAULT 0");
-        prefsupdates.add("beacon_on INTEGER DEFAULT 1");
-        prefsupdates.add("build_on INTEGER DEFAULT 1");
-        prefsupdates.add("close_gui_on INTEGER DEFAULT 1");
-        prefsupdates.add("dnd_on INTEGER DEFAULT 0");
-        prefsupdates.add("dialogs_on INTEGER DEFAULT 0");
-        prefsupdates.add("dynamic_lamps_on INTEGER DEFAULT 0");
-        prefsupdates.add("eps_message TEXT DEFAULT ''");
-        prefsupdates.add("eps_on INTEGER DEFAULT 0");
-        prefsupdates.add("farm_on INTEGER DEFAULT 0");
-        prefsupdates.add("floor TEXT DEFAULT 'LIGHT_GRAY_WOOL'");
-        prefsupdates.add("flying_mode INTEGER DEFAULT 1");
-        prefsupdates.add("throttle INTEGER DEFAULT 4");
-        prefsupdates.add("hads_on INTEGER DEFAULT 1");
-        prefsupdates.add("hads_type TEXT DEFAULT 'DISPLACEMENT'");
-        prefsupdates.add("hum TEXT DEFAULT ''");
-        prefsupdates.add("key TEXT DEFAULT ''");
-        prefsupdates.add("language TEXT DEFAULT 'ENGLISH'");
-        prefsupdates.add("lights TEXT DEFAULT 'TENTH'");
-        prefsupdates.add("minecart_on INTEGER DEFAULT 0");
-        prefsupdates.add("open_display_door_on INTEGER DEFAULT 0");
-        prefsupdates.add("renderer_on INTEGER DEFAULT 1");
-        prefsupdates.add("siege_floor TEXT DEFAULT 'BLACK_TERRACOTTA'");
-        prefsupdates.add("siege_wall TEXT DEFAULT 'GRAY_TERRACOTTA'");
-        prefsupdates.add("sign_on INTEGER DEFAULT 1");
-        prefsupdates.add("submarine_on INTEGER DEFAULT 0");
-        prefsupdates.add("telepathy_on INTEGER DEFAULT 0");
-        prefsupdates.add("travelbar_on INTEGER DEFAULT 0");
-        prefsupdates.add("wall TEXT DEFAULT 'ORANGE_WOOL'");
-        prefsupdates.add("auto_powerup_on INTEGER DEFAULT 0");
-        prefsupdates.add("regenerations INTEGER DEFAULT 15");
-        prefsupdates.add("regen_block_on INTEGER DEFAULT 0");
-        tardisupdates.add("abandoned INTEGER DEFAULT 0");
-        tardisupdates.add("adapti_on INTEGER DEFAULT 0");
-        tardisupdates.add("artron_level INTEGER DEFAULT 0");
-        tardisupdates.add("beacon TEXT DEFAULT ''");
-        tardisupdates.add("bedrock INTEGER DEFAULT 0");
-        tardisupdates.add("chameleon_demat TEXT DEFAULT 'FACTORY'");
-        tardisupdates.add("chameleon_preset TEXT DEFAULT 'FACTORY'");
-        tardisupdates.add("creeper TEXT DEFAULT ''");
-        tardisupdates.add("eps TEXT DEFAULT ''");
-        tardisupdates.add("furnaces INTEGER DEFAULT 0");
-        tardisupdates.add("handbrake_on INTEGER DEFAULT 1");
-        tardisupdates.add("hidden INTEGER DEFAULT 0");
-        tardisupdates.add("iso_on INTEGER DEFAULT 0");
-        tardisupdates.add("last_known_name TEXT COLLATE NOCASE DEFAULT ''");
+        areaUpdates.add("y INTEGER");
+        areaUpdates.add("parking_distance INTEGER DEFAULT 2");
+        areaUpdates.add("invisibility TEXT DEFAULT 'ALLOW'");
+        areaUpdates.add("direction TEXT DEFAULT ''");
+        areaUpdates.add("grid INTEGER DEFAULT 1");
+        blockUpdates.add("police_box INTEGER DEFAULT 0");
+        chunksUpdates.add("uuid TEXT DEFAULT ''");
+        chunksUpdates.add("ticket INTEGER DEFAULT 0");
+        countUpdates.add("grace INTEGER DEFAULT 0");
+        destUpdates.add("preset TEXT DEFAULT ''");
+        destUpdates.add("bind TEXT DEFAULT ''");
+        destUpdates.add("type INTEGER DEFAULT 0");
+        destUpdates.add("direction TEXT DEFAULT ''");
+        destUpdates.add("submarine INTEGER DEFAULT 0");
+        destUpdates.add("slot INTEGER DEFAULT '-1'");
+        destUpdates.add("icon TEXT DEFAULT ''");
+        destUpdates.add("autonomous INTEGER DEFAULT '0'");
+        doorUpdates.add("locked INTEGER DEFAULT 0");
+        gravityUpdates.add("distance INTEGER DEFAULT 11");
+        gravityUpdates.add("velocity REAL DEFAULT 0.5");
+        particleUpdates.add("colour TEXT DEFAULT 'WHITE'");
+        particleUpdates.add("block TEXT DEFAULT 'STONE'");
+        particleUpdates.add("density INTEGER DEFAULT 16");
+        portalsUpdates.add("abandoned INTEGER DEFAULT 0");
+        prefsUpdates.add("announce_repeaters_on INTEGER DEFAULT 0");
+        prefsUpdates.add("artron_level INTEGER DEFAULT 0");
+        prefsUpdates.add("auto_on INTEGER DEFAULT 0");
+        prefsUpdates.add("auto_type TEXT DEFAULT 'CLOSEST'");
+        prefsUpdates.add("auto_default TEXT DEFAULT 'HOME'");
+        prefsUpdates.add("auto_rescue_on INTEGER DEFAULT 0");
+        prefsUpdates.add("auto_siege_on INTEGER DEFAULT 0");
+        prefsUpdates.add("beacon_on INTEGER DEFAULT 1");
+        prefsUpdates.add("build_on INTEGER DEFAULT 1");
+        prefsUpdates.add("close_gui_on INTEGER DEFAULT 1");
+        prefsUpdates.add("dnd_on INTEGER DEFAULT 0");
+        prefsUpdates.add("dialogs_on INTEGER DEFAULT 0");
+        prefsUpdates.add("dynamic_lamps_on INTEGER DEFAULT 0");
+        prefsUpdates.add("eps_message TEXT DEFAULT ''");
+        prefsUpdates.add("eps_on INTEGER DEFAULT 0");
+        prefsUpdates.add("farm_on INTEGER DEFAULT 0");
+        prefsUpdates.add("floor TEXT DEFAULT 'LIGHT_GRAY_WOOL'");
+        prefsUpdates.add("flying_mode INTEGER DEFAULT 1");
+        prefsUpdates.add("throttle INTEGER DEFAULT 4");
+        prefsUpdates.add("hads_on INTEGER DEFAULT 1");
+        prefsUpdates.add("hads_type TEXT DEFAULT 'DISPLACEMENT'");
+        prefsUpdates.add("hum TEXT DEFAULT ''");
+        prefsUpdates.add("key TEXT DEFAULT ''");
+        prefsUpdates.add("language TEXT DEFAULT 'ENGLISH'");
+        prefsUpdates.add("lights TEXT DEFAULT 'TENTH'");
+        prefsUpdates.add("minecart_on INTEGER DEFAULT 0");
+        prefsUpdates.add("open_display_door_on INTEGER DEFAULT 0");
+        prefsUpdates.add("renderer_on INTEGER DEFAULT 1");
+        prefsUpdates.add("siege_floor TEXT DEFAULT 'BLACK_TERRACOTTA'");
+        prefsUpdates.add("siege_wall TEXT DEFAULT 'GRAY_TERRACOTTA'");
+        prefsUpdates.add("sign_on INTEGER DEFAULT 1");
+        prefsUpdates.add("submarine_on INTEGER DEFAULT 0");
+        prefsUpdates.add("telepathy_on INTEGER DEFAULT 0");
+        prefsUpdates.add("travelbar_on INTEGER DEFAULT 0");
+        prefsUpdates.add("wall TEXT DEFAULT 'ORANGE_WOOL'");
+        prefsUpdates.add("auto_powerup_on INTEGER DEFAULT 0");
+        prefsUpdates.add("regenerations INTEGER DEFAULT 15");
+        prefsUpdates.add("regen_block_on INTEGER DEFAULT 0");
+        tardisUpdates.add("abandoned INTEGER DEFAULT 0");
+        tardisUpdates.add("adapti_on INTEGER DEFAULT 0");
+        tardisUpdates.add("artron_level INTEGER DEFAULT 0");
+        tardisUpdates.add("beacon TEXT DEFAULT ''");
+        tardisUpdates.add("bedrock INTEGER DEFAULT 0");
+        tardisUpdates.add("chameleon_demat TEXT DEFAULT 'FACTORY'");
+        tardisUpdates.add("chameleon_preset TEXT DEFAULT 'FACTORY'");
+        tardisUpdates.add("creeper TEXT DEFAULT ''");
+        tardisUpdates.add("eps TEXT DEFAULT ''");
+        tardisUpdates.add("furnaces INTEGER DEFAULT 0");
+        tardisUpdates.add("handbrake_on INTEGER DEFAULT 1");
+        tardisUpdates.add("hidden INTEGER DEFAULT 0");
+        tardisUpdates.add("iso_on INTEGER DEFAULT 0");
+        tardisUpdates.add("last_known_name TEXT COLLATE NOCASE DEFAULT ''");
         long now = System.currentTimeMillis();
-        tardisupdates.add("lastuse INTEGER DEFAULT " + now);
-        tardisupdates.add("lights_on INTEGER DEFAULT 1");
-        tardisupdates.add("monsters INTEGER DEFAULT 0");
-        tardisupdates.add("powered_on INTEGER DEFAULT 0");
-        tardisupdates.add("rail TEXT DEFAULT ''");
-        tardisupdates.add("recharging INTEGER DEFAULT 0");
-        tardisupdates.add("renderer TEXT DEFAULT ''");
-        tardisupdates.add("rotor TEXT DEFAULT ''");
-        tardisupdates.add("siege_on INTEGER DEFAULT 0");
-        tardisupdates.add("tardis_init INTEGER DEFAULT 0");
-        tardisupdates.add("tips INTEGER DEFAULT '-1'");
-        tardisupdates.add("zero TEXT DEFAULT ''");
-        inventoryupdates.add("attributes TEXT DEFAULT ''");
-        inventoryupdates.add("armour_attributes TEXT DEFAULT ''");
-        chameleonupdates.add("line1 TEXT DEFAULT ''");
-        chameleonupdates.add("line2 TEXT DEFAULT ''");
-        chameleonupdates.add("line3 TEXT DEFAULT ''");
-        chameleonupdates.add("line4 TEXT DEFAULT ''");
-        chameleonupdates.add("active INTEGER DEFAULT 0");
-        farmingupdates.add("allay TEXT DEFAULT ''");
-        farmingupdates.add("apiary TEXT DEFAULT ''");
-        farmingupdates.add("bamboo TEXT DEFAULT ''");
-        farmingupdates.add("geode TEXT DEFAULT ''");
-        farmingupdates.add("happy TEXT DEFAULT ''");
-        farmingupdates.add("lava TEXT DEFAULT ''");
-        farmingupdates.add("mangrove TEXT DEFAULT ''");
-        farmingupdates.add("iistubil TEXT DEFAULT ''");
-        farmingupdates.add("pen TEXT DEFAULT ''");
-        farmingupdates.add("nautilus TEXT DEFAULT ''");
-        farmingupdates.add("sulphur TEXT DEFAULT ''");
-        sonicupdates.add("arrow INTEGER DEFAULT 0");
-        sonicupdates.add("knockback INTEGER DEFAULT 0");
-        sonicupdates.add("brush INTEGER DEFAULT 0");
-        sonicupdates.add("conversion INTEGER DEFAULT 0");
-        sonicupdates.add("charm INTEGER DEFAULT 0");
-        sonicupdates.add("model INTEGER DEFAULT 111");
-        sonicupdates.add("sonic_uuid TEXT DEFAULT ''");
-        sonicupdates.add("last_scanned TEXT DEFAULT ''");
-        sonicupdates.add("scan_type INTEGER DEFAULT 0");
-        flightupdates.add("stand TEXT DEFAULT ''");
-        flightupdates.add("display TEXT DEFAULT ''");
-        systemupdates.add("monitor INTEGER DEFAULT 0");
-        systemupdates.add("telepathic INTEGER DEFAULT 0");
-        systemupdates.add("feature INTEGER DEFAULT 0");
-        systemupdates.add("throttle INTEGER DEFAULT 0");
-        systemupdates.add("faster INTEGER DEFAULT 0");
-        systemupdates.add("rapid INTEGER DEFAULT 0");
-        systemupdates.add("warp INTEGER DEFAULT 0");
-        systemupdates.add("flight INTEGER DEFAULT 0");
-        lampsupdates.add("material_on TEXT DEFAULT ''");
-        lampsupdates.add("material_off TEXT DEFAULT ''");
-        lampsupdates.add("percentage REAL DEFAULT 1.0");
-        farmingprefsupdates.add("happy INTEGER DEFAULT 1");
-        farmingprefsupdates.add("nautilus INTEGER DEFAULT 1");
-        farmingprefsupdates.add("sulphur INTEGER DEFAULT 1");
+        tardisUpdates.add("lastuse INTEGER DEFAULT " + now);
+        tardisUpdates.add("lights_on INTEGER DEFAULT 1");
+        tardisUpdates.add("monsters INTEGER DEFAULT 0");
+        tardisUpdates.add("powered_on INTEGER DEFAULT 0");
+        tardisUpdates.add("rail TEXT DEFAULT ''");
+        tardisUpdates.add("recharging INTEGER DEFAULT 0");
+        tardisUpdates.add("renderer TEXT DEFAULT ''");
+        tardisUpdates.add("rotor TEXT DEFAULT ''");
+        tardisUpdates.add("siege_on INTEGER DEFAULT 0");
+        tardisUpdates.add("tardis_init INTEGER DEFAULT 0");
+        tardisUpdates.add("tips INTEGER DEFAULT '-1'");
+        tardisUpdates.add("zero TEXT DEFAULT ''");
+        inventoryUpdates.add("attributes TEXT DEFAULT ''");
+        inventoryUpdates.add("armour_attributes TEXT DEFAULT ''");
+        chameleonUpdates.add("line1 TEXT DEFAULT ''");
+        chameleonUpdates.add("line2 TEXT DEFAULT ''");
+        chameleonUpdates.add("line3 TEXT DEFAULT ''");
+        chameleonUpdates.add("line4 TEXT DEFAULT ''");
+        chameleonUpdates.add("active INTEGER DEFAULT 0");
+        farmingUpdates.add("allay TEXT DEFAULT ''");
+        farmingUpdates.add("apiary TEXT DEFAULT ''");
+        farmingUpdates.add("bamboo TEXT DEFAULT ''");
+        farmingUpdates.add("geode TEXT DEFAULT ''");
+        farmingUpdates.add("happy TEXT DEFAULT ''");
+        farmingUpdates.add("lava TEXT DEFAULT ''");
+        farmingUpdates.add("mangrove TEXT DEFAULT ''");
+        farmingUpdates.add("iistubil TEXT DEFAULT ''");
+        farmingUpdates.add("pen TEXT DEFAULT ''");
+        farmingUpdates.add("nautilus TEXT DEFAULT ''");
+        farmingUpdates.add("sulphur TEXT DEFAULT ''");
+        sonicUpdates.add("arrow INTEGER DEFAULT 0");
+        sonicUpdates.add("knockback INTEGER DEFAULT 0");
+        sonicUpdates.add("brush INTEGER DEFAULT 0");
+        sonicUpdates.add("conversion INTEGER DEFAULT 0");
+        sonicUpdates.add("charm INTEGER DEFAULT 0");
+        sonicUpdates.add("model INTEGER DEFAULT 111");
+        sonicUpdates.add("sonic_uuid TEXT DEFAULT ''");
+        sonicUpdates.add("last_scanned TEXT DEFAULT ''");
+        sonicUpdates.add("scan_type INTEGER DEFAULT 0");
+        flightUpdates.add("stand TEXT DEFAULT ''");
+        flightUpdates.add("display TEXT DEFAULT ''");
+        systemUpdates.add("monitor INTEGER DEFAULT 0");
+        systemUpdates.add("telepathic INTEGER DEFAULT 0");
+        systemUpdates.add("feature INTEGER DEFAULT 0");
+        systemUpdates.add("throttle INTEGER DEFAULT 0");
+        systemUpdates.add("faster INTEGER DEFAULT 0");
+        systemUpdates.add("rapid INTEGER DEFAULT 0");
+        systemUpdates.add("warp INTEGER DEFAULT 0");
+        systemUpdates.add("flight INTEGER DEFAULT 0");
+        lampsUpdates.add("material_on TEXT DEFAULT ''");
+        lampsUpdates.add("material_off TEXT DEFAULT ''");
+        lampsUpdates.add("percentage REAL DEFAULT 1.0");
+        farmingPrefsUpdates.add("happy INTEGER DEFAULT 1");
+        farmingPrefsUpdates.add("nautilus INTEGER DEFAULT 1");
+        farmingPrefsUpdates.add("sulphur INTEGER DEFAULT 1");
     }
 
     /**
@@ -211,7 +211,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(u_alter);
                 }
             }
-            for (String a : areaupdates) {
+            for (String a : areaUpdates) {
                 String[] asplit = a.split(" ");
                 String acheck = asplit[0] + " " + asplit[1].substring(0, 3);
                 String a_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "areas' AND sql LIKE '%" + acheck + "%'";
@@ -222,7 +222,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(a_alter);
                 }
             }
-            for (String b : blockupdates) {
+            for (String b : blockUpdates) {
                 String[] bsplit = b.split(" ");
                 String b_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "blocks' AND sql LIKE '%" + bsplit[0] + "%'";
                 ResultSet rsb = statement.executeQuery(b_query);
@@ -232,7 +232,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(b_alter);
                 }
             }
-            for (String c : chunksupdates) {
+            for (String c : chunksUpdates) {
                 String[] csplit = c.split(" ");
                 String c_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "chunks' AND sql LIKE '%" + csplit[0] + "%'";
                 ResultSet rsc = statement.executeQuery(c_query);
@@ -242,7 +242,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(c_alter);
                 }
             }
-            for (String c : countupdates) {
+            for (String c : countUpdates) {
                 String[] csplit = c.split(" ");
                 String c_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "t_count' AND sql LIKE '%" + csplit[0] + "%'";
                 ResultSet rsc = statement.executeQuery(c_query);
@@ -252,7 +252,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(c_alter);
                 }
             }
-            for (String d : destupdates) {
+            for (String d : destUpdates) {
                 String[] dsplit = d.split(" ");
                 String d_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "destinations' AND sql LIKE '%" + dsplit[0] + "%'";
                 ResultSet rsd = statement.executeQuery(d_query);
@@ -262,7 +262,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(d_alter);
                 }
             }
-            for (String o : doorupdates) {
+            for (String o : doorUpdates) {
                 String[] osplit = o.split(" ");
                 String o_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "doors' AND sql LIKE '%" + osplit[0] + "%'";
                 ResultSet rso = statement.executeQuery(o_query);
@@ -272,7 +272,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(o_alter);
                 }
             }
-            for (String g : gravityupdates) {
+            for (String g : gravityUpdates) {
                 String[] gsplit = g.split(" ");
                 String g_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "gravity_well' AND sql LIKE '%" + gsplit[0] + "%'";
                 ResultSet rsg = statement.executeQuery(g_query);
@@ -282,7 +282,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(g_alter);
                 }
             }
-            for (String o : portalsupdates) {
+            for (String o : portalsUpdates) {
                 String[] osplit = o.split(" ");
                 String ocheck = osplit[0] + " " + osplit[1].substring(0, 3);
                 String o_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "portals' AND sql LIKE '%" + ocheck + "%'";
@@ -293,7 +293,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(o_alter);
                 }
             }
-            for (String p : prefsupdates) {
+            for (String p : prefsUpdates) {
                 String[] psplit = p.split(" ");
                 String pcheck = psplit[0] + " " + psplit[1].substring(0, 3);
                 String p_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "player_prefs' AND sql LIKE '%" + pcheck + "%'";
@@ -304,7 +304,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(p_alter);
                 }
             }
-            for (String p : particleupdates) {
+            for (String p : particleUpdates) {
                 String[] psplit = p.split(" ");
                 String pcheck = psplit[0] + " " + psplit[1].substring(0, 3);
                 String p_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "particle_prefs' AND sql LIKE '%" + pcheck + "%'";
@@ -315,7 +315,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(p_alter);
                 }
             }
-            for (String t : tardisupdates) {
+            for (String t : tardisUpdates) {
                 String[] tsplit = t.split(" ");
                 String t_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "tardis' AND sql LIKE '%" + tsplit[0] + "%'";
                 ResultSet rst = statement.executeQuery(t_query);
@@ -325,7 +325,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(t_alter);
                 }
             }
-            for (String v : inventoryupdates) {
+            for (String v : inventoryUpdates) {
                 String[] vsplit = v.split(" ");
                 String v_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "inventories' AND sql LIKE '%" + vsplit[0] + "%'";
                 ResultSet rsv = statement.executeQuery(v_query);
@@ -335,7 +335,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(v_alter);
                 }
             }
-            for (String h : chameleonupdates) {
+            for (String h : chameleonUpdates) {
                 String[] hsplit = h.split(" ");
                 String h_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "chameleon' AND sql LIKE '%" + hsplit[0] + "%'";
                 ResultSet rsh = statement.executeQuery(h_query);
@@ -345,7 +345,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(h_alter);
                 }
             }
-            for (String f : farmingupdates) {
+            for (String f : farmingUpdates) {
                 String[] fsplit = f.split(" ");
                 String f_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "farming' AND sql LIKE '%" + fsplit[0] + "%'";
                 ResultSet rsf = statement.executeQuery(f_query);
@@ -355,7 +355,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(f_alter);
                 }
             }
-            for (String s : sonicupdates) {
+            for (String s : sonicUpdates) {
                 String[] ssplit = s.split(" ");
                 String s_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "sonic' AND sql LIKE '%" + ssplit[0] + "%'";
                 ResultSet rss = statement.executeQuery(s_query);
@@ -365,7 +365,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(s_alter);
                 }
             }
-            for (String f : flightupdates) {
+            for (String f : flightUpdates) {
                 String[] fsplit = f.split(" ");
                 String f_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "flight' AND sql LIKE '%" + fsplit[0] + "%'";
                 ResultSet rsf = statement.executeQuery(f_query);
@@ -375,7 +375,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(f_alter);
                 }
             }
-            for (String sys : systemupdates) {
+            for (String sys : systemUpdates) {
                 String[] ssplit = sys.split(" ");
                 String sys_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "system_upgrades' AND sql LIKE '%" + ssplit[0] + "%'";
                 ResultSet rssys = statement.executeQuery(sys_query);
@@ -385,7 +385,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(sys_alter);
                 }
             }
-            for (String l : lampsupdates) {
+            for (String l : lampsUpdates) {
                 String[] lsplit = l.split(" ");
                 String s_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "lamps' AND sql LIKE '%" + lsplit[0] + "%'";
                 ResultSet rsl = statement.executeQuery(s_query);
@@ -395,7 +395,7 @@ class TARDISSQLiteDatabaseUpdater {
                     statement.executeUpdate(l_alter);
                 }
             }
-            for (String fp : farmingprefsupdates) {
+            for (String fp : farmingPrefsUpdates) {
                 String[] fpsplit = fp.split(" ");
                 String fp_query = "SELECT sql FROM sqlite_master WHERE tbl_name = '" + prefix + "farming_prefs' AND sql LIKE '%" + fpsplit[0] + "%'";
                 ResultSet rsfp = statement.executeQuery(fp_query);

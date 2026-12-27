@@ -18,68 +18,27 @@ package me.eccentric_nz.TARDIS.database;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
-/**
- * @author eccentric_nz
- */
-class TARDISSQLCondenserUpdate implements Runnable {
+class TARDISSQLCondenserUpdate extends DatabaseTask {
 
-    private final TARDIS plugin;
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
     private final int amount;
     private final HashMap<String, Object> where;
-    private final String prefix;
 
-    /**
-     * Removes condenser block counts from an SQLite database table. This method builds an SQL query string from the
-     * parameters supplied and then executes the query.
-     *
-     * @param plugin an instance of the main plugin class
-     * @param amount the amount of blocks to remove
-     * @param where  a HashMap&lt;String, Object&gt; of table fields and values to select the records to alter.
-     */
     TARDISSQLCondenserUpdate(TARDIS plugin, int amount, HashMap<String, Object> where) {
-        this.plugin = plugin;
+        super(plugin);
         this.amount = amount;
         this.where = where;
-        prefix = this.plugin.getPrefix();
     }
 
     @Override
-    public void run() {
-        Statement statement = null;
-        String wheres;
-        StringBuilder sbw = new StringBuilder();
-        where.forEach((key, value) -> {
-            sbw.append(key).append(" = ");
-            if (value instanceof String) {
-                sbw.append("'").append(value).append("' AND ");
-            } else {
-                sbw.append(value).append(" AND ");
-            }
-        });
-        where.clear();
-        wheres = sbw.substring(0, sbw.length() - 5);
-        String query = "UPDATE " + prefix + "condenser SET block_count = block_count - " + amount + " WHERE " + wheres;
-        try {
-            service.testConnection(connection);
-            statement = connection.createStatement();
-            statement.executeUpdate(query);
-        } catch (SQLException e) {
-            plugin.debug("Block count update error for condenser! " + e.getMessage());
-        } finally {
-            try {
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing condenser table! " + e.getMessage());
-            }
-        }
+    protected void execute() throws SQLException {
+        List<Object> values = new ArrayList<>();
+        values.add(amount);
+        values.addAll(where.values());
+        update("UPDATE " + prefix + "condenser SET block_count = block_count - ? WHERE " + Sql.conditions(where), values.toArray());
     }
 }

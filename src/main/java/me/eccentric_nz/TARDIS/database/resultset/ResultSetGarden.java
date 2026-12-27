@@ -17,20 +17,14 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class ResultSetGarden {
+public class ResultSetGarden extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final Location location;
     private int garden_id;
     private int tardis_id;
@@ -48,9 +42,8 @@ public class ResultSetGarden {
      * @param location the location to check.
      */
     public ResultSetGarden(TARDIS plugin, Location location) {
-        this.plugin = plugin;
+        super(plugin);
         this.location = location;
-        prefix = this.plugin.getPrefix();
     }
 
     /**
@@ -60,44 +53,30 @@ public class ResultSetGarden {
      * @return true or false depending on whether any data matches the query
      */
     public boolean resultSet() {
-        PreparedStatement statement = null;
-        ResultSet rs = null;
         String query = "SELECT * FROM " + prefix + "gardens WHERE ? BETWEEN minx AND maxx AND y = ? AND ? BETWEEN minz AND maxz";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
+        try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, location.getBlockX());
             statement.setInt(2, location.getBlockY());
             statement.setInt(3, location.getBlockZ());
-            rs = statement.executeQuery();
-            if (rs.isBeforeFirst()) {
-                while (rs.next()) {
-                    garden_id = rs.getInt("garden_id");
-                    tardis_id = rs.getInt("tardis_id");
-                    world = rs.getString("world");
-                    minX = rs.getInt("minx");
-                    maxX = rs.getInt("maxx");
-                    minY = rs.getInt("y");
-                    minZ = rs.getInt("minz");
-                    maxZ = rs.getInt("maxz");
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.isBeforeFirst()) {
+                    while (rs.next()) {
+                        garden_id = rs.getInt("garden_id");
+                        tardis_id = rs.getInt("tardis_id");
+                        world = rs.getString("world");
+                        minX = rs.getInt("minx");
+                        maxX = rs.getInt("maxx");
+                        minY = rs.getInt("y");
+                        minZ = rs.getInt("minz");
+                        maxZ = rs.getInt("maxz");
+                    }
+                } else {
+                    return false;
                 }
-            } else {
-                return false;
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for gardens table! " + e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing gardens table! " + e.getMessage());
-            }
         }
         return true;
     }

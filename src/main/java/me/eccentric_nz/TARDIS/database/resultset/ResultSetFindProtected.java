@@ -17,12 +17,10 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import me.eccentric_nz.TARDIS.database.data.ProtectedBlock;
 import me.eccentric_nz.TARDIS.utility.TARDISNumberParsers;
 import org.bukkit.Location;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -36,12 +34,8 @@ import java.util.List;
  *
  * @author eccentric_nz
  */
-public class ResultSetFindProtected {
+public class ResultSetFindProtected extends AbstractResultSet {
 
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
     private final List<ProtectedBlock> data = new ArrayList<>();
 
     /**
@@ -51,8 +45,7 @@ public class ResultSetFindProtected {
      * @param plugin an instance of the main class.
      */
     public ResultSetFindProtected(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     /**
@@ -65,42 +58,28 @@ public class ResultSetFindProtected {
         int minX = location.getBlockX() - range;
         int maxZ = location.getBlockZ() + range;
         int minZ = location.getBlockZ() - range;
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        String query = "SELECT b_id, location FROM " + prefix + "blocks WHERE location LIKE 'Location{world=CraftWorld{key="
-                + location.getWorld().getKey().asString() + "%'";
-        try {
-            service.testConnection(connection);
-            statement = connection.prepareStatement(query);
-            rs = statement.executeQuery();
-            while (rs.next()) {
-                // break down location
-                // Location{world=CraftWorld{key=minecraft:jin},x=-304.0,y=63.0,z=-378.0,pitch=0.0,yaw=0.0}
-                String loc = rs.getString("location");
-                String[] bukkit = loc.split(",");
-                String[] xPart = bukkit[1].split("=");
-                String[] yPart = bukkit[2].split("=");
-                String[] zPart = bukkit[3].split("=");
-                int x = (int) TARDISNumberParsers.parseFloat(xPart[1]);
-                int y = (int) TARDISNumberParsers.parseFloat(yPart[1]);
-                int z = (int) TARDISNumberParsers.parseFloat(zPart[1]);
-                if (x < maxX && x > minX && z < maxZ && z > minZ) {
-                    data.add(new ProtectedBlock(loc, x, y, z, rs.getInt("b_id")));
+        String query = "SELECT b_id, location FROM " + prefix + "blocks WHERE location LIKE ?";
+        try (PreparedStatement statement = prepare(query)) {
+            statement.setString(1, "Location{world=CraftWorld{key=" + location.getWorld().getKey().asString() + "%");
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    // break down location
+                    // Location{world=CraftWorld{key=minecraft:jin},x=-304.0,y=63.0,z=-378.0,pitch=0.0,yaw=0.0}
+                    String loc = rs.getString("location");
+                    String[] bukkit = loc.split(",");
+                    String[] xPart = bukkit[1].split("=");
+                    String[] yPart = bukkit[2].split("=");
+                    String[] zPart = bukkit[3].split("=");
+                    int x = (int) TARDISNumberParsers.parseFloat(xPart[1]);
+                    int y = (int) TARDISNumberParsers.parseFloat(yPart[1]);
+                    int z = (int) TARDISNumberParsers.parseFloat(zPart[1]);
+                    if (x < maxX && x > minX && z < maxZ && z > minZ) {
+                        data.add(new ProtectedBlock(loc, x, y, z, rs.getInt("b_id")));
+                    }
                 }
             }
         } catch (SQLException e) {
             plugin.debug("ResultSet error for find protected! " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing find protected! " + e.getMessage());
-            }
         }
         return data;
     }

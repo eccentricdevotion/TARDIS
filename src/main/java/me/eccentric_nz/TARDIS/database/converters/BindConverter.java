@@ -17,89 +17,46 @@
 package me.eccentric_nz.TARDIS.database.converters;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
-import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.Locale;
 
-public class BindConverter {
-
-    private final TARDISDatabaseConnection service = TARDISDatabaseConnection.getINSTANCE();
-    private final Connection connection = service.getConnection();
-    private final TARDIS plugin;
-    private final String prefix;
+public class BindConverter extends AbstractConverter {
 
     public BindConverter(TARDIS plugin) {
-        this.plugin = plugin;
-        prefix = this.plugin.getPrefix();
+        super(plugin);
     }
 
     public void update() {
-        Statement statement = null;
-        PreparedStatement ps = null;
-        int i = 0;
-        try {
-            service.testConnection(connection);
-            connection.setAutoCommit(false);
-            statement = connection.createStatement();
-            // transfer bound locations to `bind` table
-            String destinationQuery = "SELECT tardis_id, type, bind, dest_name, preset FROM " + prefix + "destinations WHERE bind != ''";
-            String bindInsert = "INSERT INTO " + prefix + "bind (tardis_id, type, location, name) VALUES (?, ?, ?, ?)";
-            ps = connection.prepareStatement(bindInsert);
-            connection.setAutoCommit(false);
-            // get destination records
-            ResultSet rsd = statement.executeQuery(destinationQuery);
-            if (rsd.isBeforeFirst()) {
-                while (rsd.next()) {
-                    if (rsd.getInt("type") == 6) {
-                        // transmat record
-                        ps.setInt(1, rsd.getInt("tardis_id"));
-                        ps.setInt(2, 6);
-                        ps.setString(3, rsd.getString("bind"));
-                        ps.setString(4, rsd.getString("preset"));
-                        ps.addBatch();
-                        i++;
-                    }
-                    if (rsd.getInt("type") == 5) {
-                        // chameleon
-                        ps.setInt(1, rsd.getInt("tardis_id"));
-                        ps.setInt(2, 5);
-                        ps.setString(3, rsd.getString("bind"));
-                        ps.setString(4, rsd.getString("preset").toUpperCase(Locale.ROOT));
-                        ps.addBatch();
-                        i++;
-                    } else {
-                        // everything else
-                        ps.setInt(1, rsd.getInt("tardis_id"));
-                        ps.setInt(2, rsd.getInt("type"));
-                        ps.setString(3, rsd.getString("bind"));
-                        ps.setString(4, rsd.getString("dest_name"));
-                        ps.addBatch();
-                        i++;
-                    }
+        Integer count = transaction("old bind records", (connection) -> {
+            int i = 0;
+            String select = "SELECT tardis_id, type, bind, dest_name, preset FROM " + prefix + "destinations WHERE bind != ''";
+            String insert = "INSERT INTO " + prefix + "bind (tardis_id, type, location, name) VALUES (?, ?, ?, ?)";
+            try (Statement statement = connection.createStatement();
+                 PreparedStatement ps = connection.prepareStatement(insert);
+                 ResultSet rs = statement.executeQuery(select)) {
+                while (rs.next()) {
+                    int type = rs.getInt("type");
+                    String name = switch (type) {
+                        case 6 -> rs.getString("preset"); // transmat
+                        case 5 -> rs.getString("preset").toUpperCase(Locale.ROOT); // chameleon
+                        default -> rs.getString("dest_name");
+                    };
+                    ps.setInt(1, rs.getInt("tardis_id"));
+                    ps.setInt(2, type);
+                    ps.setString(3, rs.getString("bind"));
+                    ps.setString(4, name);
+                    ps.addBatch();
+                    i++;
                 }
-                if (i > 0) {
-                    ps.executeBatch();
-                    connection.commit();
-                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Converted " + i + " old bind records");
-                }
+                ps.executeBatch();
             }
-        } catch (SQLException e) {
-            plugin.debug("Conversion error for destinations/bind tables (converting old bind records)! " + e.getMessage());
-        } finally {
-            try {
-                if (ps != null) {
-                    ps.close();
-                }
-                if (statement != null) {
-                    statement.close();
-                }
-                // reset auto commit
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                plugin.debug("Error closing destinations/bind tables (converting old bind records)! " + e.getMessage());
-            }
+            return i;
+        });
+        if (count != null && count > 0) {
+            message("Converted " + count + " old bind records");
         }
     }
 }
