@@ -126,7 +126,7 @@ dependencies {
     compileOnly("me.libraryaddict.disguises:libsdisguises:26.8.13") {
         isTransitive = false
     }
-    compileOnly("net.essentialsx:EssentialsX:2.22.1-SNAPSHOT") {
+    compileOnly("net.essentialsx:EssentialsX:2.22.2-SNAPSHOT") {
         isTransitive = false
     }
     compileOnly("me.clip:placeholderapi:2.12.3") {
