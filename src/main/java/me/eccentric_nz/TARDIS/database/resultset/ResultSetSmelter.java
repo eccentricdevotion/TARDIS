@@ -108,7 +108,7 @@ public class ResultSetSmelter extends AbstractResultSet {
         Location l = TARDISStaticLocationGetters.getLocationFromBukkitString(location);
         int offset = l.getBlockY() - 68;
         List<Chest> chests = new ArrayList<>();
-        List<Vector> vectors = (fuel) ? Smelter.getFuelVectors() : Smelter.getOreVectors();
+        List<Vector> vectors = new ArrayList<>((fuel) ? Smelter.getFuelVectors() : Smelter.getOreVectors());
         vectors.forEach((v) -> {
             if (offset > 0) {
                 v.setY(4.0d - offset);
