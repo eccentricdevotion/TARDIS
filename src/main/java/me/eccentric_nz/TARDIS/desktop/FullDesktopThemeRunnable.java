@@ -239,7 +239,9 @@ public class FullDesktopThemeRunnable extends ThemeBuildRunnable {
         ConsoleRecords.fillSlots(grid, nextSize, schematic.getSeedMaterial().toString());
         HashMap<String, Object> seta = new HashMap<>();
         seta.put("json", new Gson().toJson(grid));
-        plugin.getQueryFactory().doUpdate("ars", seta, where);
+        HashMap<String, Object> wheres = new HashMap<>();
+        wheres.put("tardis_id", dbID);
+        plugin.getQueryFactory().doUpdate("ars", seta, wheres);
     }
 
     private void jettison() {
