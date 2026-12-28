@@ -21,9 +21,7 @@ import me.eccentric_nz.TARDIS.database.data.Current;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetCurrentFromId;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
-import me.eccentric_nz.TARDIS.doors.DoorUtility;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
-import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -115,10 +113,7 @@ public class OuterMinecraftDoorCloser {
                 portal.add(0.0d, 1.0d, 0.0d);
             }
             // remove exterior portal
-            TARDISTeleportLocation removed = plugin.getTrackerKeeper().getPortals().remove(portal);
-            if (removed == null) {
-                DoorUtility.debugPortal(portal.toString());
-            }
+            plugin.getTrackerKeeper().getPortals().remove(portal);
             // remove movers
             if (!plugin.getConfig().getBoolean("preferences.open_door_policy")) {
                 if (tardis.getCompanions().equalsIgnoreCase("everyone")) {

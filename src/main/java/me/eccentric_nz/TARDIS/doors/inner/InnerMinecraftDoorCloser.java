@@ -19,8 +19,6 @@ package me.eccentric_nz.TARDIS.doors.inner;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
-import me.eccentric_nz.TARDIS.doors.DoorUtility;
-import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import org.bukkit.Bukkit;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
@@ -52,10 +50,7 @@ public class InnerMinecraftDoorCloser {
         if (rs.resultSet()) {
             Tardis tardis = rs.getTardis();
             // remove portal
-            TARDISTeleportLocation removed = plugin.getTrackerKeeper().getPortals().remove(block.getLocation());
-            if (removed == null) {
-                DoorUtility.debugPortal(block.getLocation().toString());
-            }
+            plugin.getTrackerKeeper().getPortals().remove(block.getLocation());
             // remove movers
             if (!plugin.getConfig().getBoolean("preferences.open_door_policy")) {
                 if (tardis.getCompanions().equalsIgnoreCase("everyone")) {

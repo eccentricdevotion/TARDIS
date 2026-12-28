@@ -19,7 +19,6 @@ package me.eccentric_nz.TARDIS.doors;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
-import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import me.eccentric_nz.TARDIS.utility.TARDISSounds;
 import org.bukkit.Location;
@@ -30,8 +29,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
-
-import java.util.Map;
 
 public class DoorUtility {
 
@@ -82,23 +79,6 @@ public class DoorUtility {
         }
         double y = (-yaw * 180 / Math.PI);
         return (float) Math.round(y / 90) * 90;
-    }
-
-    public static void debugPortal(String block) {
-        TARDIS.plugin.debug("Failed to remove portal entry!");
-        TARDIS.plugin.debug(block);
-        TARDIS.plugin.debug("Current stored locations:");
-        // get open portals
-        for (Map.Entry<Location, TARDISTeleportLocation> map : TARDIS.plugin.getTrackerKeeper().getPortals().entrySet()) {
-            // only portals in police box worlds
-            if (map.getKey().getWorld().getKey().getKey().contains("tardis")) {
-                continue;
-            }
-            if (map.getValue().isAbandoned()) {
-                continue;
-            }
-            TARDIS.plugin.debug(map.getKey().toString());
-        }
     }
 
     public static void playDoorSound(Player player, boolean open, Location location, boolean minecart) {

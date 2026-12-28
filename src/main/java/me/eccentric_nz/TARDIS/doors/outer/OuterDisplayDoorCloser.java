@@ -25,8 +25,6 @@ import me.eccentric_nz.TARDIS.custommodels.keys.ChameleonVariant;
 import me.eccentric_nz.TARDIS.custommodels.keys.ColouredVariant;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
-import me.eccentric_nz.TARDIS.doors.DoorUtility;
-import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import me.eccentric_nz.TARDIS.utility.TARDISSounds;
 import org.bukkit.Bukkit;
@@ -112,10 +110,7 @@ public class OuterDisplayDoorCloser {
         if (rs.resultSet()) {
             Tardis tardis = rs.getTardis();
             // remove portal
-            TARDISTeleportLocation removed = plugin.getTrackerKeeper().getPortals().remove(portal);
-            if (removed == null) {
-                DoorUtility.debugPortal(portal.toString());
-            }
+            plugin.getTrackerKeeper().getPortals().remove(portal);
             // remove movers
             if (!plugin.getConfig().getBoolean("preferences.open_door_policy")) {
                 if (tardis.getCompanions().equalsIgnoreCase("everyone")) {
