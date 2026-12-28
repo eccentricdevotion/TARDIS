@@ -81,10 +81,10 @@ public class TARDISChatListener implements Listener {
         } else if (chat.equals("tardis call accept")) {
             // process come_here request
             event.setCancelled(true);
-            if (plugin.getTrackerKeeper().getComehereRequests().containsKey(chatter)) {
-                ComehereRequest request = plugin.getTrackerKeeper().getComehereRequests().get(chatter);
+            if (plugin.getTrackerKeeper().getComeHereRequests().containsKey(chatter)) {
+                ComehereRequest request = plugin.getTrackerKeeper().getComeHereRequests().get(chatter);
                 new ComehereAction(plugin).doTravel(request);
-                plugin.getTrackerKeeper().getComehereRequests().remove(chatter);
+                plugin.getTrackerKeeper().getComeHereRequests().remove(chatter);
             } else {
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "REQUEST_TIMEOUT");
             }

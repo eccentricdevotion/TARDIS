@@ -21,11 +21,16 @@ import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 
+/**
+ * Called by bootstrapper: me.eccentric_nz.TARDIS.Bootstrap in paper-plugin.yml.
+ */
 public class Bootstrap implements PluginBootstrap {
 
     @Override
@@ -34,10 +39,13 @@ public class Bootstrap implements PluginBootstrap {
                 event -> {
                     try {
                         // retrieve the URI of the datapack folder.
-                        URI uri = this.getClass().getResource("/datapack").toURI();
-                        // discover the pack. The ID is set to "provided", which indicates to
-                        // a server owner that your plugin includes this data pack.
-                        event.registrar().discoverPack(uri, "provided");
+                        URL datapack = this.getClass().getResource("/datapack");
+                        if (datapack != null) {
+                            URI uri = datapack.toURI();
+                            // discover the pack. The ID is set to "provided", which indicates to
+                            // a server owner that your plugin includes this data pack.
+                            event.registrar().discoverPack(uri, "provided");
+                        }
                     } catch (URISyntaxException | IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -46,7 +54,7 @@ public class Bootstrap implements PluginBootstrap {
     }
 
     @Override
-    public JavaPlugin createPlugin(PluginProviderContext context) {
+    public @NotNull JavaPlugin createPlugin(@NotNull PluginProviderContext context) {
         return new TARDIS();
     }
 }

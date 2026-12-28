@@ -26,7 +26,6 @@ import me.eccentric_nz.TARDIS.enumeration.Bind;
 import me.eccentric_nz.TARDIS.enumeration.Updateable;
 import me.eccentric_nz.TARDIS.flight.FlightReturnData;
 import me.eccentric_nz.TARDIS.flight.RegulatorRunnable;
-import me.eccentric_nz.TARDIS.info.TISCategory;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import me.eccentric_nz.TARDIS.rooms.RoomData;
 import me.eccentric_nz.TARDIS.rooms.RoomSeedData;
@@ -70,14 +69,13 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, Block> lazarus = new HashMap<>();
     private final HashMap<UUID, String> disguises = new HashMap<>();
     private final HashMap<UUID, BuildData> flightData = new HashMap<>();
-    private final HashMap<UUID, ComehereRequest> comehereRequests = new HashMap<>();
+    private final HashMap<UUID, ComehereRequest> comeHereRequests = new HashMap<>();
     private final HashMap<UUID, Double[]> gravity = new HashMap<>();
     private final HashMap<UUID, FlightReturnData> flyingReturnLocation = new HashMap<>();
     private final HashMap<UUID, Integer> binder = new HashMap<>();
     private final HashMap<UUID, Integer> count = new HashMap<>();
     private final HashMap<UUID, Integer> ejecting = new HashMap<>();
     private final HashMap<UUID, Integer> junkPlayers = new HashMap<>();
-    private final HashMap<UUID, Integer> rotorRestore = new HashMap<>();
     private final HashMap<UUID, Integer> savesIds = new HashMap<>();
     private final HashMap<UUID, Integer> secondaryRemovers = new HashMap<>();
     private final HashMap<UUID, Integer> siegeCarrying = new HashMap<>();
@@ -98,7 +96,6 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, Long> rebuildCooldown = new HashMap<>();
     private final HashMap<UUID, Long> setTime = new HashMap<>();
     private final HashMap<UUID, PreviewData> previewers = new HashMap<>();
-    private final HashMap<UUID, Set<Block>> castRestore = new HashMap<>();
     private final HashMap<UUID, String> area = new HashMap<>();
     private final HashMap<UUID, String> areaEndBlock = new HashMap<>();
     private final HashMap<UUID, String> areaStartBlock = new HashMap<>();
@@ -114,7 +111,6 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, RoomSeedData> roomSeed = new HashMap<>();
     private final HashMap<UUID, UpgradeData> upgrades = new HashMap<>();
     private final HashMap<UUID, FobWatchData> johnSmith = new HashMap<>();
-    private final HashMap<UUID, TISCategory> infoGUI = new HashMap<>();
     private final HashMap<UUID, TranslateData> translators = new HashMap<>();
     private final HashMap<UUID, UUID> chatRescue = new HashMap<>();
     private final HashMap<UUID, UUID> telepathicRescue = new HashMap<>();
@@ -162,26 +158,6 @@ public class TARDISTrackerInstanceKeeper {
     private final Set<UUID> zeroRoomOccupants = new HashSet<>();
     private String immortalityGate = "";
     private int task = -1;
-
-    /**
-     * Gets a map of uuids with Blocks to restore for the open door portal
-     * interior projection.
-     *
-     * @return a map of uuids with Blocks to restore
-     */
-    public HashMap<UUID, Set<Block>> getCastRestore() {
-        return castRestore;
-    }
-
-    /**
-     * Gets a map of player uuids with item frame ids to remove from the open
-     * door portal interior projection.
-     *
-     * @return a map of uuids with ids
-     */
-    public HashMap<UUID, Integer> getRotorRestore() {
-        return rotorRestore;
-    }
 
     /**
      * Tracks who is using the immortality gate
@@ -365,8 +341,8 @@ public class TARDISTrackerInstanceKeeper {
     /**
      * Tracks players using the <code>/tardis come_here [player]</code> command
      */
-    public HashMap<UUID, ComehereRequest> getComehereRequests() {
-        return comehereRequests;
+    public HashMap<UUID, ComehereRequest> getComeHereRequests() {
+        return comeHereRequests;
     }
 
     /**
@@ -684,15 +660,6 @@ public class TARDISTrackerInstanceKeeper {
     }
 
     /**
-     * Tracks players using the TARDIS Information System
-     *
-     * @return a Map of player UUIDs and the TIS category they are viewing
-     */
-    public HashMap<UUID, TISCategory> getInfoGUI() {
-        return infoGUI;
-    }
-
-    /**
      * Track players using Regulator flight mode
      *
      * @return a Map of player UUIDs and the Regulator flight task
@@ -896,7 +863,7 @@ public class TARDISTrackerInstanceKeeper {
     }
 
     /**
-     * Tracks TARDISes that have a minecart entering the RAil room
+     * Tracks TARDISes that have a minecart entering the Rail room
      *
      * @return a collection of TARDIS ids
      */

@@ -233,7 +233,7 @@ public class TARDISConstants {
     /**
      * BlockData for Division LIGHT
      */
-    public static final Levelled LIGHT_DIV = setLight(15);
+    public static final Levelled LIGHT_DIV = setLight();
     /**
      * BlockData for Item Display barrier blocks
      */
@@ -245,7 +245,7 @@ public class TARDISConstants {
     /**
      * A list of particle dust options for use in TARDIS forcefields
      */
-    public static final List<Particle.DustOptions> DUSTOPTIONS = List.of(
+    public static final List<Particle.DustOptions> DUST_OPTIONS = List.of(
             new Particle.DustOptions(Color.fromRGB(0, 102, 255), 1), new Particle.DustOptions(Color.fromRGB(0, 153, 255), 1),
             new Particle.DustOptions(Color.fromRGB(0, 204, 255), 1), new Particle.DustOptions(Color.fromRGB(0, 255, 255), 1),
             new Particle.DustOptions(Color.fromRGB(0, 255, 204), 1), new Particle.DustOptions(Color.fromRGB(0, 255, 153), 1),
@@ -382,16 +382,10 @@ public class TARDISConstants {
         Set<Material> set = new HashSet<>();
         set.add(Material.ATTACHED_MELON_STEM);
         set.add(Material.ATTACHED_PUMPKIN_STEM);
-        set.add(Material.BLACK_CONCRETE_POWDER);
-        set.add(Material.BLUE_CONCRETE_POWDER);
-        set.add(Material.BROWN_CONCRETE_POWDER);
-        set.add(Material.CYAN_CONCRETE_POWDER);
         set.add(Material.END_PORTAL_FRAME);
         set.add(Material.FARMLAND);
         set.add(Material.GRASS_BLOCK);
         set.add(Material.GRAVEL);
-        set.add(Material.GRAY_CONCRETE_POWDER);
-        set.add(Material.GREEN_CONCRETE_POWDER);
         set.add(Material.INFESTED_CHISELED_STONE_BRICKS);
         set.add(Material.INFESTED_COBBLESTONE);
         set.add(Material.INFESTED_CRACKED_STONE_BRICKS);
@@ -399,26 +393,17 @@ public class TARDISConstants {
         set.add(Material.INFESTED_STONE);
         set.add(Material.INFESTED_STONE_BRICKS);
         set.add(Material.IRON_BARS);
-        set.add(Material.LIGHT_BLUE_CONCRETE_POWDER);
-        set.add(Material.LIGHT_GRAY_CONCRETE_POWDER);
-        set.add(Material.LIME_CONCRETE_POWDER);
-        set.add(Material.MAGENTA_CONCRETE_POWDER);
         set.add(Material.MELON_STEM);
-        set.add(Material.ORANGE_CONCRETE_POWDER);
-        set.add(Material.PINK_CONCRETE_POWDER);
         set.add(Material.PUMPKIN_STEM);
-        set.add(Material.PURPLE_CONCRETE_POWDER);
-        set.add(Material.RED_CONCRETE_POWDER);
         set.add(Material.RED_SAND);
         set.add(Material.SAND);
         set.add(Material.SNOW);
-        set.add(Material.WHITE_CONCRETE_POWDER);
-        set.add(Material.YELLOW_CONCRETE_POWDER);
         set.addAll(Tag.CLIMBABLE.getValues());
         set.addAll(Tag.SLABS.getValues());
         set.addAll(Tag.STAIRS.getValues());
         set.addAll(Tag.TRAPDOORS.getValues());
         set.addAll(Tag.WALLS.getValues());
+        set.addAll(Tag.CONCRETE_POWDERS.getValues());
         return set;
     }
 
@@ -554,9 +539,9 @@ public class TARDISConstants {
     /**
      * BlockData setter for LIGHT
      */
-    private static Levelled setLight(int level) {
+    private static Levelled setLight() {
         Levelled levelled = (Levelled) Material.LIGHT.createBlockData();
-        levelled.setLevel(level);
+        levelled.setLevel(15);
         return levelled;
     }
 }

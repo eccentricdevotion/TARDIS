@@ -77,10 +77,10 @@ public class TardisCommandNode {
                         .executes(ctx -> {
                             Player player = (Player) ctx.getSource().getSender();
                             UUID chatter = player.getUniqueId();
-                            if (plugin.getTrackerKeeper().getComehereRequests().containsKey(chatter)) {
-                                ComehereRequest request = plugin.getTrackerKeeper().getComehereRequests().get(chatter);
+                            if (plugin.getTrackerKeeper().getComeHereRequests().containsKey(chatter)) {
+                                ComehereRequest request = plugin.getTrackerKeeper().getComeHereRequests().get(chatter);
                                 new ComehereAction(plugin).doTravel(request);
-                                plugin.getTrackerKeeper().getComehereRequests().remove(chatter);
+                                plugin.getTrackerKeeper().getComeHereRequests().remove(chatter);
                             } else {
                                 plugin.getMessenger().send(player, TardisModule.TARDIS, "REQUEST_TIMEOUT");
                             }

@@ -38,10 +38,10 @@ public class TARDISConversions {
 
     public void convert() {
         if (!plugin.getConfig().getBoolean("conversions.condenser_materials") || !plugin.getConfig().getBoolean("conversions.player_prefs_materials") || !plugin.getConfig().getBoolean("conversions.block_materials")) {
-            MaterialIDConverter tmic = new MaterialIDConverter(plugin);
-            tmic.checkCondenserData();
-            tmic.checkPlayerPrefsData();
-            tmic.checkBlockData();
+            MaterialIDConverter converter = new MaterialIDConverter(plugin);
+            converter.checkCondenserData();
+            converter.checkPlayerPrefsData();
+            converter.checkBlockData();
             new FarmingConverter(plugin).update();
         }
         if (!plugin.getConfig().getBoolean("conversions.block_wall_signs")) {

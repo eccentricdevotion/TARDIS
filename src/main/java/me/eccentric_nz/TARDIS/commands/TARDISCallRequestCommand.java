@@ -173,7 +173,7 @@ public class TARDISCallRequestCommand {
         request.setDestinationDirection(player_d);
         request.setSubmarine(sub);
         request.setHidden(tardis.isHidden());
-        plugin.getTrackerKeeper().getComehereRequests().put(uuid, request);
+        plugin.getTrackerKeeper().getComeHereRequests().put(uuid, request);
         // send message with click event
         plugin.getMessenger().send(requested, TardisModule.TARDIS, "REQUEST_COMEHERE", player.getName());
         plugin.getMessenger().sendRequestComehereAccept(requested, "REQUEST_COMEHERE_ACCEPT", "/tardis call accept");
@@ -181,8 +181,8 @@ public class TARDISCallRequestCommand {
         plugin.getMessenger().send(player, TardisModule.TARDIS, "REQUEST_SENT", requested.getName());
         // remove request after 60 seconds
         plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-            if (plugin.getTrackerKeeper().getComehereRequests().containsKey(playerUuid)) {
-                plugin.getTrackerKeeper().getComehereRequests().remove(playerUuid);
+            if (plugin.getTrackerKeeper().getComeHereRequests().containsKey(playerUuid)) {
+                plugin.getTrackerKeeper().getComeHereRequests().remove(playerUuid);
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "REQUEST_NO_RESPONSE", requested.getName());
             }
         }, 1200L);
