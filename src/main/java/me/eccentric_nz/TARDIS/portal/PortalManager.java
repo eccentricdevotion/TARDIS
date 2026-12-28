@@ -59,8 +59,16 @@ public class PortalManager implements Listener {
      * Call when the interior door is opened: players inside can see out
      */
     public void openOutward(int id, CastData data) {
+        String world = data.exterior().getWorld().getKey().getKey();
+        // set the sky colour based on the dimension
+        Material sky = switch (world) {
+            case "karn" -> Material.RED_CONCRETE;
+            case "skaro" -> Material.PURPLE_CONCRETE;
+            case "gallifrey" -> Material.ORANGE_CONCRETE;
+            default -> Material.LIGHT_BLUE_CONCRETE;
+        };
         int depth = Math.clamp(plugin.getConfig().getInt("police_box.view_interior.outward_distance", 48), 8, 96);
-        replace(outward, id, new PortalView(plugin, interior(data), beyondDoor(exterior(data)), depth, depth / 2, -depth / 4, depth / 3, Material.LIGHT_BLUE_CONCRETE, null));
+        replace(outward, id, new PortalView(plugin, interior(data), beyondDoor(exterior(data)), depth, depth / 2, -depth / 4, depth / 3, sky, null));
     }
 
     public void closeInward(int id) {
