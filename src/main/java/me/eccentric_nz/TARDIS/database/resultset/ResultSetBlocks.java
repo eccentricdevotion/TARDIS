@@ -77,7 +77,7 @@ public class ResultSetBlocks extends AbstractResultSet {
         String query = "SELECT * FROM " + prefix + "blocks" + wheres;
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {

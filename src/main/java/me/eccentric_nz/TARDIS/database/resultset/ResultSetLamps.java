@@ -68,7 +68,7 @@ public class ResultSetLamps extends AbstractResultSet {
         String query = "SELECT * FROM " + prefix + "lamps" + wheres;
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {

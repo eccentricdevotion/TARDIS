@@ -65,11 +65,10 @@ public class ResultSetGravity extends AbstractResultSet {
      */
     public boolean resultSet() {
         String wheres = whereClause(where);
-
         String query = "SELECT * FROM " + prefix + "gravity_well" + wheres;
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {

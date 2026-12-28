@@ -55,4 +55,10 @@ public final class Sql {
         }
         return index;
     }
+
+    public static void clear(Map<String, Object> map) {
+        if (map != null) {
+            map.clear();
+        }
+    }
 }

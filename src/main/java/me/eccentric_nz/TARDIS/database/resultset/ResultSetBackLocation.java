@@ -67,7 +67,7 @@ public class ResultSetBackLocation extends AbstractResultSet {
         String query = "SELECT * FROM " + prefix + "back" + wheres;
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {

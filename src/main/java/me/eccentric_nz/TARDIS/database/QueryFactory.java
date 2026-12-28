@@ -89,7 +89,7 @@ public class QueryFactory {
             plugin.debug("Insert error for " + table + "! " + e.getMessage());
             return -1;
         } finally {
-            data.clear();
+            Sql.clear(data);
         }
     }
 
@@ -113,8 +113,8 @@ public class QueryFactory {
      */
     public void doSyncUpdate(String table, HashMap<String, Object> data, HashMap<String, Object> where) {
         new TARDISSQLUpdate(plugin, table, data, where).run();
-        data.clear();
-        where.clear();
+        Sql.clear(data);
+        Sql.clear(where);
     }
 
     /**
@@ -143,7 +143,7 @@ public class QueryFactory {
             plugin.debug("Delete error for " + table + "! " + e.getMessage());
             return false;
         } finally {
-            where.clear();
+            Sql.clear(where);
         }
     }
 

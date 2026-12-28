@@ -63,7 +63,7 @@ public class ResultSetSmelterCheck extends AbstractResultSet {
         String query = "SELECT * FROM " + prefix + "vaults " + wheres + "x = 0 AND y = 0 AND z = 0";
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {

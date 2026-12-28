@@ -59,7 +59,7 @@ public class ResultSetAchievements extends AbstractResultSet {
         String query = "SELECT * FROM " + prefix + "achievements" + wheres;
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
                     a_id = rs.getInt("a_id");

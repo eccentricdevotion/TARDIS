@@ -63,4 +63,10 @@ public abstract class AbstractResultSet {
             Sql.bind(statement, 1, where.values());
         }
     }
+
+    protected static void clear(Map<String, Object> map) {
+        if (map != null) {
+            map.clear();
+        }
+    }
 }

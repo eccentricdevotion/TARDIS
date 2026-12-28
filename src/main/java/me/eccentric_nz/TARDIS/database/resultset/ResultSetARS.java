@@ -67,7 +67,7 @@ public class ResultSetARS extends AbstractResultSet {
         String query = "SELECT * FROM " + prefix + "ars" + wheres;
         try (PreparedStatement statement = prepare(query)) {
             bind(statement, where);
-            where.clear();
+            clear(where);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     while (rs.next()) {
