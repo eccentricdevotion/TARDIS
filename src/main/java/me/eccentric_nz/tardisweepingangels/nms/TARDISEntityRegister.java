@@ -24,9 +24,9 @@ import net.minecraft.resources.Identifier;
 public class TARDISEntityRegister {
 
     public void inject() {
-        Identifier oodKey = Identifier.parse("ood");
-        Identifier judoonKey = Identifier.parse("judoon");
-        Identifier k9Key = Identifier.parse("k9");
+        Identifier oodKey = Identifier.withDefaultNamespace("ood");
+        Identifier judoonKey = Identifier.withDefaultNamespace("judoon");
+        Identifier k9Key = Identifier.withDefaultNamespace("k9");
         try {
             if (BuiltInRegistries.ENTITY_TYPE.getOptional(oodKey).isEmpty()) {
                 TARDIS.plugin.getMessenger().message(TARDIS.plugin.getConsole(), TardisModule.MONSTERS, "Injecting Ood into ENTITY_TYPE registry.");

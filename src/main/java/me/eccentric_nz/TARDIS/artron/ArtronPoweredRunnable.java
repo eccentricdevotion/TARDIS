@@ -39,7 +39,7 @@ public class ArtronPoweredRunnable implements Runnable {
     public void run() {
         // get all TARDIS powered furnaces
         ResultSetPoweredFurnaces rs = new ResultSetPoweredFurnaces(plugin);
-        rs.fetchAsync((hasResult, resultSetBlocks) -> {
+        rs.fetchAsync((hasResult, _) -> {
             if (hasResult) {
                 for (Pair<String, Integer> loc : rs.getData()) {
                     Location location = TARDISStaticLocationGetters.getLocationFromBukkitString(loc.getFirst());

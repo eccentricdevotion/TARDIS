@@ -78,7 +78,7 @@ public class MakeHerBlueCommand {
         }
         int id = tardis.getTardisId();
         CircuitChecker tcc = new CircuitChecker(plugin, id);
-            tcc.getCircuits();
+        tcc.getCircuits();
         if (plugin.getConfig().getBoolean("difficulty.circuits")) {
             if (!tcc.hasInvisibility() && !tardis.getPreset().equals(ChameleonPreset.JUNK_MODE)) {
                 plugin.getMessenger().send(player.getPlayer(), TardisModule.TARDIS, "INVISIBILITY_MISSING");

@@ -49,18 +49,23 @@ public class StandbyMode implements Runnable {
         ids.forEach((key, standbyData) -> {
             int id = key;
             int level = standbyData.level();
-            // not while travelling or recharging and only until they hit zero
-            if (!isTravelling(id) && !isNearCharger(id) && level > amount) {
+            // not while travelling or recharging
+            if (isTravelling(id) || isNearCharger(id)) {
+                return; // skips this TARDIS only, as we're inside the forEach lambda
+            }
+            // only until they hit zero
+            if (level > amount) {
                 int remove = amount;
                 // if TARDIS force field is on drain more power
                 if (plugin.getTrackerKeeper().getActiveForceFields().containsKey(standbyData.uuid())) {
                     remove *= 3;
                 }
+                remove = Math.min(remove, level);
                 // remove some energy
                 HashMap<String, Object> where = new HashMap<>();
                 where.put("tardis_id", id);
                 plugin.getQueryFactory().alterEnergyLevel("tardis", -remove, where, null);
-            } else if (level <= amount) {
+            } else {
                 plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                     // power down!
                     HashMap<String, Object> wherep = new HashMap<>();
