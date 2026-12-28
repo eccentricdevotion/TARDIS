@@ -108,7 +108,7 @@ public class OuterMinecraftDoorOpener {
                     plugin.getTrackerKeeper().getInvisibleDoors().put(tardis.getUuid(), block);
                 }
                 if (plugin.getConfig().getBoolean("police_box.view_interior.enabled") && preset != null && !preset.usesArmourStand() && preset.hasDoor()) {
-                    if (plugin.getConfig().getString("police_box.view_interior.type").equalsIgnoreCase("packets")) {
+                    if (plugin.getConfig().getString("police_box.view_interior.type", "packets").equalsIgnoreCase("packets")) {
                         ConsoleSize consoleSize = tardis.getSchematic().getConsoleSize();
                         CastData castData = new CastData(resultSetPortal.getDoorLocation(), portal, current.direction(), tardis.getRotor(), consoleSize);
                         plugin.getPortalManager().openInward(id, castData);
