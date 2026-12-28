@@ -80,7 +80,6 @@ public class VehicleUtility {
     }
 
     public static ArmorStand convertStand(ArmorStand old) {
-        TARDIS.plugin.debug("Converting stand...");
         Location location = old.getLocation();
         // spawn a custom armour stand at the location
         ServerLevel world = ((CraftWorld) location.getWorld()).getHandle();
@@ -92,7 +91,6 @@ public class VehicleUtility {
         stand.getEquipment().setHelmet(is, true);
         stand.setRotation(location.getYaw(), 0.0f);
         if (success) {
-            TARDIS.plugin.debug("Removing OLD stand");
             old.remove();
         } else {
             TARDIS.plugin.debug("Could not add TARDISArmourStand to world!");
