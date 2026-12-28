@@ -46,7 +46,7 @@ class TARDISSQLAlterEnergy extends DatabaseTask {
         List<Object> values = new ArrayList<>();
         values.add(amount);
         values.addAll(where.values());
-        update("UPDATE " + prefix + table + " SET artron_level = artron_level + ? WHERE " + Sql.conditions(where), values.toArray());
+        update("UPDATE " + prefix + table + " SET artron_level = artron_level + ? WHERE " + SQLBuilder.conditions(where), values.toArray());
         // only tell the player once the energy has actually been taken
         if (amount < 0 && player != null) {
             int id = where.get("tardis_id") instanceof Integer i ? i : 0;

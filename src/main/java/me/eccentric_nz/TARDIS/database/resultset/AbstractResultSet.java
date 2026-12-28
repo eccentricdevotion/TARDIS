@@ -17,7 +17,7 @@
 package me.eccentric_nz.TARDIS.database.resultset;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.database.Sql;
+import me.eccentric_nz.TARDIS.database.SQLBuilder;
 import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 
 import java.sql.Connection;
@@ -55,12 +55,12 @@ public abstract class AbstractResultSet {
      * @return " WHERE a = ? AND b = ?", or an empty string if there are no conditions
      */
     protected static String whereClause(Map<String, Object> where) {
-        return where == null || where.isEmpty() ? "" : " WHERE " + Sql.conditions(where);
+        return where == null || where.isEmpty() ? "" : " WHERE " + SQLBuilder.conditions(where);
     }
 
     protected static void bind(PreparedStatement statement, Map<String, Object> where) throws SQLException {
         if (where != null) {
-            Sql.bind(statement, 1, where.values());
+            SQLBuilder.bind(statement, 1, where.values());
         }
     }
 

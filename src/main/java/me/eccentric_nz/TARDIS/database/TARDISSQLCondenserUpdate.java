@@ -39,6 +39,6 @@ class TARDISSQLCondenserUpdate extends DatabaseTask {
         List<Object> values = new ArrayList<>();
         values.add(amount);
         values.addAll(where.values());
-        update("UPDATE " + prefix + "condenser SET block_count = block_count - ? WHERE " + Sql.conditions(where), values.toArray());
+        update("UPDATE " + prefix + "condenser SET block_count = block_count - ? WHERE " + SQLBuilder.conditions(where), values.toArray());
     }
 }

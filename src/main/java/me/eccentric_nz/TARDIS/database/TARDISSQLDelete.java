@@ -34,6 +34,6 @@ class TARDISSQLDelete extends DatabaseTask {
 
     @Override
     protected void execute() throws SQLException {
-        update("DELETE FROM " + prefix + table + " WHERE " + Sql.conditions(where), where.values().toArray());
+        update("DELETE FROM " + prefix + table + " WHERE " + SQLBuilder.conditions(where), where.values().toArray());
     }
 }

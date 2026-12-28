@@ -26,10 +26,7 @@ import java.util.stream.Collectors;
 /**
  * Builds parameterised SQL, so that values are never concatenated into statements.
  */
-public final class Sql {
-
-    private Sql() {
-    }
+public final class SQLBuilder {
 
     /**
      * @return "a = ? AND b = ?", in the map's iteration order

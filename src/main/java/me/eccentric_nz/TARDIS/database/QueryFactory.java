@@ -78,7 +78,7 @@ public class QueryFactory {
         try (PreparedStatement statement = mysql
                 ? connection().prepareStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)
                 : connection().prepareStatement(query)) {
-            Sql.bind(statement, 1, data.values());
+            SQLBuilder.bind(statement, 1, data.values());
             if (mysql) {
                 statement.executeUpdate();
             }
@@ -89,7 +89,7 @@ public class QueryFactory {
             plugin.debug("Insert error for " + table + "! " + e.getMessage());
             return -1;
         } finally {
-            Sql.clear(data);
+            SQLBuilder.clear(data);
         }
     }
 
@@ -113,8 +113,8 @@ public class QueryFactory {
      */
     public void doSyncUpdate(String table, HashMap<String, Object> data, HashMap<String, Object> where) {
         new TARDISSQLUpdate(plugin, table, data, where).run();
-        Sql.clear(data);
-        Sql.clear(where);
+        SQLBuilder.clear(data);
+        SQLBuilder.clear(where);
     }
 
     /**
@@ -135,15 +135,15 @@ public class QueryFactory {
      * @return true or false depending on whether the data was deleted successfully
      */
     public boolean doSyncDelete(String table, HashMap<String, Object> where) {
-        String query = "DELETE FROM " + prefix + table + " WHERE " + Sql.conditions(where);
+        String query = "DELETE FROM " + prefix + table + " WHERE " + SQLBuilder.conditions(where);
         try (PreparedStatement statement = connection().prepareStatement(query)) {
-            Sql.bind(statement, 1, where.values());
+            SQLBuilder.bind(statement, 1, where.values());
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             plugin.debug("Delete error for " + table + "! " + e.getMessage());
             return false;
         } finally {
-            Sql.clear(where);
+            SQLBuilder.clear(where);
         }
     }
 
@@ -305,7 +305,7 @@ public class QueryFactory {
 
     private int execute(String what, String query, Object... values) {
         try (PreparedStatement statement = connection().prepareStatement(query)) {
-            Sql.bind(statement, 1, Arrays.asList(values));
+            SQLBuilder.bind(statement, 1, Arrays.asList(values));
             return statement.executeUpdate();
         } catch (SQLException e) {
             plugin.debug("Error for " + what + "! " + e.getMessage());

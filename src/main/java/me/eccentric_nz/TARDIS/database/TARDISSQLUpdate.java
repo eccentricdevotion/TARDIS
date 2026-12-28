@@ -42,6 +42,6 @@ class TARDISSQLUpdate extends DatabaseTask {
         String updates = data.keySet().stream().map((key) -> key + " = ?").collect(Collectors.joining(","));
         List<Object> values = new ArrayList<>(data.values());
         values.addAll(where.values());
-        update("UPDATE " + prefix + table + " SET " + updates + " WHERE " + Sql.conditions(where), values.toArray());
+        update("UPDATE " + prefix + table + " SET " + updates + " WHERE " + SQLBuilder.conditions(where), values.toArray());
     }
 }

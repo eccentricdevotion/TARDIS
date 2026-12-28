@@ -48,7 +48,7 @@ abstract class DatabaseTask implements Runnable {
 
     protected int update(String query, Object... values) throws SQLException {
         try (PreparedStatement statement = connection().prepareStatement(query)) {
-            Sql.bind(statement, 1, Arrays.asList(values));
+            SQLBuilder.bind(statement, 1, Arrays.asList(values));
             return statement.executeUpdate();
         }
     }
@@ -58,7 +58,7 @@ abstract class DatabaseTask implements Runnable {
      */
     protected int findId(String query, Object... values) throws SQLException {
         try (PreparedStatement statement = connection().prepareStatement(query)) {
-            Sql.bind(statement, 1, Arrays.asList(values));
+            SQLBuilder.bind(statement, 1, Arrays.asList(values));
             try (ResultSet rs = statement.executeQuery()) {
                 return rs.next() ? rs.getInt(1) : -1;
             }
