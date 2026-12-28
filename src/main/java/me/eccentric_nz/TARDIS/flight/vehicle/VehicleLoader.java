@@ -24,7 +24,7 @@ import net.minecraft.resources.Identifier;
 public class VehicleLoader {
 
     public void injectEntity() {
-        Identifier key = Identifier.parse("flight_vehicle");
+        Identifier key = Identifier.withDefaultNamespace("flight_vehicle");
         try {
             if (BuiltInRegistries.ENTITY_TYPE.getOptional(key).isEmpty()) {
                 TARDIS.plugin.getMessenger().message(TARDIS.plugin.getConsole(), TardisModule.TARDIS, "Injecting exterior flight vehicle into ENTITY_TYPE registry.");
