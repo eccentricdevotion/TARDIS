@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "biomes": {
+    "tardis:gallifrey_badlands": {
+      "attributes": {
+        "minecraft:visual/sky_color": "#ffc87a",
+        "minecraft:visual/fog_color": "#ffe9c2",
+        "minecraft:visual/water_fog_color": "#053332",
+        "minecraft:visual/water_fog_end_distance": 48.0
+      },
+      "effects": {
+        "water_color": "#f8dde5",
+        "grass_color": "#ff0a54",
+        "foliage_color": "#3fd9e4",
+        "dry_foliage_color": "#9e814d"
+      },
+      "geyser": {
+        "bedrock_identifier": "tardis:gallifrey_badlands",
+        "tags": [
+          "overworld",
+          "monster"
+        ],
+        "water_surface_opacity": 0.55
+      }
+    },
+    "tardis:karn_wastelands": {
+      "attributes": {
+        "minecraft:visual/sky_color": "#db420f",
+        "minecraft:visual/fog_color": "#a38175",
+        "minecraft:visual/water_fog_color": "#caa168",
+        "minecraft:visual/water_fog_end_distance": 48.0
+      },
+      "effects": {
+        "water_color": "#f4c27b",
+        "grass_color": "#a577b6",
+        "foliage_color": "#9765ae",
+        "dry_foliage_color": "#9e814d"
+      },
+      "geyser": {
+        "bedrock_identifier": "tardis:karn_wastelands",
+        "tags": [
+          "overworld",
+          "monster"
+        ],
+        "water_surface_opacity": 0.55,
+        "precipitation": {
+          "type": "ash",
+          "density": 0.5
+        }
+      }
+    },
+    "tardis:skaro_desert": {
+      "attributes": {
+        "minecraft:visual/sky_color": "#a279fd",
+        "minecraft:visual/fog_color": "#ff8000",
+        "minecraft:visual/water_fog_color": "#053315",
+        "minecraft:visual/water_fog_end_distance": 48.0
+      },
+      "effects": {
+        "water_color": "#3fe47e",
+        "grass_color": "#ffff00",
+        "foliage_color": "#ff9900",
+        "dry_foliage_color": "#9e814d"
+      },
+      "geyser": {
+        "bedrock_identifier": "tardis:skaro_desert",
+        "tags": [
+          "overworld",
+          "monster"
+        ],
+        "water_surface_opacity": 0.55,
+        "precipitation": {
+          "type": "ash",
+          "density": 0.5
+        }
+      }
+    },
+    "tardis:eye_of_harmony": {
+      "attributes": {
+        "minecraft:visual/sky_color": "#ff8000",
+        "minecraft:visual/fog_color": "#ff8000",
+        "minecraft:visual/water_fog_color": "#ff8000",
+        "minecraft:visual/water_fog_end_distance": 48.0
+      },
+      "effects": {
+        "water_color": "#ff8000",
+        "grass_color": "#ff8000",
+        "foliage_color": "#ff8000",
+        "dry_foliage_color": "#ff8000"
+      },
+      "geyser": {
+        "bedrock_identifier": "tardis:eye_of_harmony",
+        "tags": [
+          "overworld",
+          "monster"
+        ],
+        "water_surface_opacity": 0.55,
+        "precipitation": {
+          "type": "red_spores",
+          "density": 0.5
+        }
+      }
+    }
+  }
+}
