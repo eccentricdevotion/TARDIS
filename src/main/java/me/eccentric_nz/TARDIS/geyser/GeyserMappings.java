@@ -30,16 +30,18 @@ public class GeyserMappings {
 
     private final TARDIS plugin;
     private final List<String> jsonMappings = List.of(
+            "biome_mappings.json",
             "chameleon_item_mappings.json",
-            "door_mappings.json",
-            "monster_mappings.json",
-            "monster_item_mappings.json",
-            "tardis_item_mappings.json",
-            "time_rotor_item_mappings.json",
             "circuit_mappings.json",
+            "dalekanium_mappings.json",
+            "door_mappings.json",
             "key_mappings.json",
+            "monster_item_mappings.json",
+            "monster_mappings.json",
             "sonic_mappings.json",
-            "tardis_model_mappings.json"
+            "tardis_item_mappings.json",
+            "tardis_model_mappings.json",
+            "time_rotor_item_mappings.json"
     );
 
     public GeyserMappings(TARDIS plugin) {
