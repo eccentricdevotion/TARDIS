@@ -14,14 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package me.eccentric_nz.TARDIS.utility;
+package me.eccentric_nz.TARDIS.handles;
 
-import me.eccentric_nz.TARDIS.TARDIS;
-import org.bukkit.entity.Skeleton;
+/**
+ * A problem with a program, with a message suitable for showing to the player.
+ */
+public class HandlesProgramException extends RuntimeException {
 
-public class DalekDisguiser {
-
-    public static void dalekanium(Skeleton skeleton) {
-        TARDIS.plugin.getTardisAPI().setDalekEquipment(skeleton, false);
+    public HandlesProgramException(String message) {
+        super(message);
     }
 }

@@ -33,7 +33,7 @@ public enum HandlesBlock {
 
     // paper
     // command
-    COMEHERE(HandlesCategory.COMMAND, "/tardis come_here command", List.of(Component.text("Make the TARDIS"), Component.text("travel to you")), HandlesVariant.HANDLES_COMMAND_COMEHERE.getKey()),
+    COME_HERE(HandlesCategory.COMMAND, "/tardis come_here command", List.of(Component.text("Make the TARDIS"), Component.text("travel to you")), HandlesVariant.HANDLES_COMMAND_COMEHERE.getKey()),
     HIDE(HandlesCategory.COMMAND, "/tardis hide command", List.of(Component.text("Make the TARDIS"), Component.text("exterior invisible")), HandlesVariant.HANDLES_COMMAND_HIDE.getKey()),
     REBUILD(HandlesCategory.COMMAND, "/tardis rebuild command", List.of(Component.text("Rebuild the"), Component.text("TARDIS exterior")), HandlesVariant.HANDLES_COMMAND_REBUILD.getKey()),
     SCAN(HandlesCategory.COMMAND, "TARDIS scan command", List.of(Component.text("Scan the environment"), Component.text("outside the TARDIS")), HandlesVariant.HANDLES_COMMAND_SCAN.getKey()),
@@ -76,10 +76,10 @@ public enum HandlesBlock {
     // operator
     ASSIGNMENT(HandlesCategory.OPERATOR, "Assignment operator", List.of(Component.text("Used to assign a"), Component.text("value to a variable")), HandlesVariant.HANDLES_OPERATOR_ASSIGNMENT.getKey()),
     ADDITION(HandlesCategory.OPERATOR, "Addition operator", List.of(Component.text("Use to add two"), Component.text("numbers together")), HandlesVariant.HANDLES_OPERATOR_ADDITION.getKey()),
-    SUBTRACTION(HandlesCategory.OPERATOR, "Subtraction operator", List.of(Component.text("Use to subtract one"), Component.text("number from anther")), HandlesVariant.HANDLES_OPERATOR_SUBTRACTION.getKey()),
+    SUBTRACTION(HandlesCategory.OPERATOR, "Subtraction operator", List.of(Component.text("Use to subtract one"), Component.text("number from another")), HandlesVariant.HANDLES_OPERATOR_SUBTRACTION.getKey()),
     MULTIPLICATION(HandlesCategory.OPERATOR, "Multiplication operator", List.of(Component.text("Use to multiply two"), Component.text("numbers together")), HandlesVariant.HANDLES_OPERATOR_MULTIPLICATION.getKey()),
     DIVISION(HandlesCategory.OPERATOR, "Division operator", List.of(Component.text("Use to divide one"), Component.text("number by another")), HandlesVariant.HANDLES_OPERATOR_DIVISION.getKey()),
-    AND(HandlesCategory.OPERATOR, "AND operator", List.of(Component.text("Use to check"), Component.text("both conditions"), Component.text("are is true")), HandlesVariant.HANDLES_OPERATOR_AND.getKey()),
+    AND(HandlesCategory.OPERATOR, "AND operator", List.of(Component.text("Use to check"), Component.text("both conditions"), Component.text("are true")), HandlesVariant.HANDLES_OPERATOR_AND.getKey()),
     OR(HandlesCategory.OPERATOR, "OR operator", List.of(Component.text("Use to check"), Component.text("if either"), Component.text("condition is true")), HandlesVariant.HANDLES_OPERATOR_OR.getKey()),
     EQUALS(HandlesCategory.OPERATOR, "Equality operator", List.of(Component.text("Checks if two"), Component.text("objects are equal")), HandlesVariant.HANDLES_OPERATOR_EQUALS.getKey()),
     NOT_EQUAL(HandlesCategory.OPERATOR, "Not equal operator", List.of(Component.text("Checks if two objects"), Component.text("are not the same")), HandlesVariant.HANDLES_OPERATOR_NOT_EQUAL.getKey()),
@@ -94,10 +94,10 @@ public enum HandlesBlock {
     TARDIS(HandlesCategory.SELECTOR, "The TARDIS", null, HandlesVariant.HANDLES_SELECTOR_TARDIS.getKey()),
     DOOR(HandlesCategory.SELECTOR, "TARDIS Door", List.of(Component.text("Use with an"), Component.text("Open, Close"), Component.text("Lock or Unlock block")), HandlesVariant.HANDLES_SELECTOR_DOOR.getKey()),
     LIGHTS(HandlesCategory.SELECTOR, "TARDIS Lights", List.of(Component.text("Use with an"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_LIGHTS.getKey()),
-    POWER(HandlesCategory.SELECTOR, "TARDIS Power action", List.of(Component.text("Use with a Show,"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_POWER.getKey()),
-    SIEGE(HandlesCategory.SELECTOR, "Siege Mode action", List.of(Component.text("Use with an"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_SIEGE.getKey()),
+    POWER(HandlesCategory.SELECTOR, "TARDIS Power (Artron)", List.of(Component.text("Use with a Show,"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_POWER.getKey()),
+    SIEGE(HandlesCategory.SELECTOR, "Siege Mode", List.of(Component.text("Use with an"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_SIEGE.getKey()),
     // variable
-    VARIABLE(HandlesCategory.VARIABLE, "Variable", List.of(Component.text("A generic container"), Component.text("to hold a value")), HandlesVariant.HANDLES_VARIABLE_VARIABLE.getKey()),
+    VARIABLE(HandlesCategory.VARIABLE, "Variable", List.of(Component.text("A generic container"), Component.text("to hold a value."), Component.text("Follow with a number"), Component.text("for more variables")), HandlesVariant.HANDLES_VARIABLE_VARIABLE.getKey()),
     X(HandlesCategory.VARIABLE, "X coordinate", List.of(Component.text("Use with a number"), Component.text("to specify a location")), HandlesVariant.HANDLES_VARIABLE_X.getKey()),
     Y(HandlesCategory.VARIABLE, "Y coordinate", List.of(Component.text("Use with a number"), Component.text("to specify a location")), HandlesVariant.HANDLES_VARIABLE_Y.getKey()),
     Z(HandlesCategory.VARIABLE, "Z coordinate", List.of(Component.text("Use with a number"), Component.text("to specify a location")), HandlesVariant.HANDLES_VARIABLE_Z.getKey()),
@@ -151,8 +151,7 @@ public enum HandlesBlock {
                 case OPERATOR -> operators.add(block);
                 case SELECTOR -> selectors.add(block);
                 case VARIABLE -> variables.add(block);
-                default -> {
-                }
+                default -> { }
             }
             BY_NAME.put(block.displayName, block);
         }

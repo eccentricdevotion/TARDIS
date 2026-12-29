@@ -26,26 +26,12 @@ public class HandlesPattern {
     private static final HashMap<String, Pattern> patterns = new HashMap<>();
 
     public static Pattern getPattern(String key) {
-        if (patterns.containsKey(key)) {
-            return patterns.get(key);
-        } else {
-            // cache key
-            return buildPattern(key);
-        }
+        Pattern pattern = patterns.get(key);
+        return pattern != null ? pattern : buildPattern(key);
     }
 
     public static Pattern getPattern(String key, boolean custom) {
-        if (patterns.containsKey(key)) {
-            return patterns.get(key);
-        } else {
-            // cache key
-            if (custom) {
-                key = "custom-commands." + key + ".regex";
-            } else {
-                key = "core-commands." + key;
-            }
-            return buildPattern(key);
-        }
+        return getPattern(custom ? "custom-commands." + key + ".regex" : "core-commands." + key);
     }
 
     private static Pattern buildPattern(String key) {

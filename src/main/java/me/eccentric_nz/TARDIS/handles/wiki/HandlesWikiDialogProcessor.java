@@ -51,11 +51,10 @@ public class HandlesWikiDialogProcessor {
         this.plugin = plugin;
     }
 
-    private static Set<WikiLink> getWikiLinks(DialogResponseView response) {
-        String query = response.getText("search");
+    private static Set<WikiLink> getWikiLinks(String query) {
         Set<WikiLink> results = new HashSet<>();
         if (query != null) {
-            Pattern pattern = Pattern.compile(query, Pattern.CASE_INSENSITIVE);
+            Pattern pattern = Pattern.compile(Pattern.quote(query), Pattern.CASE_INSENSITIVE);
             // <a title="Dev commands" href="/commands/dev">Dev commands</a>
             try {
                 Document doc = Jsoup.connect("https://tardis.pages.dev/site-map").get();
@@ -75,7 +74,18 @@ public class HandlesWikiDialogProcessor {
     }
 
     public void getLinks(DialogResponseView response, Player player) {
-        Set<WikiLink> results = getWikiLinks(response);
+        if (player == null) {
+            return;
+        }
+        String query = response.getText("search");
+        // don't stall the server while the website loads
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            Set<WikiLink> results = getWikiLinks(query);
+            plugin.getServer().getScheduler().runTask(plugin, () -> showResults(results, player));
+        });
+    }
+
+    private void showResults(Set<WikiLink> results, Player player) {
         // build a custom results dialog
         List<ActionButton> actions = new ArrayList<>();
         if (!results.isEmpty()) {

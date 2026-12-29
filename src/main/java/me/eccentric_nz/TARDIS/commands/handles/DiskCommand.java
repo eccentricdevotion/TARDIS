@@ -48,7 +48,8 @@ public class DiskCommand {
         }
         // check if item in hand is a Handles program disk
         ItemStack disk = player.getInventory().getItemInMainHand();
-        if (disk.getType().equals(Material.MUSIC_DISC_WARD) && disk.hasData(DataComponentTypes.CUSTOM_NAME) && ComponentUtils.stripColour(disk.getData(DataComponentTypes.CUSTOM_NAME)).equals("Handles Program Disk")) {
+        if (disk.getType().equals(Material.MUSIC_DISC_WARD) && disk.hasData(DataComponentTypes.CUSTOM_NAME)
+                && ComponentUtils.stripColour(disk.getData(DataComponentTypes.CUSTOM_NAME)).equals("Handles Program Disk")) {
             // get the program_id from the disk
             int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(disk.getData(DataComponentTypes.LORE).lines().get(1)));
             // get the name - must be 32 chars or fewer

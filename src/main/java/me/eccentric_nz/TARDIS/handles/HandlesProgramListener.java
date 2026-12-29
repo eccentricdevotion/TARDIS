@@ -22,269 +22,212 @@ import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.advanced.SerializeInventory;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetProgram;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.inventory.InventoryView;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
 /**
+ * The program editor. Everything in the top inventory is virtual: nothing can be taken out of it, and storage disks are
+ * copied into a program rather than consumed.
+ *
  * @author eccentric_nz
  */
 public class HandlesProgramListener implements Listener {
 
+    private static final List<Material> STORAGE_DISKS = List.of(Material.MUSIC_DISC_CHIRP, Material.MUSIC_DISC_WAIT, Material.MUSIC_DISC_CAT, Material.MUSIC_DISC_BLOCKS);
     private final TARDIS plugin;
-    private final HashMap<UUID, Integer> scroll_start = new HashMap<>();
-    private final HashMap<UUID, List<HandlesBlock>> scroll_list = new HashMap<>();
-    private final HashMap<UUID, HandlesCategory> scroll_category = new HashMap<>();
-    private final List<Material> allowed = List.of(Material.MUSIC_DISC_CHIRP, Material.MUSIC_DISC_WAIT, Material.MUSIC_DISC_CAT, Material.MUSIC_DISC_BLOCKS);
 
     public HandlesProgramListener(TARDIS plugin) {
         this.plugin = plugin;
     }
 
-    /**
-     * Listens for player clicking inside an inventory. If the inventory is a TARDIS GUI, then the click is processed
-     * accordingly.
-     *
-     * @param event a player clicking an inventory slot
-     */
     @EventHandler(ignoreCancelled = true)
     public void onHandlesGUIClick(InventoryClickEvent event) {
-        InventoryView view = event.getView();
-        if (!(event.getInventory().getHolder(false) instanceof HandlesProgramInventory)) {
+        if (!(event.getInventory().getHolder(false) instanceof HandlesProgramInventory editor)) {
             return;
         }
         Player player = (Player) event.getWhoClicked();
-        UUID uuid = player.getUniqueId();
-        if (!scroll_list.containsKey(uuid)) {
-            scroll_list.put(uuid, HandlesBlock.getControls());
-            scroll_category.put(uuid, HandlesCategory.CONTROL);
-        }
+        ItemStack cursor = player.getItemOnCursor();
+        boolean holdingBlock = HandlesItems.isEditorItem(cursor);
         int slot = event.getRawSlot();
-        if (slot >= 0 && slot < 36) {
-            // only allow Storage Disks
-            ItemStack item = player.getItemOnCursor();
-            if (!allowed.contains(item.getType())) {
+        ClickType click = event.getClick();
+        if (slot < 0 || slot >= 54) {
+            // outside the editor
+            if (holdingBlock) {
+                event.setCancelled(true);
+                player.setItemOnCursor(null);
+            } else if (click.isShiftClick() || click == ClickType.DOUBLE_CLICK) {
                 event.setCancelled(true);
             }
+            return;
         }
-        if (slot < 0 || (slot > 35 && slot < 54)) {
-            event.setCancelled(true);
+        event.setCancelled(true);
+        if (click != ClickType.LEFT && click != ClickType.RIGHT) {
+            return;
+        }
+        if (slot < HandlesItems.PROGRAM_SIZE) {
+            edit(player, event.getInventory(), slot, click == ClickType.RIGHT);
+            return;
         }
         switch (slot) {
-            case 36 -> {
-                // set control blocks
-                scroll_list.put(uuid, HandlesBlock.getControls());
-                setList(uuid, HandlesCategory.CONTROL, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 37 -> {
-                // set operator blocks
-                scroll_list.put(uuid, HandlesBlock.getOperators());
-                setList(uuid, HandlesCategory.OPERATOR, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 38 -> {
-                // set variable blocks
-                scroll_list.put(uuid, HandlesBlock.getVariables());
-                setList(uuid, HandlesCategory.VARIABLE, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 39 -> {
-                // set number blocks
-                scroll_list.put(uuid, HandlesBlock.getNumbers());
-                setList(uuid, HandlesCategory.NUMBER, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 40 -> {
-                // set event blocks
-                scroll_list.put(uuid, HandlesBlock.getEvents());
-                setList(uuid, HandlesCategory.EVENT, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 41 -> {
-                // set command blocks
-                scroll_list.put(uuid, HandlesBlock.getCommands());
-                setList(uuid, HandlesCategory.COMMAND, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 42 -> {
-                // set selector blocks
-                scroll_list.put(uuid, HandlesBlock.getSelectors());
-                setList(uuid, HandlesCategory.SELECTOR, view);
-                scroll_start.put(uuid, 0);
-            }
-            case 43 ->
+            case 36 -> editor.showPalette(HandlesBlock.getControls(), 0);
+            case 37 -> editor.showPalette(HandlesBlock.getOperators(), 0);
+            case 38 -> editor.showPalette(HandlesBlock.getVariables(), 0);
+            case 39 -> editor.showPalette(HandlesBlock.getNumbers(), 0);
+            case 40 -> editor.showPalette(HandlesBlock.getEvents(), 0);
+            case 41 -> editor.showPalette(HandlesBlock.getCommands(), 0);
+            case 42 -> editor.showPalette(HandlesBlock.getSelectors(), 0);
+            case 43 -> {
                 // go to saved disks
-                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () ->
-                            player.openInventory(new HandlesSavedInventory(plugin, uuid.toString()).getInventory()), 2L);
-            case 44 -> {
-                // save program
-                int pid = saveDisk(view, uuid.toString(), player);
-                if (pid != -1) {
-                    close(player);
-                    ItemStack is = ItemStack.of(Material.MUSIC_DISC_WARD, 1);
-                    is.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Handles Program Disk"));
-                    is.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(
-                            Component.text("Untitled Disk"),
-                            Component.text(pid),
-                            Component.text("Checked OUT")
-                    )));
-                    is.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
-                            .addHiddenComponents(TARDISConstants.HIDE)
-                            .build());
-                    player.getWorld().dropItemNaturally(player.getLocation(), is);
-                    plugin.getMessenger().sendColouredCommand(player, "HANDLES_SAVED", "/tardishandles disk [name]", plugin);
-                } else {
-                    plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_NOTHING");
-                }
+                HandlesProgramInventory.keepDraft(player.getUniqueId(), editor);
+                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () ->
+                        player.openInventory(new HandlesSavedInventory(plugin, player.getUniqueId().toString()).getInventory()), 1L);
             }
+            case 44 -> save(player, editor);
             case 45, 46, 47, 48, 49, 50, 51 -> {
-                // duplicate Item stack on cursor
-                ItemStack is = view.getItem(slot);
-                ItemStack cursor = player.getItemOnCursor();
-                if (is == null || cursor.isSimilar(is)) {
-                    player.setItemOnCursor(null);
-                } else {
-                    player.setItemOnCursor(is.clone());
-                }
-                if (is != null) {
-                    is.setAmount(1);
+                // don't overwrite a real item the player is holding
+                if (cursor.isEmpty() || holdingBlock) {
+                    ItemStack block = event.getInventory().getItem(slot);
+                    player.setItemOnCursor(block == null || cursor.isSimilar(block) ? null : block.clone());
                 }
             }
-            case 52 -> {
-                // scroll left
-                if (scroll_category.get(uuid).getSize() > 7) {
-                    int startl;
-                    int max = scroll_list.get(uuid).size() - 7;
-                    if (scroll_start.containsKey(uuid)) {
-                        startl = scroll_start.get(uuid) + 1;
-                        if (startl >= max) {
-                            startl = max;
-                        }
-                    } else {
-                        startl = 1;
-                    }
-                    scroll_start.put(uuid, startl);
-                    for (int i = 0; i < 7; i++) {
-                        // setSlot(Inventory inv, int slot, TARDISHandlesBlock block)
-                        setSlot(view, (45 + i), scroll_list.get(uuid).get(startl + i));
-                    }
-                }
-            }
-            case 53 -> {
-                // scroll right
-                if (scroll_category.get(uuid).getSize() > 7) {
-                    int startr;
-                    if (scroll_start.containsKey(uuid)) {
-                        startr = scroll_start.get(uuid) - 1;
-                        if (startr <= 0) {
-                            startr = 0;
-                        }
-                    } else {
-                        startr = 0;
-                    }
-                    scroll_start.put(uuid, startr);
-                    for (int i = 0; i < 7; i++) {
-                        // setSlot(Inventory inv, int slot, TARDISHandlesBlock block)
-                        setSlot(view, (45 + i), scroll_list.get(uuid).get(startr + i));
-                    }
-                }
-            }
+            case 52 -> editor.scroll(-1);
+            case 53 -> editor.scroll(1);
             default -> {
-                ItemStack item = player.getItemOnCursor();
-                if (slot > 53 && item.getType().equals(Material.PAPER)) {
-                    event.setCancelled(true);
-                    player.setItemOnCursor(null);
-                }
             }
         }
     }
 
+    /**
+     * Left click picks up, places or swaps a block. Right click removes a block, or places one and keeps holding it.
+     */
+    private void edit(Player player, Inventory inventory, int slot, boolean right) {
+        ItemStack cursor = player.getItemOnCursor();
+        ItemStack there = inventory.getItem(slot);
+        if (cursor.isEmpty()) {
+            if (there != null) {
+                inventory.setItem(slot, null);
+                if (!right) {
+                    player.setItemOnCursor(HandlesItems.tag(there.clone()));
+                }
+            }
+        } else if (HandlesItems.isEditorItem(cursor)) {
+            inventory.setItem(slot, cursor.asOne());
+            if (!right) {
+                player.setItemOnCursor(there == null ? null : HandlesItems.tag(there.clone()));
+            }
+        } else if (STORAGE_DISKS.contains(cursor.getType())) {
+            // the player keeps their disk
+            inventory.setItem(slot, HandlesItems.tag(cursor.asOne()));
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
+    public void onHandlesGUIDrag(InventoryDragEvent event) {
+        if (!(event.getInventory().getHolder(false) instanceof HandlesProgramInventory)) {
+            return;
+        }
+        boolean block = HandlesItems.isEditorItem(event.getOldCursor());
+        if (!block && event.getRawSlots().stream().noneMatch(s -> s < 54)) {
+            return;
+        }
+        event.setCancelled(true);
+        // treat a tiny drag over one program slot as a click
+        if (event.getRawSlots().size() == 1) {
+            int slot = event.getRawSlots().iterator().next();
+            if (slot < HandlesItems.PROGRAM_SIZE) {
+                Player player = (Player) event.getWhoClicked();
+                Inventory inventory = event.getInventory();
+                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+                    if (player.getOpenInventory().getTopInventory().equals(inventory)) {
+                        edit(player, inventory, slot, false);
+                    }
+                }, 1L);
+            }
+        }
+    }
+
+    @EventHandler
     public void onHandlesProgramClose(InventoryCloseEvent event) {
         if (!(event.getInventory().getHolder(false) instanceof HandlesProgramInventory)) {
             return;
         }
-        Player p = (Player) event.getPlayer();
-        ItemStack item = p.getItemOnCursor();
-        if (item.getType().equals(Material.PAPER)) {
-            p.setItemOnCursor(null);
+        Player player = (Player) event.getPlayer();
+        if (HandlesItems.isEditorItem(player.getItemOnCursor())) {
+            player.setItemOnCursor(null);
         }
     }
 
-    /**
-     * Sets an ItemStack to the specified inventory slot updating the display name and setting any lore.
-     *
-     * @param view  the inventory to update
-     * @param slot  the slot number to update
-     * @param block the program block
-     */
-    private void setSlot(InventoryView view, int slot, HandlesBlock block) {
-        ItemStack is = ItemStack.of(Material.PAPER, 1);
-        is.setData(DataComponentTypes.CUSTOM_NAME, Component.text(block.getDisplayName()));
-        if (block.getLore() != null) {
-            is.setData(DataComponentTypes.LORE, ItemLore.lore(block.getLore()));
+    private void save(Player player, HandlesProgramInventory editor) {
+        ItemStack[] blocks = Arrays.copyOf(editor.getInventory().getContents(), HandlesItems.PROGRAM_SIZE);
+        if (Arrays.stream(blocks).allMatch(is -> is == null || is.isEmpty())) {
+            plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_NOTHING");
+            return;
         }
-        view.setItem(slot, is);
+        HandlesScript script;
+        try {
+            script = new HandlesCompiler(HandlesItems.tokenise(blocks)).compile();
+        } catch (HandlesProgramException e) {
+            // leave the editor open so it can be fixed
+            plugin.getMessenger().handlesMessage(player, e.getMessage());
+            return;
+        }
+        String serialized = SerializeInventory.itemStacksToString(blocks);
+        String uuid = player.getUniqueId().toString();
+        int pid = editor.getProgramId();
+        ResultSetProgram rsp = new ResultSetProgram(plugin, pid);
+        if (pid != 0 && rsp.resultSet() && rsp.getProgram().getUuid().equals(uuid)) {
+            // update the existing program
+            HashMap<String, Object> set = new HashMap<>();
+            set.put("inventory", serialized);
+            HashMap<String, Object> where = new HashMap<>();
+            where.put("program_id", pid);
+            plugin.getQueryFactory().doSyncUpdate("programs", set, where);
+            plugin.getMessenger().handlesMessage(player, "Program updated.");
+        } else {
+            HashMap<String, Object> set = new HashMap<>();
+            set.put("uuid", uuid);
+            set.put("name", "Untitled Disk");
+            set.put("inventory", serialized);
+            set.put("parsed", "");
+            set.put("checked", 1);
+            pid = plugin.getQueryFactory().doSyncInsert("programs", set);
+            dropDisk(player, pid);
+        }
+        HandlesProcessor.arm(plugin, player.getUniqueId(), pid, script.trigger());
+        if (script.trigger() != null) {
+            plugin.getMessenger().handlesMessage(player, "I will run this program on the " + script.trigger().name().replace('_', ' ') + " event.");
+        }
+        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> player.closeInventory(), 1L);
     }
 
-    private void setList(UUID uuid, HandlesCategory category, InventoryView view) {
-        scroll_category.put(uuid, category);
-        for (int i = 0; i < 7; i++) {
-            if (i < category.getSize()) {
-                setSlot(view, (45 + i), scroll_list.get(uuid).get(i));
-            } else {
-                view.setItem(45 + i, null);
-            }
-        }
-    }
-
-    private int saveDisk(InventoryView view, String uuid, Player player) {
-        int pid = -1;
-        ItemStack[] stack = new ItemStack[36];
-        for (int i = 0; i < 36; i++) {
-            if (view.getItem(i) != null) {
-                stack[i] = view.getItem(i);
-                pid++;
-            }
-        }
-        // there should be a minimum size for a valid program e.g. selector + command
-        if (pid > 1) {
-            // validate the program
-            HandlesValidator validator = new HandlesValidator(plugin, stack, player);
-            if (validator.validateDisk()) {
-                String serialized = SerializeInventory.itemStacksToString(stack);
-                HashMap<String, Object> set = new HashMap<>();
-                set.put("uuid", uuid);
-                set.put("name", "Untitled Disk");
-                set.put("inventory", serialized);
-                set.put("checked", 1);
-                pid = plugin.getQueryFactory().doSyncInsert("programs", set);
-            } else {
-                // not valid so reset pid
-                pid = -1;
-            }
-        }
-        return pid;
-    }
-
-    /**
-     * Closes the inventory.
-     *
-     * @param p the player using the GUI
-     */
-    private void close(Player p) {
-        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, p::closeInventory, 1L);
+    private void dropDisk(Player player, int pid) {
+        ItemStack is = ItemStack.of(Material.MUSIC_DISC_WARD, 1);
+        is.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Handles Program Disk"));
+        is.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(
+                Component.text("Untitled Disk"),
+                Component.text(pid),
+                Component.text("Checked OUT")
+        )));
+        is.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
+                .addHiddenComponents(TARDISConstants.HIDE)
+                .build());
+        player.getWorld().dropItemNaturally(player.getLocation(), is);
+        plugin.getMessenger().sendColouredCommand(player, "HANDLES_SAVED", "/tardishandles disk [name]", plugin);
     }
 }

@@ -21,6 +21,8 @@ import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.handles.HandlesProcessor;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetProgram;
 import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.api.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
@@ -70,6 +72,8 @@ public class AdvancedConsoleCloseListener implements Listener {
                 onlythese.add(dc.getMaterial());
             }
         }
+        // Handles program disks
+        onlythese.add(Material.MUSIC_DISC_WARD);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -134,6 +138,10 @@ public class AdvancedConsoleCloseListener implements Listener {
                     ItemLore lore = is.getData(DataComponentTypes.LORE);
                     if (lore == null) {
                         return;
+                    }
+                    if (mat == Material.MUSIC_DISC_WARD) {
+                        runProgram(player, lore);
+                        continue;
                     }
                     String first = ComponentUtils.stripColour(lore.lines().getFirst());
                     if (!first.equals("Blank")) {
@@ -379,5 +387,24 @@ public class AdvancedConsoleCloseListener implements Listener {
         HashMap<String, Object> where = new HashMap<>();
         where.put("uuid", uuid);
         plugin.getQueryFactory().doSyncUpdate("storage", set, where);
+    }
+
+    /**
+     * Runs, or arms, the Handles program stored on a disk.
+     */
+    private void runProgram(Player player, ItemLore lore) {
+        if (!plugin.getHandlesConfig().getBoolean("enabled") || !TARDISPermission.hasPermission(player, "tardis.handles.use") || lore.lines().size() < 2) {
+            return;
+        }
+        // the second line of lore is the program id
+        int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(lore.lines().get(1)));
+        ResultSetProgram rsp = new ResultSetProgram(plugin, pid);
+        if (!rsp.resultSet() || !rsp.getProgram().getUuid().equals(player.getUniqueId().toString())) {
+            plugin.getMessenger().handlesMessage(player, "I can't find that program in your files.");
+            return;
+        }
+        // wait for the console to finish closing
+        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () ->
+                new HandlesProcessor(plugin, rsp.getProgram(), player, pid).processDisk(), 1L);
     }
 }

@@ -28,8 +28,11 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.InventoryView;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -42,6 +45,7 @@ import java.util.UUID;
  */
 public class HandlesSavedListener extends TARDISMenuListener {
 
+    private static final int PROGRAM_SLOTS = 45;
     private final TARDIS plugin;
     private final HashMap<UUID, Integer> selectedSlot = new HashMap<>();
 
@@ -50,12 +54,6 @@ public class HandlesSavedListener extends TARDISMenuListener {
         this.plugin = plugin;
     }
 
-    /**
-     * Listens for player clicking inside an inventory. If the inventory is a TARDIS GUI, then the click is processed
-     * accordingly.
-     *
-     * @param event a player clicking an inventory slot
-     */
     @EventHandler(ignoreCancelled = true)
     public void onHandlesGUIClick(InventoryClickEvent event) {
         if (!(event.getInventory().getHolder(false) instanceof HandlesSavedInventory)) {
@@ -64,143 +62,146 @@ public class HandlesSavedListener extends TARDISMenuListener {
         Player player = (Player) event.getWhoClicked();
         UUID uuid = player.getUniqueId();
         int slot = event.getRawSlot();
-        if (slot < 54) {
-            event.setCancelled(true);
+        ClickType click = event.getClick();
+        if (slot < 0 || slot >= 54) {
+            if (click.isShiftClick() || click == ClickType.DOUBLE_CLICK) {
+                event.setCancelled(true);
+            }
+            return;
         }
-        InventoryView view = event.getView();
-        if (slot < 36) {
-            ItemStack record = player.getItemOnCursor();
-            if (!record.getType().isAir()) {
-                if (record.getType().equals(Material.MUSIC_DISC_WARD)) {
-                    ItemStack disk = view.getItem(slot);
-                    if (disk != null && record.isSimilar(disk)) {
-                        List<Component> lore = new ArrayList<>(disk.getData(DataComponentTypes.LORE).lines());
-                        // ckeck in
-                        int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(lore.get(1)));
-                        HashMap<String, Object> set = new HashMap<>();
-                        set.put("checked", 0);
-                        HashMap<String, Object> where = new HashMap<>();
-                        where.put("program_id", pid);
-                        plugin.getQueryFactory().doUpdate("programs", set, where);
-                        player.setItemOnCursor(null);
-                        lore.set(2, Component.text("Checked IN"));
-                        disk.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
-                    }
+        event.setCancelled(true);
+        if (click != ClickType.LEFT && click != ClickType.RIGHT) {
+            return;
+        }
+        Inventory inventory = event.getInventory();
+        if (slot < PROGRAM_SLOTS) {
+            ItemStack disk = inventory.getItem(slot);
+            if (disk == null) {
+                return;
+            }
+            ItemStack cursor = player.getItemOnCursor();
+            if (cursor.isEmpty()) {
+                if (Integer.valueOf(slot).equals(selectedSlot.remove(uuid))) {
+                    highlight(inventory, -1);
+                } else {
+                    selectedSlot.put(uuid, slot);
+                    highlight(inventory, slot);
                 }
-            } else {
-                selectedSlot.put(uuid, slot);
-                // add / remove "Selected"
-                setSlots(view, slot);
+            } else if (cursor.getType() == Material.MUSIC_DISC_WARD && programId(cursor) == programId(disk)) {
+                // check in
+                update(programId(disk), "checked", 0);
+                player.setItemOnCursor(null);
+                setChecked(disk, "Checked IN");
             }
+            return;
         }
-        if (slot == 45) {
+        switch (slot) {
             // back to editor
-            plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () ->
-                    player.openInventory(new HandlesProgramInventory(plugin, 0).getInventory()), 2L);
-        }
-        if (slot == 47) {
-            // load program
-            if (selectedSlot.containsKey(uuid)) {
-                ItemStack is = view.getItem(selectedSlot.get(uuid));
-                int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(is.getData(DataComponentTypes.LORE).lines().get(1)));
-                selectedSlot.put(uuid, null);
-                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () ->
-                        player.openInventory(new HandlesProgramInventory(plugin, pid).getInventory()), 2L);
-            } else {
-                plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_SELECT");
-            }
-        }
-        if (slot == 48) {
-            // deactivate program
-            if (selectedSlot.containsKey(uuid)) {
-                ItemStack is = view.getItem(selectedSlot.get(uuid));
-                int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(is.getData(DataComponentTypes.LORE).lines().get(1)));
-                HashMap<String, Object> where = new HashMap<>();
-                where.put("program_id", pid);
-                HashMap<String, Object> set = new HashMap<>();
-                set.put("parsed", "");
-                plugin.getQueryFactory().doUpdate("programs", set, where);
-                // update lore
-                List<Component> lore = new ArrayList<>(is.getData(DataComponentTypes.LORE).lines());
-                lore.remove(3);
-                is.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
-                selectedSlot.put(uuid, null);
-            } else {
-                plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_SELECT");
-            }
-        }
-        if (slot == 49) {
-            // delete program
-            if (selectedSlot.containsKey(uuid)) {
-                ItemStack is = view.getItem(selectedSlot.get(uuid));
-                int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(is.getData(DataComponentTypes.LORE).lines().get(1)));
-                HashMap<String, Object> where = new HashMap<>();
-                where.put("program_id", pid);
-                plugin.getQueryFactory().doDelete("programs", where);
-                // remove item stack
-                event.getClickedInventory().clear(selectedSlot.get(uuid));
-                setSlots(view, -1);
-                selectedSlot.put(uuid, null);
-            } else {
-                plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_SELECT");
-            }
-        }
-        if (slot == 51) {
-            // check out program
-            if (selectedSlot.containsKey(uuid)) {
-                ItemStack is = view.getItem(selectedSlot.get(uuid));
-                if (is != null) {
-                    List<Component> lore = new ArrayList<>(is.getData(DataComponentTypes.LORE).lines());
-                    if (ComponentUtils.stripColour(lore.get(2)).equals("Checked OUT")) {
-                        plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_CHECKED");
-                        return;
-                    }
-                    lore.set(2, Component.text("Checked OUT"));
-                    is.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
-                    setSlots(view, -1);
-                    selectedSlot.put(uuid, null);
-                    ItemStack clone = is.clone();
-                    player.getWorld().dropItemNaturally(player.getLocation(), clone);
-                    // check out
-                    int pid = TARDISNumberParsers.parseInt(ComponentUtils.stripColour(lore.get(1)));
-                    HashMap<String, Object> set = new HashMap<>();
-                    set.put("checked", 1);
+            case 45 -> open(player, () -> HandlesProgramInventory.fromDraft(plugin, uuid).getInventory());
+            case 47, 48, 49, 51 -> {
+                Integer selected = selectedSlot.get(uuid);
+                ItemStack disk = selected == null ? null : inventory.getItem(selected);
+                if (disk == null) {
+                    plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_SELECT");
+                    return;
+                }
+                int pid = programId(disk);
+                if (slot == 47) {
+                    // load program
+                    HandlesProgramInventory.discardDraft(uuid);
+                    open(player, () -> new HandlesProgramInventory(plugin, pid).getInventory());
+                } else if (slot == 48) {
+                    // deactivate program
+                    update(pid, "parsed", "");
+                    List<Component> lore = lore(disk);
+                    lore.removeIf(line -> ComponentUtils.stripColour(line).equals("Running"));
+                    disk.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
+                } else if (slot == 49) {
+                    // delete program
                     HashMap<String, Object> where = new HashMap<>();
                     where.put("program_id", pid);
-                    plugin.getQueryFactory().doUpdate("programs", set, where);
+                    plugin.getQueryFactory().doDelete("programs", where);
+                    inventory.setItem(selected, null);
+                    selectedSlot.remove(uuid);
+                } else {
+                    checkOut(player, disk, pid);
                 }
-            } else {
-                plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_SELECT");
             }
+            case 53 -> close(player);
+            default -> { }
         }
-        if (slot == 53) {
-            // close
-            selectedSlot.put(uuid, null);
-            close(player);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHandlesGUIDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder(false) instanceof HandlesSavedInventory && event.getRawSlots().stream().anyMatch(s -> s < 54)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onHandlesSavedClose(InventoryCloseEvent event) {
+        if (event.getInventory().getHolder(false) instanceof HandlesSavedInventory) {
+            selectedSlot.remove(event.getPlayer().getUniqueId());
+        }
+    }
+
+    private void open(Player player, java.util.function.Supplier<Inventory> inventory) {
+        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> player.openInventory(inventory.get()), 1L);
+    }
+
+    private void checkOut(Player player, ItemStack disk, int pid) {
+        List<Component> lore = lore(disk);
+        if (lore.size() > 2 && ComponentUtils.stripColour(lore.get(2)).equals("Checked OUT")) {
+            plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_CHECKED");
+            return;
+        }
+        setChecked(disk, "Checked OUT");
+        update(pid, "checked", 1);
+        ItemStack copy = disk.clone();
+        List<Component> copied = lore(copy);
+        copied.removeIf(line -> ComponentUtils.stripColour(line).equals("Selected"));
+        copy.setData(DataComponentTypes.LORE, ItemLore.lore(copied));
+        player.getWorld().dropItemNaturally(player.getLocation(), copy);
+    }
+
+    private void update(int pid, String column, Object value) {
+        HashMap<String, Object> set = new HashMap<>();
+        set.put(column, value);
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("program_id", pid);
+        plugin.getQueryFactory().doSyncUpdate("programs", set, where);
+    }
+
+    private static List<Component> lore(ItemStack is) {
+        ItemLore lore = is.getData(DataComponentTypes.LORE);
+        return lore == null ? new ArrayList<>() : new ArrayList<>(lore.lines());
+    }
+
+    private static int programId(ItemStack is) {
+        List<Component> lore = lore(is);
+        return lore.size() < 2 ? -1 : TARDISNumberParsers.parseInt(ComponentUtils.stripColour(lore.get(1)));
+    }
+
+    private static void setChecked(ItemStack disk, String checked) {
+        List<Component> lore = lore(disk);
+        if (lore.size() > 2) {
+            lore.set(2, Component.text(checked));
+            disk.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
         }
     }
 
     /**
-     * Sets an ItemStack to the specified inventory slot updating the display name and setting any lore.
-     *
-     * @param view the inventory to update
-     * @param slot the slot number to add a line of lore to
+     * Marks one program as selected, and un-marks all the others.
      */
-    private void setSlots(InventoryView view, int slot) {
-        for (int s = 0; s < 45; s++) {
-            ItemStack is = view.getItem(s);
+    private void highlight(Inventory inventory, int slot) {
+        for (int s = 0; s < PROGRAM_SLOTS; s++) {
+            ItemStack is = inventory.getItem(s);
             if (is != null) {
-                List<Component> lore = new ArrayList<>(is.getData(DataComponentTypes.LORE).lines());
-                if (s == slot && lore != null) {
-                    if (lore.contains(Component.text("Selected", NamedTextColor.GREEN))) {
-                        if (lore.contains(Component.text("Running", NamedTextColor.AQUA))) {
-                            lore.remove(4);
-                        } else {
-                            lore.remove(3);
-                        }
-                    } else {
-                        lore.add(Component.text("Selected", NamedTextColor.GREEN));
-                    }
+                List<Component> lore = lore(is);
+                lore.removeIf(line -> ComponentUtils.stripColour(line).equals("Selected"));
+                if (s == slot) {
+                    lore.add(Component.text("Selected", NamedTextColor.GREEN));
                 }
                 is.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
             }

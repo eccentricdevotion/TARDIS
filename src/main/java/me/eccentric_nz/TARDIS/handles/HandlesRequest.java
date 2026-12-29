@@ -120,7 +120,7 @@ public class HandlesRequest {
                     }
                     PlayerInventory pi = player.getInventory();
                     ItemStack communicator = pi.getHelmet();
-                    if (!communicator.getType().equals(Material.LEATHER_HELMET) || !ComponentUtils.isNamed(communicator, "TARDIS Communicator")) {
+                    if (communicator == null || !communicator.getType().equals(Material.LEATHER_HELMET) || !ComponentUtils.isNamed(communicator, "TARDIS Communicator")) {
                         plugin.getMessenger().send(player, TardisModule.TARDIS, "HANDLES_COMMUNICATOR");
                         return;
                     }
@@ -317,9 +317,9 @@ public class HandlesRequest {
                                     plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> player.performCommand("tardistravel player " + name + " kzsbtr1h2"), 1L);
                                     return;
                                 }
-                                // don't understand
-                                plugin.getMessenger().handlesSend(player, "HANDLES_NO_COMMAND");
                             }
+                            // don't understand
+                            plugin.getMessenger().handlesSend(player, "HANDLES_NO_COMMAND");
                         }
                     }
                     case "travel.area" -> {
@@ -414,16 +414,19 @@ public class HandlesRequest {
                 // try custom-commands
                 for (String k : plugin.getHandlesConfig().getConfigurationSection("custom-commands").getKeys(false)) {
                     Pattern pattern = HandlesPattern.getPattern(k, true);
+                    if (pattern == null) {
+                        continue;
+                    }
                     Matcher m = pattern.matcher(removed);
                     if (m.find()) {
                         matched = true;
                         key = k;
-                        if (m.groupCount() > 0) {
-                            groups = new ArrayList<>();
-                            for (int i = 0; i < m.groupCount(); i++) {
-                                groups.add(m.group(i + 1));
-                            }
+                        groups = new ArrayList<>();
+                        for (int i = 0; i < m.groupCount(); i++) {
+                            // optional groups that didn't match are null
+                            groups.add(Objects.requireNonNullElse(m.group(i + 1), ""));
                         }
+                        break;
                     }
                 }
                 //

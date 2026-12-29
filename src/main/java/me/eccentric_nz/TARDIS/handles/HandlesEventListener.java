@@ -16,119 +16,124 @@
  */
 package me.eccentric_nz.TARDIS.handles;
 
-import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.api.event.*;
-import me.eccentric_nz.TARDIS.database.data.Program;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetProgramFromEvent;
-import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Runs armed programs when their event happens.
+ */
 public class HandlesEventListener implements Listener {
 
     /**
-     * Process the program
+     * Stops a program that causes its own event from looping
      */
-    private final Callback<Program> programCallback = (Program program) -> {
-        Player player = Bukkit.getPlayer(UUID.fromString(program.getUuid()));
-        if (player != null && player.isOnline()) {
-            ItemStack[] stack = program.getInventory();
-            int i = 0;
-            for (ItemStack is : stack) {
-                // find the ARTRON / DO
-                if (is != null) {
-                    HandlesBlock thb = HandlesBlock.BY_NAME.get(ComponentUtils.stripColour(is.getData(DataComponentTypes.CUSTOM_NAME)));
-                    HandlesProcessor processor = new HandlesProcessor(TARDIS.plugin, program, player, program.getProgram_id());
-                    switch (thb) {
-                        case ARTRON -> {
-                            processor.processArtronCommand(i + 1);
-                            return;
-                        }
-                        case DO -> {
-                            processor.processCommand(i + 1);
-                            return;
-                        }
-                        default -> {
-                        }
-                    }
-                }
-                i++;
-            }
-        }
-    };
+    private static final long COOLDOWN = 5000;
+    private final Map<String, Long> lastRun = new HashMap<>();
 
+    @EventHandler
     public void onHandlesArtron(TARDISArtronEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "ARTRON");
+        onEvent(event.getPlayer().getUniqueId(), "ARTRON");
     }
 
+    @EventHandler
     public void onHandlesSiegeOff(TARDISSiegeOffEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "SIEGE_OFF");
+        onEvent(event.getPlayer().getUniqueId(), "SIEGE_OFF");
     }
 
+    @EventHandler
     public void onHandlesSiegeOn(TARDISSiegeEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "SIEGE_ON");
+        onEvent(event.getPlayer().getUniqueId(), "SIEGE_ON");
     }
 
+    @EventHandler
     public void onHandlesMaterialise(TARDISMaterialisationEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "MATERIALISE");
+        onEvent(event.getPlayer().getUniqueId(), "MATERIALISE");
     }
 
+    @EventHandler
     public void onHandlesDematerialise(TARDISDematerialisationEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "DEMATERIALISE");
+        onEvent(event.getPlayer().getUniqueId(), "DEMATERIALISE");
     }
 
+    @EventHandler
     public void onHandlesEnter(TARDISEnterEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "ENTER");
+        onEvent(event.getPlayer().getUniqueId(), "ENTER");
     }
 
+    @EventHandler
     public void onHandlesExit(TARDISExitEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "EXIT");
+        onEvent(event.getPlayer().getUniqueId(), "EXIT");
     }
 
+    @EventHandler
     public void onHandlesHADS(TARDISHADSEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "HADS");
+        onEvent(event.getPlayer().getUniqueId(), "HADS");
     }
 
+    @EventHandler
     public void onHandlesLogout(PlayerQuitEvent event) {
-        getProgram(event.getPlayer().getUniqueId().toString(), "LOG_OUT");
-    }
-
-    public void onHandlesTimeLordDeath(PlayerDeathEvent event) {
-        getProgram(event.getEntity().getUniqueId().toString(), "DEATH");
-    }
-
-    /**
-     * Retrieve a Program asynchronously from the database
-     */
-    private void getProgram(String uuid, String event) {
-        if (TARDIS.plugin.getHandlesConfig().getBoolean("enabled")) {
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    ResultSetProgramFromEvent rs = new ResultSetProgramFromEvent(TARDIS.plugin, uuid, event);
-                    if (rs.resultSet()) {
-                        programCallback.execute(rs.getProgram());
-                    }
-                }
-            }.runTaskAsynchronously(TARDIS.plugin);
+        // the player will be gone next tick, so this one can't wait
+        if (enabled()) {
+            run(event.getPlayer(), "LOG_OUT", find(event.getPlayer().getUniqueId(), "LOG_OUT"));
         }
     }
 
-    /**
-     * Callback to get data asynchronously from the database.
-     *
-     * @param <T> The Object type we want to return
-     */
-    interface Callback<T> {
+    @EventHandler
+    public void onHandlesTimeLordDeath(PlayerDeathEvent event) {
+        onEvent(event.getEntity().getUniqueId(), "DEATH");
+    }
 
-        void execute(T response);
+    private boolean enabled() {
+        return TARDIS.plugin.getHandlesConfig().getBoolean("enabled");
+    }
+
+    private ResultSetProgramFromEvent find(UUID uuid, String event) {
+        ResultSetProgramFromEvent rs = new ResultSetProgramFromEvent(TARDIS.plugin, uuid.toString(), event);
+        return rs.resultSet() ? rs : null;
+    }
+
+    /**
+     * Queries the database off the main thread, then runs the program back on it.
+     */
+    private void onEvent(UUID uuid, String event) {
+        if (!enabled()) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskAsynchronously(TARDIS.plugin, () -> {
+            ResultSetProgramFromEvent found = find(uuid, event);
+            if (found != null) {
+                Bukkit.getScheduler().runTask(TARDIS.plugin, () -> {
+                    Player player = Bukkit.getPlayer(uuid);
+                    if (player != null) {
+                        run(player, event, found);
+                    }
+                });
+            }
+        });
+    }
+
+    private void run(Player player, String event, ResultSetProgramFromEvent found) {
+        if (found == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        String key = player.getUniqueId() + event;
+        Long last = lastRun.get(key);
+        if (last != null && now - last < COOLDOWN) {
+            return;
+        }
+        lastRun.put(key, now);
+        new HandlesProcessor(TARDIS.plugin, found.getProgram(), player, found.getProgram().getProgram_id()).processEvent();
     }
 }

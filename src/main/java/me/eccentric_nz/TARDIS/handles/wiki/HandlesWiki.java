@@ -39,7 +39,7 @@ public class HandlesWiki {
     }
 
     public void getLinks(String query, Player player) {
-        Pattern pattern = Pattern.compile(query, Pattern.CASE_INSENSITIVE);
+        Pattern pattern = Pattern.compile(Pattern.quote(query), Pattern.CASE_INSENSITIVE);
         Set<WikiLink> results = new HashSet<>();
         // <a title="Dev commands" href="/commands/dev">Dev commands</a>
         try {
