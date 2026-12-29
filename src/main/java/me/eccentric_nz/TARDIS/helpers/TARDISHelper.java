@@ -23,6 +23,7 @@ import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiseListener;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiser;
 import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISPlayerDisguiser;
 import me.eccentric_nz.TARDIS.logging.TARDISLogFilter;
+import me.eccentric_nz.TARDIS.planets.TARDISPlanetData;
 import me.eccentric_nz.TARDIS.skins.ChameleonArchDisguiser;
 import me.eccentric_nz.tardischunkgenerator.worldgen.feature.CustomTree;
 import me.eccentric_nz.tardischunkgenerator.worldgen.feature.TARDISTree;
@@ -49,9 +50,11 @@ import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.entity.CraftVillager;
-import org.bukkit.entity.*;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.map.MapView;
-import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -288,14 +291,6 @@ public class TARDISHelper {
         entries.add(uuid, GossipType.MINOR_POSITIVE, reputation[GossipType.MINOR_POSITIVE.ordinal()]);
         entries.add(uuid, GossipType.MAJOR_POSITIVE, reputation[GossipType.MAJOR_POSITIVE.ordinal()]);
         entries.add(uuid, GossipType.TRADING, reputation[GossipType.TRADING.ordinal()]);
-    }
-
-    public int castFakeItemFrame(ItemFrame frame, Player player, Vector location) {
-        return TARDISItemFrameFaker.cast(frame, player, location);
-    }
-
-    public void removeFakeItemFrame(int id, Player player) {
-        TARDISItemFrameFaker.remove(id, player);
     }
 
     /**
