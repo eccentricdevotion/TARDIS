@@ -22,7 +22,7 @@ import me.eccentric_nz.TARDIS.advanced.CircuitChecker;
 import me.eccentric_nz.TARDIS.advanced.CircuitDamager;
 import me.eccentric_nz.TARDIS.artron.ArtronLevels;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
-import me.eccentric_nz.TARDIS.builders.utility.SculkShrieker;
+import me.eccentric_nz.TARDIS.builders.utility.SculkShriekerRotor;
 import me.eccentric_nz.TARDIS.camera.CameraTracker;
 import me.eccentric_nz.TARDIS.database.data.Current;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
@@ -173,7 +173,7 @@ public class SonicHandbrake {
                     if (tardis.getRotor() != null) {
                         if (tardis.getRotor() == TARDISConstants.UUID_ZERO) {
                             // get sculk shrieker and set shrieking
-                            SculkShrieker.setRotor(id);
+                            SculkShriekerRotor.start(id);
                         } else {
                             ItemFrame itemFrame = TimeRotor.getItemFrame(tardis.getRotor());
                             if (itemFrame != null) {
@@ -188,7 +188,7 @@ public class SonicHandbrake {
                     // stop time rotor?
                     if (tardis.getRotor() != null) {
                         if (tardis.getRotor() == TARDISConstants.UUID_ZERO) {
-                            SculkShrieker.stopRotor(id);
+                            SculkShriekerRotor.stop(id);
                         } else {
                             ItemFrame itemFrame = TimeRotor.getItemFrame(tardis.getRotor());
                             if (itemFrame != null) {

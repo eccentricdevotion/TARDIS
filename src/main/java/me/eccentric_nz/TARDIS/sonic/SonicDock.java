@@ -23,7 +23,7 @@ import me.eccentric_nz.TARDIS.advanced.CircuitChecker;
 import me.eccentric_nz.TARDIS.advanced.CircuitDamager;
 import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
-import me.eccentric_nz.TARDIS.builders.utility.SculkShrieker;
+import me.eccentric_nz.TARDIS.builders.utility.SculkShriekerRotor;
 import me.eccentric_nz.TARDIS.console.interaction.SonicConsoleRecharge;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.custommodels.keys.SonicItem;
@@ -260,7 +260,7 @@ public class SonicDock {
                                     if (tardis.getRotor() != null) {
                                         if (tardis.getRotor() == TARDISConstants.UUID_ZERO) {
                                             // get sculk shrieker and set shreiking
-                                            SculkShrieker.setRotor(id);
+                                            SculkShriekerRotor.start(id);
                                         } else {
                                             ItemFrame itemFrame = TimeRotor.getItemFrame(tardis.getRotor());
                                             if (itemFrame != null) {

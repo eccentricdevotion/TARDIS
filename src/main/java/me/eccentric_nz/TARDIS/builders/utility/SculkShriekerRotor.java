@@ -18,27 +18,30 @@ package me.eccentric_nz.TARDIS.builders.utility;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetShrieker;
-import me.eccentric_nz.TARDIS.helpers.Shrieker;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.SculkShrieker;
 
-public class SculkShrieker {
+public class SculkShriekerRotor {
 
-    public static void setRotor(int id) {
+    public static void start(int id) {
         ResultSetShrieker rs = new ResultSetShrieker(TARDIS.plugin, id);
         if (rs.resultSet()) {
             Location location = TARDISStaticLocationGetters.getLocationFromBukkitString(rs.getLocation());
             Block block = location.getBlock();
             if (block.getType() == Material.SCULK_SHRIEKER) {
-                int task = TARDIS.plugin.getServer().getScheduler().scheduleSyncRepeatingTask(TARDIS.plugin, () -> Shrieker.shriek(block), 2L, 90L);
+                int task = TARDIS.plugin.getServer().getScheduler().scheduleSyncRepeatingTask(TARDIS.plugin, () -> {
+                    SculkShrieker sculkShrieker = (SculkShrieker) block.getState();
+                    sculkShrieker.tryShriek(null);
+                }, 2L, 90L);
                 TARDIS.plugin.getTrackerKeeper().getShriekers().put(id, task);
             }
         }
     }
 
-    public static void stopRotor(int id) {
+    public static void stop(int id) {
         int task = TARDIS.plugin.getTrackerKeeper().getShriekers().getOrDefault(id, -1);
         if (task != -1) {
             TARDIS.plugin.getServer().getScheduler().cancelTask(task);
