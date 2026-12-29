@@ -27,13 +27,11 @@ import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.lazarus.LazarusVariants;
 import me.eccentric_nz.TARDIS.utility.*;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.*;
 import org.bukkit.entity.Villager.Profession;
-import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.*;
@@ -97,9 +95,7 @@ public class TARDISMonsterRunnable implements Runnable {
             if (plugin.getConfig().getInt("allow.force_field") > 0 && plugin.getTrackerKeeper().getActiveForceFields().containsKey(hidden.getUuid())) {
                 continue;
             }
-            Entity ent = map.getKey().getWorld().spawnEntity(map.getKey(), EntityType.EXPERIENCE_ORB);
-            List<Entity> entities = ent.getNearbyEntities(16, 16, 16);
-            ent.remove();
+            Collection<Entity> entities = map.getKey().getWorld().getNearbyEntities(map.getKey(), 16, 16, 16);
             boolean found = false;
             if (entities.isEmpty()) {
                 continue;
@@ -116,92 +112,14 @@ public class TARDISMonsterRunnable implements Runnable {
             if (!take_action) {
                 continue;
             }
-            boolean twa = plugin.getConfig().getBoolean("modules.weeping_angels");
-            for (Entity e : entities) {
-                EntityType type = e.getType();
-                TARDISMonster tm = new TARDISMonster();
-                String dn = TARDISStringUtils.uppercaseFirst(type.toString().toLowerCase(Locale.ROOT));
-                if (monsters.contains(type)) {
-                    found = true;
-                    switch (type) {
-                        case CREEPER -> {
-                            Creeper creeper = (Creeper) e;
-                            tm.setCharged(creeper.isPowered());
-                            dn = (creeper.isPowered()) ? "Charged Creeper" : "Creeper";
-                        }
-                        case ENDERMAN -> {
-                            Enderman enderman = (Enderman) e;
-                            tm.setCarried(enderman.getCarriedBlock());
-                            if (twa && !e.getPassengers().isEmpty() && e.getPassengers().getFirst().getType().equals(EntityType.GUARDIAN)) {
-                                dn = "Silent";
-                            }
-                        }
-                        case ZOMBIFIED_PIGLIN -> {
-                            PigZombie pigzombie = (PigZombie) e;
-                            tm.setAggressive(pigzombie.isAngry());
-                            tm.setAnger(pigzombie.getAnger());
-                            tm.setEquipment(pigzombie.getEquipment());
-                            if (twa  && pigzombie.getEquipment().getHelmet().hasData(DataComponentTypes.CUSTOM_NAME)) {
-                                String name = ComponentUtils.stripColour(pigzombie.getEquipment().getHelmet().getData(DataComponentTypes.CUSTOM_NAME));
-                                if (name.equals("Ice Warrior Head") || name.equals("Strax Head")) {
-                                    dn = name.substring(0, name.length() - 5);
-                                }
-                            } else {
-                                dn = "Zombified Piglin";
-                            }
-                        }
-                        case SKELETON, STRAY, WITHER_SKELETON -> {
-                            AbstractSkeleton skeleton = (AbstractSkeleton) e;
-                            tm.setEquipment(skeleton.getEquipment());
-                            if (twa  && skeleton.getEquipment().getHelmet().hasData(DataComponentTypes.CUSTOM_NAME)) {
-                                String name = ComponentUtils.stripColour(skeleton.getEquipment().getHelmet().getData(DataComponentTypes.CUSTOM_NAME));
-                                if (name.equals("Dalek Head") || name.equals("Silurian Head") || name.equals("Weeping Angel Head")) {
-                                    dn = name.substring(0, name.length() - 5);
-                                }
-                            }
-                            if (type.equals(EntityType.WITHER_SKELETON)) {
-                                dn = "Wither Skeleton";
-                            }
-                        }
-                        case SLIME -> {
-                            Slime slime = (Slime) e;
-                            tm.setSize(slime.getSize());
-                        }
-                        case HUSK, ZOMBIE, ZOMBIE_VILLAGER -> {
-                            Zombie zombie = (Zombie) e;
-                            tm.setBaby(!zombie.isAdult());
-                            tm.setEquipment(zombie.getEquipment());
-                            if (twa  && zombie.getEquipment().getHelmet().hasData(DataComponentTypes.CUSTOM_NAME)) {
-                                String name = ComponentUtils.stripColour(zombie.getEquipment().getHelmet().getData(DataComponentTypes.CUSTOM_NAME));
-                                if (name.equals("Cyberman Head") || name.equals("Empty Child Head") || name.equals("Sontaran Head") || name.equals("Vashta Nerada Head") || name.equals("Zygon Head")) {
-                                    dn = name.substring(0, name.length() - 5);
-                                }
-                            }
-                            if (type.equals(EntityType.ZOMBIE_VILLAGER)) {
-                                ZombieVillager zombie_villager = (ZombieVillager) e;
-                                Profession prof = zombie_villager.getVillagerProfession();
-                                tm.setProfession(prof);
-                                dn = "Zombie Villager";
-                            }
-                        }
-                        case PILLAGER, PIGLIN, VINDICATOR -> {
-                            Monster monster = (Monster) e;
-                            tm.setEquipment(monster.getEquipment());
-                            dn = TARDISStringUtils.uppercaseFirst(type.toString());
-                        }
-                        default -> {
-                        }
-                    }
-                    tm.setDisplayName(dn);
-                    tm.setType(type);
-                    tm.setAge(e.getTicksLived());
-                    tm.setHealth(((LivingEntity) e).getHealth());
-                    tm.setName(ComponentUtils.stripColour(e.customName()));
-                    if (!e.getPassengers().isEmpty()) {
-                        tm.setPassenger(e.getPassengers().getFirst().getType());
-                    }
-                    moveMonster(map.getValue(), tm, e, type.equals(EntityType.GUARDIAN));
-                }
+            // decide what moves before changing anything - a monster riding a monster travels with its vehicle
+            List<Entity> movers = entities.stream()
+                    .filter(e -> monsters.contains(e.getType()))
+                    .filter(e -> e.getVehicle() == null || !monsters.contains(e.getVehicle().getType()))
+                    .toList();
+            for (Entity e : movers) {
+                found = true;
+                moveMonster(map.getValue(), (LivingEntity) e);
             }
             if (!found && plugin.getConfig().getBoolean("preferences.spawn_random_monsters")) {
                 // spawn a random mob inside TARDIS?
@@ -211,18 +129,9 @@ public class TARDISMonsterRunnable implements Runnable {
                     wheret.put("tardis_id", map.getValue().getTardisId());
                     ResultSetTardis rs = new ResultSetTardis(plugin, wheret, "", false);
                     if (rs.resultSet() && rs.getTardis().getMonsters() < plugin.getConfig().getInt("preferences.spawn_limit")) {
-                        TARDISMonster rtm = new TARDISMonster();
                         // choose a random monster
                         EntityType type = monsters.get(TARDISConstants.RANDOM.nextInt(monsters.size()));
-                        rtm.setType(type);
-                        String dn = TARDISStringUtils.uppercaseFirst(type.toString().toLowerCase(Locale.ROOT));
-                        if (type.equals(EntityType.ZOMBIE_VILLAGER)) {
-                            Profession prof = LazarusVariants.VILLAGER_PROFESSIONS.get(TARDISConstants.RANDOM.nextInt(LazarusVariants.VILLAGER_PROFESSIONS.size()));
-                            rtm.setProfession(prof);
-                            dn = "Zombie " + TARDISStringUtils.uppercaseFirst(prof.toString().toLowerCase(Locale.ROOT));
-                        }
-                        rtm.setDisplayName(dn);
-                        moveMonster(map.getValue(), rtm, null, type.equals(EntityType.GUARDIAN));
+                        spawnMonster(map.getValue(), type);
                     }
                 }
             }
@@ -243,198 +152,183 @@ public class TARDISMonsterRunnable implements Runnable {
         return !l.getWorld().getDifficulty().equals(Difficulty.PEACEFUL);
     }
 
-    private void moveMonster(TARDISTeleportLocation tpl, TARDISMonster m, Entity e, boolean guardian) {
-        Location loc = null;
-        if (guardian) {
-            // check for pool
-            HashMap<String, Object> wherea = new HashMap<>();
-            wherea.put("tardis_id", tpl.getTardisId());
-            ResultSetARS rsa = new ResultSetARS(plugin, wherea);
-            if (rsa.resultSet()) {
-                int l = 0, r = 0, c = 0;
-                // check there is a pool
-                String[][][] json = ARSMethods.getGridFromJSON(rsa.getJson());
-                for (String[][] level : json) {
-                    for (String[] row : level) {
-                        for (String col : row) {
-                            if (col.equals("SNOW_BLOCK")) {
-                                // need to get the console location - will be different for non-TIPS TARDISes
-                                HashMap<String, Object> wheret = new HashMap<>();
-                                wheret.put("tardis_id", tpl.getTardisId());
-                                ResultSetTardis rs = new ResultSetTardis(plugin, wheret, "", false);
-                                if (rs.resultSet()) {
-                                    int pos = rs.getTardis().getTIPS();
-                                    int tx = 0, tz = 0;
-                                    if (pos != -1) {
-                                        // tips slot
-                                        TARDISInteriorPositioning tips = new TARDISInteriorPositioning(plugin);
-                                        TIPSData coords = tips.getTIPSData(pos);
-                                        tx = coords.getCentreX();
-                                        tz = coords.getCentreZ();
-                                    }
-                                    int x = tx + ((r - 4) * 16) + 8;
-                                    int y = 51 + (l * 16);
-                                    int z = tz + ((c - 4) * 16) + 8;
-                                    loc = new Location(tpl.getLocation().getWorld(), x, y, z);
-                                    break;
-                                }
-                            }
-                            c++;
+    /**
+     * Teleports an existing monster (and anything riding it) into the TARDIS.
+     */
+    private void moveMonster(TARDISTeleportLocation tpl, LivingEntity monster) {
+        Location destination = getDestination(tpl, monster.getType());
+        if (destination == null) {
+            return;
+        }
+        // work out the name while it is still wearing its passengers
+        String displayName = getDisplayName(monster);
+        boolean silent = displayName.equals("Silent");
+        List<Entity> passengers = monster.getPassengers();
+        monster.eject();
+        monster.leaveVehicle();
+        monster.teleportAsync(destination).thenAccept(success -> {
+            if (!success) {
+                passengers.forEach(monster::addPassenger);
+                return;
+            }
+            for (Entity passenger : passengers) {
+                if (silent && passenger.getType() == EntityType.GUARDIAN) {
+                    passenger.remove();
+                    plugin.getTardisAPI().setSilentEquipment(monster, false);
+                } else {
+                    passenger.teleportAsync(destination).thenAccept(moved -> {
+                        if (moved) {
+                            monster.addPassenger(passenger);
                         }
-                        c = 0;
-                        r++;
-                    }
-                    r = 0;
-                    l++;
+                    });
                 }
             }
-        } else {
-            loc = tpl.getLocation();
-        }
-        if (loc != null) {
-            // remove the entity
-            if (e != null) {
-                e.remove();
+            // disguises need to be applied again in the new world
+            if (monster instanceof Skeleton skeleton && plugin.getConfig().getBoolean("modules.weeping_angels") && isDalek(skeleton)) {
+                DalekDisguiser.dalekanium(skeleton);
             }
-            // if there are players in the TARDIS sound the cloister bell
+            announce(tpl, destination, displayName);
+        });
+    }
+
+    /**
+     * Spawns a new random monster inside the TARDIS.
+     */
+    private void spawnMonster(TARDISTeleportLocation tpl, EntityType type) {
+        Location destination = getDestination(tpl, type);
+        if (destination == null) {
+            return;
+        }
+        // load the chunk
+        destination.getChunk().load();
+        plugin.setTardisSpawn(true);
+        Entity entity = destination.getWorld().spawnEntity(destination, type);
+        String displayName = TARDISStringUtils.uppercaseFirst(type.toString().toLowerCase(Locale.ROOT));
+        if (entity instanceof Zombie zombie && !(entity instanceof PigZombie)) {
+            zombie.setAdult();
+        }
+        if (entity instanceof ZombieVillager zombieVillager) {
+            Profession profession = LazarusVariants.VILLAGER_PROFESSIONS.get(TARDISConstants.RANDOM.nextInt(LazarusVariants.VILLAGER_PROFESSIONS.size()));
+            zombieVillager.setVillagerProfession(profession);
+            displayName = "Zombie " + TARDISStringUtils.uppercaseFirst(profession.toString().toLowerCase(Locale.ROOT));
+        }
+        announce(tpl, destination, displayName);
+    }
+
+    /**
+     * Guardians go to a pool (or nowhere), others to the door, or the repeater if the TARDIS is empty.
+     */
+    private Location getDestination(TARDISTeleportLocation tpl, EntityType type) {
+        if (type == EntityType.GUARDIAN) {
+            return getPool(tpl);
+        }
+        if (!isOccupied(tpl.getTardisId())) {
             HashMap<String, Object> where = new HashMap<>();
             where.put("tardis_id", tpl.getTardisId());
-            ResultSetTravellers rs = new ResultSetTravellers(plugin, where, false);
-            if (rs.resultSet()) {
-                TARDISSounds.playTARDISSound(loc, "tardis_cloister_bell", 10.0f);
-            } else {
-                // else message the Time Lord
-                HashMap<String, Object> wheret = new HashMap<>();
-                wheret.put("tardis_id", tpl.getTardisId());
-                ResultSetTardis rst = new ResultSetTardis(plugin, wheret, "", false);
-                if (rst.resultSet()) {
-                    Player p = plugin.getServer().getPlayer(rst.getTardis().getUuid());
-                    if (p != null) {
-                        plugin.getMessenger().send(p, TardisModule.TARDIS, "MONSTER", m.getDisplayName());
-                    }
-                }
-                HashMap<String, Object> wherer = new HashMap<>();
-                wherer.put("tardis_id", rst.getTardis().getTardisId());
-                wherer.put("type", 5);
-                wherer.put("secondary", 0);
-                ResultSetControls rsc = new ResultSetControls(plugin, wherer, false);
-                if (rsc.resultSet()) {
-                    // move the location to the y-repeater
-                    loc = TARDISStaticLocationGetters.getLocationFromDB(rsc.getLocation());
-                    loc.add(0.5d, 0.125d, 0.5d);
-                }
+            where.put("type", 5);
+            where.put("secondary", 0);
+            ResultSetControls rsc = new ResultSetControls(plugin, where, false);
+            if (rsc.resultSet()) {
+                return TARDISStaticLocationGetters.getLocationFromDB(rsc.getLocation()).add(0.5d, 0.125d, 0.5d);
             }
-            // load the chunk
-            while (!loc.getChunk().isLoaded()) {
-                loc.getChunk().load();
-            }
-            // update monsters count in database
-            plugin.getQueryFactory().doMonsterIncrement(tpl.getTardisId());
-            // spawn a monster in the TARDIS
-            plugin.setTardisSpawn(true);
-            Entity ent = loc.getWorld().spawnEntity(loc, m.getType());
-            switch (m.getType()) {
-                case CREEPER -> {
-                    Creeper creeper = (Creeper) ent;
-                    creeper.setPowered(m.isCharged());
-                }
-                case ENDERMAN -> {
-                    Enderman enderman = (Enderman) ent;
-                    if (m.getCarried() != null) {
-                        enderman.setCarriedBlock(m.getCarried());
+        }
+        return tpl.getLocation().clone();
+    }
+
+    private Location getPool(TARDISTeleportLocation tpl) {
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("tardis_id", tpl.getTardisId());
+        ResultSetARS rsa = new ResultSetARS(plugin, where);
+        if (!rsa.resultSet()) {
+            return null;
+        }
+        // check there is a pool
+        String[][][] grid = ARSMethods.getGridFromJSON(rsa.getJson());
+        for (int l = 0; l < grid.length; l++) {
+            for (int r = 0; r < grid[l].length; r++) {
+                for (int c = 0; c < grid[l][r].length; c++) {
+                    if (!grid[l][r][c].equals("SNOW_BLOCK")) {
+                        continue;
                     }
-                }
-                case ZOMBIFIED_PIGLIN -> {
-                    PigZombie pigzombie = (PigZombie) ent;
-                    pigzombie.setAngry(m.isAggressive());
-                    pigzombie.setAnger(m.getAnger());
-                    EntityEquipment ep = pigzombie.getEquipment();
-                    if (m.getEquipment() != null) {
-                        ep.setArmorContents(m.getEquipment().getArmorContents());
-                        ep.setItemInMainHand(m.getEquipment().getItemInMainHand());
+                    // need to get the console location - will be different for non-TIPS TARDISes
+                    HashMap<String, Object> wheret = new HashMap<>();
+                    wheret.put("tardis_id", tpl.getTardisId());
+                    ResultSetTardis rs = new ResultSetTardis(plugin, wheret, "", false);
+                    if (!rs.resultSet()) {
+                        return null;
                     }
-                }
-                case SKELETON, STRAY, WITHER_SKELETON -> {
-                    AbstractSkeleton skeleton = (AbstractSkeleton) ent;
-                    EntityEquipment es = skeleton.getEquipment();
-                    if (m.getEquipment() != null) {
-                        es.setArmorContents(m.getEquipment().getArmorContents());
-                        es.setItemInMainHand(m.getEquipment().getItemInMainHand());
-                        if (plugin.getConfig().getBoolean("modules.weeping_angels") && skeleton instanceof Skeleton skelly) {
-                            if (isDalek(skelly)) {
-                                DalekDisguiser.dalekanium(skelly);
-                            }
-                        }
+                    int pos = rs.getTardis().getTIPS();
+                    int tx = 0, tz = 0;
+                    if (pos != -1) {
+                        // tips slot
+                        TIPSData coords = new TARDISInteriorPositioning(plugin).getTIPSData(pos);
+                        tx = coords.getCentreX();
+                        tz = coords.getCentreZ();
                     }
-                }
-                case SLIME -> {
-                    Slime slime = (Slime) ent;
-                    if (m.getSize() > 0) {
-                        slime.setSize(m.getSize());
-                    }
-                }
-                case VINDICATOR -> {
-                    Vindicator vindicator = (Vindicator) ent;
-                    EntityEquipment ev = vindicator.getEquipment();
-                    if (m.getEquipment() != null) {
-                        ev.setArmorContents(m.getEquipment().getArmorContents());
-                        ev.setItemInMainHand(m.getEquipment().getItemInMainHand());
-                    }
-                }
-                case HUSK, ZOMBIE -> {
-                    Zombie zombie = (Zombie) ent;
-                    if (!m.isBaby()) {
-                        zombie.setAdult();
-                    }
-                    EntityEquipment ez = zombie.getEquipment();
-                    if (m.getEquipment() != null) {
-                        ez.setArmorContents(m.getEquipment().getArmorContents());
-                        ez.setItemInMainHand(m.getEquipment().getItemInMainHand());
-                    }
-                }
-                case ZOMBIE_VILLAGER -> {
-                    ZombieVillager zombie_villager = (ZombieVillager) ent;
-                    if (!m.isBaby()) {
-                        zombie_villager.setAdult();
-                    }
-                    if (m.getProfession() != null) {
-                        zombie_villager.setVillagerProfession(m.getProfession());
-                    }
-                    EntityEquipment zv = zombie_villager.getEquipment();
-                    if (m.getEquipment() != null) {
-                        zv.setArmorContents(m.getEquipment().getArmorContents());
-                        zv.setItemInMainHand(m.getEquipment().getItemInMainHand());
-                    }
-                }
-                case PILLAGER -> {
-                    Pillager pillager = (Pillager) ent;
-                    EntityEquipment p = pillager.getEquipment();
-                    if (m.getEquipment() != null) {
-                        p.setArmorContents(m.getEquipment().getArmorContents());
-                        p.setItemInMainHand(m.getEquipment().getItemInMainHand());
-                    }
-                }
-                default -> {
-                }
-            }
-            if (m.getAge() > 0) {
-                ent.setTicksLived(m.getAge());
-            }
-            if (m.getHealth() > 0 && m.getHealth() <= 20.0d) {
-                ((LivingEntity) ent).setHealth(m.getHealth());
-            }
-            if (m.getName() != null && !m.getName().isEmpty()) {
-                ent.customName(Component.text(m.getName()));
-            }
-            if (m.getPassenger() != null) {
-                if (plugin.getConfig().getBoolean("modules.weeping_angels") && m.getPassenger().equals(EntityType.GUARDIAN)) {
-                    plugin.getTardisAPI().setSilentEquipment((LivingEntity) ent, false);
-                } else {
-                    Entity passenger = loc.getWorld().spawnEntity(loc, m.getPassenger());
-                    ent.addPassenger(passenger);
+                    return new Location(tpl.getLocation().getWorld(), tx + ((r - 4) * 16) + 8, 51 + (l * 16), tz + ((c - 4) * 16) + 8);
                 }
             }
         }
+        return null;
+    }
+
+    private boolean isOccupied(int id) {
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("tardis_id", id);
+        return new ResultSetTravellers(plugin, where, false).resultSet();
+    }
+
+    /**
+     * Rings the cloister bell, or messages the Time Lord, and counts the monster.
+     */
+    private void announce(TARDISTeleportLocation tpl, Location location, String displayName) {
+        // update monsters count in database
+        plugin.getQueryFactory().doMonsterIncrement(tpl.getTardisId());
+        if (isOccupied(tpl.getTardisId())) {
+            TARDISSounds.playTARDISSound(location, "tardis_cloister_bell", 10.0f);
+            return;
+        }
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("tardis_id", tpl.getTardisId());
+        ResultSetTardis rs = new ResultSetTardis(plugin, where, "", false);
+        if (rs.resultSet()) {
+            Player player = plugin.getServer().getPlayer(rs.getTardis().getUuid());
+            if (player != null) {
+                plugin.getMessenger().send(player, TardisModule.TARDIS, "MONSTER", displayName);
+            }
+        }
+    }
+
+    private String getDisplayName(LivingEntity monster) {
+        boolean twa = plugin.getConfig().getBoolean("modules.weeping_angels");
+        EntityType type = monster.getType();
+        String name = TARDISStringUtils.uppercaseFirst(type.toString().toLowerCase(Locale.ROOT));
+        return switch (type) {
+            case CREEPER -> ((Creeper) monster).isPowered() ? "Charged Creeper" : "Creeper";
+            case ENDERMAN -> twa && !monster.getPassengers().isEmpty() && monster.getPassengers().getFirst().getType() == EntityType.GUARDIAN ? "Silent" : name;
+            case ZOMBIFIED_PIGLIN -> getAlienName(monster, twa, "Zombified Piglin", "Ice Warrior", "Strax");
+            case SKELETON, STRAY -> getAlienName(monster, twa, name, "Dalek", "Silurian", "Weeping Angel");
+            case WITHER_SKELETON -> "Wither Skeleton";
+            case HUSK, ZOMBIE -> getAlienName(monster, twa, name, "Cyberman", "Empty Child", "Sontaran", "Vashta Nerada", "Zygon");
+            case ZOMBIE_VILLAGER -> "Zombie Villager";
+            case PILLAGER, PIGLIN, VINDICATOR -> TARDISStringUtils.uppercaseFirst(type.toString());
+            default -> name;
+        };
+    }
+
+    /**
+     * The name of the alien whose head the monster is wearing, if any.
+     */
+    private String getAlienName(LivingEntity monster, boolean twa, String fallback, String... aliens) {
+        if (twa && monster.getEquipment() != null && monster.getEquipment().getHelmet().hasData(DataComponentTypes.CUSTOM_NAME)) {
+            String helmet = ComponentUtils.stripColour(monster.getEquipment().getHelmet().getData(DataComponentTypes.CUSTOM_NAME));
+            for (String alien : aliens) {
+                if (helmet.equals(alien + " Head")) {
+                    return alien;
+                }
+            }
+        }
+        return fallback;
     }
 
     private boolean isTimelord(int id, Player player) {

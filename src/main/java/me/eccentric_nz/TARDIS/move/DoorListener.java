@@ -24,23 +24,17 @@ import me.eccentric_nz.TARDIS.database.resultset.ResultSetDoors;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetPlayerPrefs;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
-import me.eccentric_nz.TARDIS.mobfarming.TARDISPet;
-import me.eccentric_nz.TARDIS.mobfarming.types.TARDISCat;
-import me.eccentric_nz.TARDIS.mobfarming.types.TARDISParrot;
-import me.eccentric_nz.TARDIS.mobfarming.types.TARDISWolf;
 import me.eccentric_nz.TARDIS.travel.TARDISDoorLocation;
 import me.eccentric_nz.TARDIS.upgrades.SystemUpgradeRecord;
 import me.eccentric_nz.TARDIS.utility.TARDISItemRenamer;
 import me.eccentric_nz.TARDIS.utility.TARDISSounds;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
-import net.kyori.adventure.text.Component;
 import org.bukkit.*;
-import org.bukkit.entity.*;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -238,104 +232,6 @@ public class DoorListener {
     }
 
     /**
-     * A method to transport player pets (tamed mobs) into and out of the
-     * TARDIS.
-     *
-     * @param pets      a list of the player's pets found nearby
-     * @param location  the location to teleport pets to
-     * @param player    the player who owns the pets
-     * @param direction the direction of the police box
-     * @param enter     whether the pets are entering (true) or exiting (false)
-     */
-    @SuppressWarnings("deprecation")
-    public void movePets(List<TARDISPet> pets, Location location, Player player, COMPASS direction, boolean enter) {
-        Location pl = location.clone();
-        World w = location.getWorld();
-        // will need to adjust this depending on direction Police Box is facing
-        if (enter) {
-            pl.setZ(location.getZ() + 1);
-        } else {
-            switch (direction) {
-                case NORTH -> {
-                    pl.setX(location.getX() + 1);
-                    pl.setZ(location.getZ() + 1);
-                }
-                case WEST -> {
-                    pl.setX(location.getX() + 1);
-                    pl.setZ(location.getZ() - 1);
-                }
-                case SOUTH -> {
-                    pl.setX(location.getX() - 1);
-                    pl.setZ(location.getZ() - 1);
-                }
-                default -> {
-                    pl.setX(location.getX() - 1);
-                    pl.setZ(location.getZ() + 1);
-                }
-            }
-        }
-        for (TARDISPet pet : pets) {
-            plugin.setTardisSpawn(true);
-            LivingEntity ent = (LivingEntity) w.spawnEntity(pl, pet.getType());
-            if (ent.isDead()) {
-                ent.remove();
-                plugin.debug("Entity is dead! Spawning again...");
-                ent = (LivingEntity) w.spawnEntity(pl, pet.getType());
-            }
-            String pet_name = pet.getName();
-            if (pet_name != null && !pet_name.isEmpty()) {
-                ent.customName(Component.text(pet.getName()));
-            }
-            ent.setHealth(pet.getHealth());
-            ((Tameable) ent).setTamed(true);
-            ((Tameable) ent).setOwner(player);
-            switch (pet.getType()) {
-                case WOLF -> {
-                    TARDISWolf tw = (TARDISWolf) pet;
-                    Wolf wolf = (Wolf) ent;
-                    wolf.setVariant(tw.getWolfVariant());
-                    wolf.setCollarColor(tw.getCollarColour());
-                    wolf.setSitting(pet.getSitting());
-                    wolf.setAge(pet.getAge());
-                    if (pet.isBaby()) {
-                        wolf.setBaby();
-                    }
-                }
-                case CAT -> {
-                    TARDISCat tc = (TARDISCat) pet;
-                    Cat cat = (Cat) ent;
-                    cat.setCollarColor(tc.getCollarColour());
-                    cat.setCatType(tc.getCatType());
-                    cat.setSitting(pet.getSitting());
-                    cat.setAge(pet.getAge());
-                    if (pet.isBaby()) {
-                        cat.setBaby();
-                    }
-                }
-                case PARROT -> {
-                    TARDISParrot tp = (TARDISParrot) pet;
-                    Parrot parrot = (Parrot) ent;
-                    parrot.setSitting(pet.getSitting());
-                    parrot.setAge(pet.getAge());
-                    if (pet.isBaby()) {
-                        parrot.setBaby();
-                    }
-                    parrot.setVariant(tp.getParrotVariant());
-                    if (tp.isOnLeftShoulder()) {
-                        player.setShoulderEntityLeft(parrot);
-                    }
-                    if (tp.isOnRightShoulder()) {
-                        player.setShoulderEntityRight(parrot);
-                    }
-                }
-                default -> {
-                }
-            }
-        }
-        pets.clear();
-    }
-
-    /**
      * A method to give the TARDIS key to a player if the server is using a
      * multi-inventory plugin.
      *
@@ -350,7 +246,7 @@ public class DoorListener {
             } else {
                 key = plugin.getConfig().getString("preferences.key");
             }
-            if (!key.equals("AIR")) {
+            if (key != null && !key.equals("AIR")) {
                 PlayerInventory inv = player.getInventory();
                 Material m = Material.valueOf(key);
                 ItemStack oh = inv.getItemInOffHand();

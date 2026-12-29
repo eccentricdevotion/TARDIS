@@ -27,7 +27,6 @@ import me.eccentric_nz.TARDIS.database.resultset.*;
 import me.eccentric_nz.TARDIS.doors.inner.*;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
-import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.mobfarming.PetsAndFollowers;
 import me.eccentric_nz.TARDIS.mobfarming.TARDISFarmer;
 import me.eccentric_nz.TARDIS.move.DoorListener;
@@ -176,12 +175,7 @@ public class OuterDisplayDoorAction extends DoorListener {
                                         tardis_loc.setYaw(yaw);
                                         movePlayer(player, tardis_loc, false, playerWorld, rspref.isQuotesOn(), 1, rspref.isMinecartOn(), false);
                                         if (petsAndFollowers != null) {
-                                            if (!petsAndFollowers.getPets().isEmpty()) {
-                                                movePets(petsAndFollowers.getPets(), tardis_loc, player, d, true);
-                                            }
-                                            if (!petsAndFollowers.getFollowers().isEmpty()) {
-                                                new FollowerSpawner(plugin).spawn(petsAndFollowers.getFollowers(), tardis_loc, player, d, true);
-                                            }
+                                            petsAndFollowers.move(tardis_loc, player, d, true);
                                         }
                                         if (canPowerUp && !tardis.isPoweredOn() && !tardis.isAbandoned()) {
                                             // power up the TARDIS

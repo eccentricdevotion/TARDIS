@@ -30,7 +30,6 @@ import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.flight.TARDISTakeoff;
-import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.mobfarming.PetsAndFollowers;
 import me.eccentric_nz.TARDIS.mobfarming.TARDISFarmer;
 import me.eccentric_nz.TARDIS.travel.TARDISDoorLocation;
@@ -401,14 +400,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                             if (plugin.getConfig().getBoolean("allow.mob_farming") && TARDISPermission.hasPermission(player, "tardis.farm")) {
                                                 TARDISFarmer tf = new TARDISFarmer(plugin);
                                                 PetsAndFollowers petsAndFollowers = tf.exitPets(player);
-                                                if (petsAndFollowers != null) {
-                                                    if (!petsAndFollowers.getPets().isEmpty()) {
-                                                        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> movePets(petsAndFollowers.getPets(), exitLoc, player, d, false), 10L);
-                                                    }
-                                                    if (!petsAndFollowers.getFollowers().isEmpty()) {
-                                                        new FollowerSpawner(plugin).spawn(petsAndFollowers.getFollowers(), exitLoc, player, d, false);
-                                                    }
-                                                }
+                                                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> petsAndFollowers.move(exitLoc, player, d, false), 10L);
                                             }
                                             // remove player from traveller table
                                             removeTraveller(playerUUID);
@@ -466,12 +458,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                             tardis_loc.setYaw(yaw);
                                             movePlayer(player, tardis_loc, false, playerWorld, userQuotes, 1, minecart, false);
                                             if (petsAndFollowers != null) {
-                                                if (!petsAndFollowers.getPets().isEmpty()) {
-                                                    movePets(petsAndFollowers.getPets(), tardis_loc, player, d, true);
-                                                }
-                                                if (!petsAndFollowers.getFollowers().isEmpty()) {
-                                                    new FollowerSpawner(plugin).spawn(petsAndFollowers.getFollowers(), tardis_loc, player, d, true);
-                                                }
+                                                petsAndFollowers.move(tardis_loc, player, d, true);
                                             }
                                             // put player into travellers table
                                             // remove them first as they may have exited incorrectly, and we only want them listed once

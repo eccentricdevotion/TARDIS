@@ -58,6 +58,7 @@ public class ArtronInitAction {
             Creeper c = (Creeper) e;
             c.setPowered(true);
             c.setPersistenceRequired(true);
+            c.setPersistent(true);
             if (tardis.getSchematic().hasBeacon()) {
                 String beacon = tardis.getBeacon();
                 Block bl = TARDISStaticLocationGetters.getLocationFromDB(beacon).getBlock();

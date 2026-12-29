@@ -22,7 +22,6 @@ import me.eccentric_nz.TARDIS.database.resultset.ResultSetCompanions;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetPlayerPrefs;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
-import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.mobfarming.PetsAndFollowers;
 import me.eccentric_nz.TARDIS.mobfarming.TARDISFarmer;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
@@ -112,12 +111,7 @@ public class AnyoneMoveListener implements Listener {
             // tp player
             plugin.getGeneralKeeper().getDoorListener().movePlayer(player, to, exit, l.getWorld(), userQuotes, 0, minecart, false);
             if (petsAndFollowers != null) {
-                if (!petsAndFollowers.getPets().isEmpty()) {
-                    plugin.getGeneralKeeper().getDoorListener().movePets(petsAndFollowers.getPets(), tpl.getLocation(), player, d, true);
-                }
-                if (!petsAndFollowers.getFollowers().isEmpty()) {
-                    new FollowerSpawner(plugin).spawn(petsAndFollowers.getFollowers(), tpl.getLocation(), player, d, true);
-                }
+                petsAndFollowers.move(tpl.getLocation(), player, d, true);
             }
             if (userQuotes) {
                 plugin.getMessenger().sendStatus(player, "DOOR_REMIND");

@@ -557,13 +557,6 @@ public class DevCommandNode {
                             }
                             return Command.SINGLE_SUCCESS;
                         }))
-                .then(Commands.literal("happy")
-                        .executes(ctx -> {
-                            if (ctx.getSource().getSender() instanceof Player player) {
-                                new HappyCommand().leash(player);
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }))
                 .then(Commands.literal("head")
                         .executes(ctx -> {
                             if (ctx.getSource().getSender() instanceof Player player) {

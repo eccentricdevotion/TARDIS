@@ -25,7 +25,6 @@ import me.eccentric_nz.TARDIS.database.resultset.ResultSetPlayerPrefs;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetVoid;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
-import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.mobfarming.PetsAndFollowers;
 import me.eccentric_nz.TARDIS.mobfarming.TARDISFarmer;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
@@ -66,7 +65,7 @@ public class MoveListener implements Listener {
         }
         Location l = new Location(event.getTo().getWorld(), event.getTo().getBlockX(), event.getTo().getBlockY(), event.getTo().getBlockZ(), 0.0f, 0.0f);
         // grab Location
-         Location loc = player.getLocation();
+        Location loc = player.getLocation();
         // check the block they're on
         if (plugin.getTrackerKeeper().getPortals().containsKey(l)) {
             TARDISTeleportLocation tpl = plugin.getTrackerKeeper().getPortals().get(l);
@@ -128,12 +127,7 @@ public class MoveListener implements Listener {
                 // tp player
                 plugin.getGeneralKeeper().getDoorListener().movePlayer(player, to, exit, l.getWorld(), userQuotes, 0, minecart, false);
                 if (petsAndFollowers != null) {
-                    if (!petsAndFollowers.getPets().isEmpty()) {
-                        plugin.getGeneralKeeper().getDoorListener().movePets(petsAndFollowers.getPets(), tpl.getLocation(), player, d, true);
-                    }
-                    if (!petsAndFollowers.getFollowers().isEmpty()) {
-                        new FollowerSpawner(plugin).spawn(petsAndFollowers.getFollowers(), tpl.getLocation(), player, d, true);
-                    }
+                    petsAndFollowers.move(tpl.getLocation(), player, d, true);
                 }
                 if (canPowerUp && !exit) {
                     // power up the TARDIS

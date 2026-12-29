@@ -16,25 +16,51 @@
  */
 package me.eccentric_nz.TARDIS.mobfarming;
 
-import me.eccentric_nz.TARDIS.database.data.Follower;
+import me.eccentric_nz.TARDIS.enumeration.COMPASS;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
+/**
+ * The pets and followers travelling with a player.
+ */
 public class PetsAndFollowers {
 
-    private final List<TARDISPet> pets;
-    private final List<Follower> followers;
+    private final List<Entity> companions;
 
-    PetsAndFollowers(List<TARDISPet> pets, List<Follower> followers) {
-        this.pets = pets;
-        this.followers = followers;
+    PetsAndFollowers(List<Entity> companions) {
+        this.companions = companions;
     }
 
-    public List<TARDISPet> getPets() {
-        return pets;
-    }
-
-    public List<Follower> getFollowers() {
-        return followers;
+    public void move(Location location, Player player, COMPASS direction, boolean enter) {
+        Location destination = location.clone();
+        if (enter) {
+            destination.add(0, 0, 1);
+        } else {
+            switch (direction) {
+                case NORTH -> destination.add(1, 0, 1);
+                case WEST -> destination.add(1, 0, -1);
+                case SOUTH -> destination.add(-1, 0, -1);
+                default -> destination.add(-1, 0, 1);
+            }
+        }
+        for (Entity entity : companions) {
+            if (!entity.isValid()) {
+                continue;
+            }
+            if (entity instanceof LivingEntity living && living.isLeashed()) {
+                living.setLeashHolder(null);
+                player.getInventory().addItem(ItemStack.of(Material.LEAD));
+            }
+            entity.eject();
+            entity.leaveVehicle();
+            entity.teleportAsync(destination);
+        }
+        companions.clear();
     }
 }

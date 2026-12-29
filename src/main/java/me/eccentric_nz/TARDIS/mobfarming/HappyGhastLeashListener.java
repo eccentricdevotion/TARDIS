@@ -66,15 +66,16 @@ public class HappyGhastLeashListener implements Listener {
             return;
         }
         event.setDropLeash(false);
-        // get slot
-        HappyGhastUtils.setSlotUnoccupied(plugin, pdc.get(HappyGhastUtils.SLOT, PersistentDataType.INTEGER), pdc.get(HappyGhastUtils.ID, PersistentDataType.INTEGER));
-        // get the TARDIS the event occurred in
+        // get the TARDIS the event occurred in - do this before changing anything
         HashMap<String, Object> where = new HashMap<>();
         where.put("uuid", event.getPlayer().getUniqueId().toString());
         ResultSetTravellers rst = new ResultSetTravellers(plugin, where, false);
         if (!rst.resultSet()) {
             event.setCancelled(true);
+            return;
         }
+        // get slot
+        HappyGhastUtils.setSlotUnoccupied(plugin, pdc.get(HappyGhastUtils.SLOT, PersistentDataType.INTEGER), pdc.get(HappyGhastUtils.ID, PersistentDataType.INTEGER));
         int id = rst.getTardis_id();
         // get the exit location
         TARDISDoorLocation dl = DoorListener.getDoor(0, id);
@@ -98,7 +99,24 @@ public class HappyGhastLeashListener implements Listener {
                 l.setYaw(90.0f);
             }
         }
-        // read PDC and spawn ghast outside the TARDIS
+        if (pdc.has(HappyGhastUtils.SNAPSHOT, PersistentDataType.STRING)) {
+            plugin.getServer().getEntityFactory()
+                    .createEntitySnapshot(pdc.get(HappyGhastUtils.SNAPSHOT, PersistentDataType.STRING))
+                    .createEntity(l);
+        } else {
+            // ghasts stored before snapshots were used
+            spawnFromData(pdc, l);
+        }
+        // remove the passengers
+        for (Entity p : slime.getPassengers()) {
+            slime.removePassenger(p);
+            p.remove();
+        }
+        // remove the (dried ghast) slime
+        slime.remove();
+    }
+
+    private void spawnFromData(PersistentDataContainer pdc, Location l) {
         HappyGhast skies = (HappyGhast) l.getWorld().spawnEntity(l, EntityType.HAPPY_GHAST);
         skies.setAge(pdc.get(HappyGhastUtils.AGE, PersistentDataType.INTEGER));
         if (pdc.get(HappyGhastUtils.BABY, PersistentDataType.BOOLEAN)) {
@@ -116,12 +134,5 @@ public class HappyGhastLeashListener implements Listener {
                 skies.customName(Component.text(name));
             }
         }
-        // remove the passengers
-        for (Entity p : slime.getPassengers()) {
-            slime.removePassenger(p);
-            p.remove();
-        }
-        // remove the (dried ghast) slime
-        slime.remove();
     }
 }

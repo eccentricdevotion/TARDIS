@@ -19,7 +19,6 @@ package me.eccentric_nz.TARDIS.mobfarming;
 import io.papermc.paper.entity.Leashable;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetHappy;
-import me.eccentric_nz.TARDIS.mobfarming.types.TARDISHappyGhast;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -27,6 +26,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -44,6 +44,7 @@ public class HappyGhastUtils {
     public static final NamespacedKey NAME = new NamespacedKey(TARDIS.plugin, "happy_ghast_name");
     public static final NamespacedKey ID = new NamespacedKey(TARDIS.plugin, "happy_ghast_id");
     public static final NamespacedKey SLOT = new NamespacedKey(TARDIS.plugin, "happy_ghast_slot");
+    public static final NamespacedKey SNAPSHOT = new NamespacedKey(TARDIS.plugin, "happy_ghast_snapshot");
     private static final HashMap<String, Color> COLOURS = new HashMap<>();
 
     static {
@@ -82,30 +83,31 @@ public class HappyGhastUtils {
         return null;
     }
 
-    public static void setLeashed(Location fence, TARDISHappyGhast happy, BlockFace face) {
+    /**
+     * Stores the ghast in a leashed "dried ghast" and removes it.
+     */
+    public static boolean setLeashed(Location fence, HappyGhast happy, int id, int slot, BlockFace face) {
+        if (getLeashed(happy) instanceof Leashable towed) {
+            towed.setLeashHolder(null);
+        }
+        happy.setLeashHolder(null);
+        happy.eject();
+        EntitySnapshot snapshot = happy.createSnapshot();
+        if (snapshot == null) {
+            return false;
+        }
+        ItemStack worn = happy.getEquipment().getItem(EquipmentSlot.BODY);
+        String harness = worn.getType().toString().endsWith("HARNESS") ? worn.getType().toString().replace("HARNESS", "DYE") : "";
         LeashHitch leashHitch = fence.getWorld().spawn(fence, LeashHitch.class);
         leashHitch.setFacingDirection(face);
+        TARDIS.plugin.setTardisSpawn(true);
         Slime slime = fence.getWorld().spawn(fence.getBlock().getRelative(face).getLocation().add(0.5, 0.5, 0.5), Slime.class);
         slime.setSize(0);
         PersistentDataContainer pdc = slime.getPersistentDataContainer();
-        pdc.set(ID, PersistentDataType.INTEGER, happy.getTardis_id());
-        pdc.set(SLOT, PersistentDataType.INTEGER, happy.getSlotIndex());
-        String harness = "";
-        if (happy.getHarness().getType().toString().endsWith("HARNESS")) {
-            String h = happy.getHarness().getType().toString();
-            harness = h.replace("HARNESS", "DYE");
-            pdc.set(HARNESS, PersistentDataType.STRING, h);
-        }
-        pdc.set(BABY, PersistentDataType.BOOLEAN, happy.isBaby());
-        if (happy.getHome() != null) {
-            pdc.set(HOME, PersistentDataType.STRING, happy.getHome().toString());
-        }
-        pdc.set(HEALTH, PersistentDataType.DOUBLE, happy.getHealth());
-        pdc.set(AGE, PersistentDataType.INTEGER, happy.getAge());
-        String name = happy.getName();
-        if (name != null && !name.isEmpty()) {
-            pdc.set(NAME, PersistentDataType.STRING, name);
-        }
+        pdc.set(ID, PersistentDataType.INTEGER, id);
+        pdc.set(SLOT, PersistentDataType.INTEGER, slot);
+        pdc.set(SNAPSHOT, PersistentDataType.STRING, snapshot.getAsString());
+        happy.remove();
         slime.setAI(false);
         slime.setInvisible(true);
         slime.setInvulnerable(true);
@@ -121,6 +123,7 @@ public class HappyGhastUtils {
             slime.addPassenger(text);
         }
         TARDIS.plugin.getServer().getScheduler().scheduleSyncDelayedTask(TARDIS.plugin, () -> slime.setLeashHolder(leashHitch), 2L);
+        return true;
     }
 
     public static boolean isDockFree(Location dock) {

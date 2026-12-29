@@ -21,12 +21,10 @@ import me.eccentric_nz.TARDIS.database.resultset.ResultSetDoors;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.move.DoorListener;
 import me.eccentric_nz.TARDIS.travel.TARDISDoorLocation;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Nautilus;
 import org.bukkit.entity.Player;
 
@@ -82,33 +80,20 @@ public class NautilusEjector {
             plugin.getMessenger().send(player, TardisModule.TARDIS, "NAUTILUS_WATER");
             return;
         }
-        // eject player
+        // eject player, then move the same nautilus outside
         if (inner_nautilus.eject()) {
-            Nautilus outer_nautilus = (Nautilus) l.getWorld().spawnEntity(l, EntityType.NAUTILUS);
-            // age / baby
-            outer_nautilus.setTicksLived(inner_nautilus.getTicksLived());
-            if (!inner_nautilus.isAdult()) {
-                outer_nautilus.setBaby();
-            }
-            // tamed / owner
-            outer_nautilus.setTamed(inner_nautilus.isTamed());
-            outer_nautilus.setOwner(inner_nautilus.getOwner());
-            // saddled / armour
-            outer_nautilus.getInventory().setSaddle(inner_nautilus.getInventory().getSaddle());
-            outer_nautilus.getInventory().setArmor(inner_nautilus.getInventory().getArmor());
-            // name
-            Component nautilus_name = inner_nautilus.customName();
-            if (nautilus_name != null) {
-                outer_nautilus.customName(nautilus_name);
-            }
-            inner_nautilus.remove();
-            // teleport player and remove from travellers table
-            plugin.getGeneralKeeper().getDoorListener().movePlayer(player, l, true, player.getWorld(), false, 0, true, false);
-            HashMap<String, Object> where = new HashMap<>();
-            where.put("uuid", player.getUniqueId().toString());
-            plugin.getQueryFactory().doDelete("travellers", where);
-            // set player as passenger
-            plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> outer_nautilus.addPassenger(player), 10L);
+            inner_nautilus.teleportAsync(l).thenAccept(success -> {
+                if (!success) {
+                    return;
+                }
+                // teleport player and remove from travellers table
+                plugin.getGeneralKeeper().getDoorListener().movePlayer(player, l, true, player.getWorld(), false, 0, true, false);
+                HashMap<String, Object> where = new HashMap<>();
+                where.put("uuid", player.getUniqueId().toString());
+                plugin.getQueryFactory().doDelete("travellers", where);
+                // set player as passenger
+                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> inner_nautilus.addPassenger(player), 10L);
+            });
         }
     }
 }

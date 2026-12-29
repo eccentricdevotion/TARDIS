@@ -28,7 +28,6 @@ import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
-import me.eccentric_nz.TARDIS.mobfarming.FollowerSpawner;
 import me.eccentric_nz.TARDIS.mobfarming.PetsAndFollowers;
 import me.eccentric_nz.TARDIS.mobfarming.TARDISFarmer;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
@@ -167,12 +166,7 @@ public class InnerDisplayDoorMover {
                         TARDISFarmer tf = new TARDISFarmer(plugin);
                         PetsAndFollowers petsAndFollowers = tf.exitPets(player);
                         if (petsAndFollowers != null) {
-                            if (!petsAndFollowers.getPets().isEmpty()) {
-                                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> plugin.getGeneralKeeper().getDoorListener().movePets(petsAndFollowers.getPets(), exitLoc, player, exitDirection, false), 10L);
-                            }
-                            if (!petsAndFollowers.getFollowers().isEmpty()) {
-                                new FollowerSpawner(plugin).spawn(petsAndFollowers.getFollowers(), exitLoc, player, exitDirection, false);
-                            }
+                            petsAndFollowers.move(exitLoc, player, exitDirection, false);
                         }
                     }
                     // remove player from traveller table

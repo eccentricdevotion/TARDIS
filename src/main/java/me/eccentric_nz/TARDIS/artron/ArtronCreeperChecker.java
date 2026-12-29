@@ -72,6 +72,7 @@ public class ArtronCreeperChecker {
                         Creeper c = (Creeper) e;
                         c.setPowered(true);
                         c.setPersistenceRequired(true);
+                        c.setPersistent(true);
                     }
                 }
             }
