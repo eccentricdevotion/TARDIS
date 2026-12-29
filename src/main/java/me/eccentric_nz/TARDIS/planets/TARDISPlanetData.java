@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package me.eccentric_nz.TARDIS.helpers;
+package me.eccentric_nz.TARDIS.planets;
 
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
