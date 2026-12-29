@@ -48,7 +48,6 @@ public class LazarusDisguise {
     }
 
     public void createDisguise() {
-        plugin.debug(entityType.toString());
         if (entityType.equals(EntityType.PLAYER)) {
             plugin.getSkinChanger().set(player, ArchSkins.HEROBRINE);
         } else {

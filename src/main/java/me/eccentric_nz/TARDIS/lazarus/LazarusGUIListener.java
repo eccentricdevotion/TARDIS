@@ -126,7 +126,6 @@ public class LazarusGUIListener extends TARDISMenuListener {
                     ItemLore itemLore = pageButton.getData(DataComponentTypes.LORE);
                     // check the lore
                     String which = ComponentUtils.stripColour(itemLore != null ? itemLore.lines().getFirst() : null);
-                    plugin.debug(which);
                     switch (which) {
                         case "Passive Mobs" -> ih = new LazarusPassiveInventory(plugin);
                         case "Neutral Mobs" -> ih = new LazarusNeutralInventory(plugin);

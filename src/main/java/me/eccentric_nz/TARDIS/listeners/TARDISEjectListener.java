@@ -102,8 +102,7 @@ public class TARDISEjectListener implements Listener {
                 where.put("uuid", p.getUniqueId().toString());
                 plugin.getQueryFactory().doDelete("travellers", where);
             }
-            case DONKEY, HORSE, MULE, SKELETON_HORSE, ZOMBIE_HORSE ->
-                    plugin.getMessenger().send(player, TardisModule.TARDIS, "EJECT_HORSE");
+            case DONKEY, HORSE, MULE, SKELETON_HORSE, ZOMBIE_HORSE -> plugin.getMessenger().send(player, TardisModule.TARDIS, "EJECT_HORSE");
             case NAUTILUS -> {
                 // handled by NautilusEjector
             }
@@ -115,7 +114,7 @@ public class TARDISEjectListener implements Listener {
                 }
             }
             case ALLAY, AXOLOTL, BEE, CAMEL, CHICKEN, COW, FROG, LLAMA, MOOSHROOM, PANDA, PARROT, PIG, POLAR_BEAR,
-                 RABBIT, SHEEP, SNIFFER, STRIDER, VILLAGER -> eject(event, ent, l, player);
+                 RABBIT, SHEEP, SNIFFER, STRIDER, SULFUR_CUBE, VILLAGER -> eject(event, ent, l, player);
             default -> plugin.getMessenger().send(player, TardisModule.TARDIS, "EJECT_NOT_VALID");
         }
         // stop tracking player
