@@ -150,16 +150,8 @@ public class ArchPersister {
                     long time = System.currentTimeMillis() + rs.getLong("arch_time");
                     FobWatchData twd = new FobWatchData(name, time);
                     plugin.getTrackerKeeper().getJohnSmith().put(uuid, twd);
-                    if (plugin.isDisguisesOnServer()) {
-                        ArchLibsDisguise.undisguise(player);
-                    } else {
-                        ArchDisguise.undisguise(player);
-                    }
-                    if (plugin.isDisguisesOnServer()) {
-                        ArchLibsDisguise.disguise(player, name);
-                    } else {
-                        ArchDisguise.disguise(player, name);
-                    }
+                    ArchDisguise.undisguise(player);
+                    ArchDisguise.disguise(player, name);
                     plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                         Component component = Component.text(name);
                         player.displayName(component);
@@ -197,16 +189,8 @@ public class ArchPersister {
                             long time = System.currentTimeMillis() + rs.getLong("arch_time");
                             FobWatchData twd = new FobWatchData(name, time);
                             plugin.getTrackerKeeper().getJohnSmith().put(player.getUniqueId(), twd);
-                            if (plugin.isDisguisesOnServer()) {
-                                ArchLibsDisguise.undisguise(player);
-                            } else {
-                                ArchDisguise.undisguise(player);
-                            }
-                            if (plugin.isDisguisesOnServer()) {
-                                ArchLibsDisguise.disguise(player, name);
-                            } else {
-                                ArchDisguise.disguise(player, name);
-                            }
+                            ArchDisguise.undisguise(player);
+                            ArchDisguise.disguise(player, name);
                             plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                                 Component component = Component.text(name);
                                 player.displayName(component);

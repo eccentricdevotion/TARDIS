@@ -40,11 +40,7 @@ public class LazarusUtils {
     }
 
     public static void geneticModificationOff(Player player) {
-        if (TARDIS.plugin.isDisguisesOnServer()) {
-            LazarusLibsDisguises.removeDisguise(player);
-        } else {
-            LazarusDisguise.removeDisguise(player);
-        }
+        LazarusDisguise.removeDisguise(player);
         UUID uuid = player.getUniqueId();
         if (SkinUtils.SKINNED.containsKey(uuid)) {
             // remove skin

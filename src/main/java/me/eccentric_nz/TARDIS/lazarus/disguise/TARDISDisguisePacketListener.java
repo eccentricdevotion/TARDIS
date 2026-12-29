@@ -14,12 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package me.eccentric_nz.TARDIS.helpers;
+package me.eccentric_nz.TARDIS.lazarus.disguise;
 
 import io.netty.channel.*;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiseTracker;
-import me.eccentric_nz.TARDIS.lazarus.disguise.TARDISDisguiser;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
@@ -32,7 +30,7 @@ import org.bukkit.entity.Player;
 import java.lang.reflect.Field;
 import java.util.UUID;
 
-public class TARDISPacketListener {
+public class TARDISDisguisePacketListener {
 
     private static Field connectionField;
 
@@ -40,7 +38,7 @@ public class TARDISPacketListener {
         Connection connection = getConnection(((CraftPlayer) player).getHandle().connection);
         Channel channel = connection.channel;
         channel.eventLoop().submit(() -> {
-            channel.pipeline().remove(player.getName());
+            channel.pipeline().remove(player.getName() + "_tcg");
             return null;
         });
     }
@@ -58,11 +56,13 @@ public class TARDISPacketListener {
     }
 
     public static void injectPlayer(Player player) {
+        UUID viewer = player.getUniqueId();
+        int viewerId = player.getEntityId();
         ChannelDuplexHandler channelDuplexHandler = new ChannelDuplexHandler() {
 
             @Override
             public void write(ChannelHandlerContext channelHandlerContext, Object packet, ChannelPromise channelPromise) throws Exception {
-                if (packet instanceof ClientboundAddEntityPacket namedEntitySpawn && !TARDIS.plugin.getServer().getPluginManager().isPluginEnabled("LibsDisguises")) {
+                if (packet instanceof ClientboundAddEntityPacket namedEntitySpawn) {
                     UUID uuid = namedEntitySpawn.getUUID();
                     if (TARDISDisguiseTracker.DISGUISED_AS_MOB.containsKey(uuid)) {
                         Entity entity = Bukkit.getEntity(uuid);
@@ -72,7 +72,7 @@ public class TARDISPacketListener {
                         }
                     }
                 }
-                super.write(channelHandlerContext, packet, channelPromise);
+                super.write(channelHandlerContext, TARDISSelfDisguise.filter(viewer, viewerId, packet), channelPromise);
             }
         };
         Connection connection = getConnection(((CraftPlayer) player).getHandle().connection);

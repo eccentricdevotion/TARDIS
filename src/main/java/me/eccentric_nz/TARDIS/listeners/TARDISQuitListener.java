@@ -158,12 +158,10 @@ public class TARDISQuitListener implements Listener {
                 }
             }
             // save arched status
-            if (plugin.isDisguisesOnServer()) {
-                if (plugin.getConfig().getBoolean("arch.enabled") && plugin.getTrackerKeeper().getJohnSmith().containsKey(uuid)) {
-                    new ArchPersister(plugin).save(uuid);
-                }
-                plugin.getTrackerKeeper().getGeneticallyModified().remove(uuid);
+            if (plugin.getConfig().getBoolean("arch.enabled") && plugin.getTrackerKeeper().getJohnSmith().containsKey(uuid)) {
+                new ArchPersister(plugin).save(uuid);
             }
+            plugin.getTrackerKeeper().getGeneticallyModified().remove(uuid);
         }
     }
 

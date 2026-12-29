@@ -73,33 +73,21 @@ public class TARDISArchCommand {
             long time = System.currentTimeMillis() + plugin.getConfig().getLong("arch.min_time") * 60000L;
             FobWatchData twd = new FobWatchData(name, time);
             plugin.getTrackerKeeper().getJohnSmith().put(uuid, twd);
-            if (plugin.isDisguisesOnServer()) {
-                ArchLibsDisguise.undisguise(player);
-            } else {
-                ArchDisguise.undisguise(player);
-            }
+            ArchDisguise.undisguise(player);
             player.getWorld().strikeLightningEffect(player.getLocation());
             double mh = player.getAttribute(Attribute.MAX_HEALTH).getValue();
             player.setHealth(mh / 10.0d);
             if (inv) {
                 new ArchInventory().switchInventories(player, 0);
             }
-            if (plugin.isDisguisesOnServer()) {
-                ArchLibsDisguise.disguise(player, name);
-            } else {
-                ArchDisguise.disguise(player, name);
-            }
+            ArchDisguise.disguise(player, name);
             plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                 Component component = Component.text(name);
                 player.displayName(component);
                 player.playerListName(component);
             }, 5L);
         } else {
-            if (plugin.isDisguisesOnServer()) {
-                ArchLibsDisguise.undisguise(player);
-            } else {
-                ArchDisguise.undisguise(player);
-            }
+            ArchDisguise.undisguise(player);
             if (inv) {
                 new ArchInventory().switchInventories(player, 1);
             }

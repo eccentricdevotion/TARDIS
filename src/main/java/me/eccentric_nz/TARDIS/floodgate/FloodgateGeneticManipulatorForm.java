@@ -22,7 +22,6 @@ import me.eccentric_nz.TARDIS.api.event.TARDISGeneticManipulatorUndisguiseEvent;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.lazarus.LazarusDisguise;
-import me.eccentric_nz.TARDIS.lazarus.LazarusLibsDisguises;
 import me.eccentric_nz.TARDIS.lazarus.LazarusRunnable;
 import me.eccentric_nz.TARDIS.lazarus.disguise.AGE;
 import me.eccentric_nz.TARDIS.lazarus.disguise.FOX;
@@ -90,22 +89,12 @@ public class FloodgateGeneticManipulatorForm {
             case "Master's Reverse Polarity" -> {
                 if (TARDISPermission.hasPermission(player, "tardis.themaster")) {
                     plugin.getTrackerKeeper().setImmortalityGate(player.getName());
-                    if (plugin.isDisguisesOnServer()) {
-                        LazarusLibsDisguises.runImmortalityGate(player);
-                    } else {
-                        LazarusDisguise.runImmortalityGate(player);
-                    }
+                    LazarusDisguise.runImmortalityGate(player);
                     plugin.getMessenger().broadcast(TardisModule.TARDIS, "The Master (aka " + player.getName() + ") has cloned his genetic template to all players. Behold the Master Race!");
                     plugin.getPM().callEvent(new TARDISGeneticManipulatorDisguiseEvent(player, player.getName()));
                     // schedule a delayed task to remove the disguise
                     plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                        plugin.getServer().getOnlinePlayers().forEach((p) -> {
-                            if (plugin.isDisguisesOnServer()) {
-                                LazarusLibsDisguises.removeDisguise(p);
-                            } else {
-                                LazarusDisguise.removeDisguise(p);
-                            }
-                        });
+                        plugin.getServer().getOnlinePlayers().forEach(LazarusDisguise::removeDisguise);
                         plugin.getMessenger().broadcast(TardisModule.TARDIS, "Lord Rassilon has reset the Master Race back to human form.");
                         plugin.getTrackerKeeper().setImmortalityGate("");
                         plugin.getPM().callEvent(new TARDISGeneticManipulatorUndisguiseEvent(player));
@@ -114,11 +103,7 @@ public class FloodgateGeneticManipulatorForm {
             }
             case "Restore original" -> // undisguise the player
                     plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            LazarusLibsDisguises.removeDisguise(player);
-                        } else {
-                            LazarusDisguise.removeDisguise(player);
-                        }
+                        LazarusDisguise.removeDisguise(player);
                         plugin.getMessenger().send(player, TardisModule.TARDIS, "GENETICS_RESTORED");
                         plugin.getPM().callEvent(new TARDISGeneticManipulatorUndisguiseEvent(player));
                     }, 80L);
@@ -126,141 +111,28 @@ public class FloodgateGeneticManipulatorForm {
                 EntityType dt = EntityType.valueOf(label);
                 Object[] options = null;
                 switch (dt) {
-                    case AXOLOTL -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Axolotl.Variant.LUCY, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Axolotl.Variant.WILD, AGE.ADULT};
-                        }
-                    }
-                    case FROG -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Frog.Variant.TEMPERATE, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Frog.Variant.TEMPERATE, AGE.ADULT};
-                        }
-                    }
-                    case CAT -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Cat.Type.JELLIE, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Cat.Type.JELLIE, false, AGE.ADULT};
-                        }
-                    }
-                    case PANDA -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, GENE.NORMAL, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{GENE.NORMAL, AGE.ADULT};
-                        }
-                    }
-                    case DONKEY, MULE, PIG, OCELOT -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, null, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{false, AGE.ADULT};
-                        }
-                    }
-                    case PILLAGER, BAT, CREEPER, ENDERMAN, BLAZE -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, null, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{false};
-                        }
-                    }
-                    case SHEEP, WOLF -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, DyeColor.LIME, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{DyeColor.LIME, false, AGE.ADULT};
-                        }
-                    }
-                    case HORSE -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Horse.Color.DARK_BROWN, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Horse.Color.DARK_BROWN, AGE.ADULT};
-                        }
-                    }
-                    case LLAMA -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Llama.Color.BROWN, true, false).createDisguise();
-                        } else {
-                            options = new Object[]{Llama.Color.BROWN, true, AGE.ADULT};
-                        }
-                    }
-                    case PARROT -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Parrot.Variant.GREEN, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Parrot.Variant.GREEN, AGE.ADULT};
-                        }
-                    }
-                    case RABBIT -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Rabbit.Type.SALT_AND_PEPPER, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Rabbit.Type.SALT_AND_PEPPER, false, AGE.ADULT};
-                        }
-                    }
-                    case VILLAGER, ZOMBIE_VILLAGER -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Villager.Profession.FARMER, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{Villager.Profession.FARMER, AGE.ADULT};
-                        }
-                    }
-                    case SLIME, MAGMA_CUBE, PUFFERFISH -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, 1, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{1};
-                        }
-                    }
-                    case COW, TURTLE, ZOMBIE, BEE -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, null, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{AGE.ADULT};
-                        }
-                    }
-                    case SNOW_GOLEM -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, true, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{true};
-                        }
-                    }
-                    case TROPICAL_FISH -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, TropicalFish.Pattern.values()[0], false, false).createDisguise();
-                        } else {
-                            options = new Object[]{TropicalFish.Pattern.values()[0]};
-                        }
-                    }
-                    case MOOSHROOM -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, MushroomCow.Variant.RED, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{MUSHROOM_COW.getFromMushroomCowType(MushroomCow.Variant.RED), AGE.ADULT};
-                        }
-                    }
-                    case FOX -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, Fox.Type.RED, false, false).createDisguise();
-                        } else {
-                            options = new Object[]{FOX.getFromFoxType(Fox.Type.RED), AGE.ADULT};
-                        }
-                    }
+                    case AXOLOTL -> options = new Object[]{Axolotl.Variant.WILD, AGE.ADULT};
+                    case FROG -> options = new Object[]{Frog.Variant.TEMPERATE, AGE.ADULT};
+                    case CAT -> options = new Object[]{Cat.Type.JELLIE, false, AGE.ADULT};
+                    case PANDA -> options = new Object[]{GENE.NORMAL, AGE.ADULT};
+                    case DONKEY, MULE, PIG, OCELOT -> options = new Object[]{false, AGE.ADULT};
+                    case PILLAGER, BAT, CREEPER, ENDERMAN, BLAZE -> options = new Object[]{false};
+                    case SHEEP, WOLF -> options = new Object[]{DyeColor.LIME, false, AGE.ADULT};
+                    case HORSE -> options = new Object[]{Horse.Color.DARK_BROWN, AGE.ADULT};
+                    case LLAMA -> options = new Object[]{Llama.Color.BROWN, true, AGE.ADULT};
+                    case PARROT -> options = new Object[]{Parrot.Variant.GREEN, AGE.ADULT};
+                    case RABBIT -> options = new Object[]{Rabbit.Type.SALT_AND_PEPPER, false, AGE.ADULT};
+                    case VILLAGER, ZOMBIE_VILLAGER -> options = new Object[]{Villager.Profession.FARMER, AGE.ADULT};
+                    case SLIME, MAGMA_CUBE, SULFUR_CUBE, PUFFERFISH -> options = new Object[]{1};
+                    case COW, TURTLE, ZOMBIE, BEE -> options = new Object[]{AGE.ADULT};
+                    case SNOW_GOLEM -> options = new Object[]{true};
+                    case TROPICAL_FISH -> options = new Object[]{TropicalFish.Pattern.values()[0]};
+                    case MOOSHROOM -> options = new Object[]{MUSHROOM_COW.getFromMushroomCowType(MushroomCow.Variant.RED), AGE.ADULT};
+                    case FOX -> options = new Object[]{FOX.getFromFoxType(Fox.Type.RED), AGE.ADULT};
                     default -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            new LazarusLibsDisguises(player, label, null, false, false).createDisguise();
-                        }
                     }
                 }
-                if (!plugin.isDisguisesOnServer()) {
-                    new LazarusDisguise(plugin, player, dt, options).createDisguise();
-                }
+                new LazarusDisguise(plugin, player, dt, options).createDisguise();
             }
         }
     }

@@ -17,7 +17,6 @@
 package me.eccentric_nz.TARDIS.lazarus.disguise;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.helpers.TARDISPacketListener;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -41,57 +40,47 @@ public class TARDISDisguiseListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerWorldChange(PlayerChangedWorldEvent event) {
-        if (!plugin.getServer().getPluginManager().isPluginEnabled("LibsDisguises")) {
-            Player player = event.getPlayer();
-            World world = player.getWorld();
-            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                // redisguise disguised players
-                if (TARDISDisguiseTracker.DISGUISED_AS_MOB.containsKey(player.getUniqueId())) {
-                    TARDISDisguiser.redisguise(player, world);
-                } else {
-                    // show other disguises to player
-                    TARDISDisguiser.disguiseToPlayer(player, world);
-                }
-            }, 5L);
-        }
+        Player player = event.getPlayer();
+        World world = player.getWorld();
+        Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+            // redisguise disguised players
+            if (TARDISDisguiseTracker.DISGUISED_AS_MOB.containsKey(player.getUniqueId())) {
+                TARDISDisguiser.redisguise(player, world);
+            } else {
+                // show other disguises to player
+                TARDISDisguiser.disguiseToPlayer(player, world);
+            }
+        }, 5L);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (!plugin.getServer().getPluginManager().isPluginEnabled("LibsDisguises")) {
-            // show disguise to newly joined players
-            disguiseToPlayer(event.getPlayer(), event.getPlayer().getWorld());
-        }
-        TARDISPacketListener.injectPlayer(event.getPlayer());
+        // show disguise to newly joined players
+        disguiseToPlayer(event.getPlayer(), event.getPlayer().getWorld());
+        TARDISDisguisePacketListener.injectPlayer(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        if (!plugin.getServer().getPluginManager().isPluginEnabled("LibsDisguises")) {
-            // show disguise to newly joined players
-            disguiseToPlayer(event.getPlayer(), event.getPlayer().getWorld());
-        }
+        // show disguise to newly joined players
+        disguiseToPlayer(event.getPlayer(), event.getPlayer().getWorld());
     }
 
     private void disguiseToPlayer(Player player, World world) {
-        if (!plugin.getServer().getPluginManager().isPluginEnabled("LibsDisguises")) {
-            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                TARDISDisguiser.disguiseToPlayer(player, world);
-//                TARDISEPSDisguiser.disguiseToPlayer(player, world);
-                TARDISArmourStandDisguiser.disguiseToPlayer(player, world);
-            }, 5L);
-        }
+        Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+            TARDISDisguiser.disguiseToPlayer(player, world);
+            TARDISArmourStandDisguiser.disguiseToPlayer(player, world);
+        }, 5L);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
         UUID uuid = event.getPlayer().getUniqueId();
-        if (!plugin.getServer().getPluginManager().isPluginEnabled("LibsDisguises")) {
-            // stop tracking the disguise
-            TARDISDisguiseTracker.DISGUISED_AS_MOB.remove(uuid);
-            TARDISDisguiseTracker.DISGUISED_AS_PLAYER.remove(uuid);
-            TARDISDisguiseTracker.ARCHED.remove(uuid);
-        }
-        TARDISPacketListener.removePlayer(event.getPlayer());
+        TARDISSelfDisguise.stop(event.getPlayer());
+        // stop tracking the disguise
+        TARDISDisguiseTracker.DISGUISED_AS_MOB.remove(uuid);
+        TARDISDisguiseTracker.DISGUISED_AS_PLAYER.remove(uuid);
+        TARDISDisguiseTracker.ARCHED.remove(uuid);
+        TARDISDisguisePacketListener.removePlayer(event.getPlayer());
     }
 }

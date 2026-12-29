@@ -203,7 +203,7 @@ public class TARDISJoinListener implements Listener {
             plugin.getQueryFactory().doUpdate("tardis", set, wherel);
         }
         // re-arch the player
-        if (plugin.isDisguisesOnServer() && plugin.getConfig().getBoolean("arch.enabled")) {
+        if (plugin.getConfig().getBoolean("arch.enabled")) {
             new ArchPersister(plugin).reArch(player.getUniqueId());
         }
         // add to perception filter team

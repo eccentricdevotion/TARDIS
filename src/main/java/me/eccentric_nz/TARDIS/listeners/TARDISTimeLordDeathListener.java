@@ -87,7 +87,7 @@ public class TARDISTimeLordDeathListener implements Listener {
         // always remove player from eye damage list
         plugin.getTrackerKeeper().getEyeDamage().remove(uuid);
         // save arched status
-        if (plugin.isDisguisesOnServer() && plugin.getConfig().getBoolean("arch.enabled") && plugin.getTrackerKeeper().getJohnSmith().containsKey(uuid)) {
+        if (plugin.getConfig().getBoolean("arch.enabled") && plugin.getTrackerKeeper().getJohnSmith().containsKey(uuid)) {
             new ArchPersister(plugin).save(uuid);
             if (plugin.getConfig().getBoolean("arch.clear_inv_on_death")) {
                 // clear inventories

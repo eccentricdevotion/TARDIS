@@ -37,9 +37,6 @@ dependencies:
     GriefPrevention:
       load: BEFORE
       required: false
-    LibsDisguises:
-      load: BEFORE
-      required: false
     LWC:
       load: BEFORE
       required: false

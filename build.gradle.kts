@@ -39,10 +39,6 @@ repositories {
         url = uri("https://repo.onarandombox.com/content/groups/public/")
     }
     maven {
-        name = "libsdisguises"
-        url = uri("https://mvn.lib.co.nz/public/")
-    }
-    maven {
         name = "placeholderapi"
         url = uri("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     }
@@ -118,12 +114,6 @@ dependencies {
         isTransitive = false
     }
     compileOnly("com.griefcraft:lwc:2.4.2") {
-        isTransitive = false
-    }
-    compileOnly("com.github.retrooper:packetevents-api:2.13.0") {
-        isTransitive = false
-    }
-    compileOnly("me.libraryaddict.disguises:libsdisguises:26.8.13") {
         isTransitive = false
     }
     compileOnly("net.essentialsx:EssentialsX:2.22.2-SNAPSHOT") {

@@ -138,6 +138,7 @@ public class TARDISDisguiser {
     }
 
     public void removeDisguise() {
+        TARDISSelfDisguise.stop(player);
         if (TARDISDisguiseTracker.DISGUISED_AS_PLAYER.contains(player.getUniqueId())) {
             new TARDISPlayerDisguiser(player, player.getUniqueId());
             Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(TARDIS.plugin, () -> TARDISDisguiseTracker.DISGUISED_AS_PLAYER.remove(player.getUniqueId()), 5L);
@@ -157,6 +158,7 @@ public class TARDISDisguiser {
     }
 
     public void disguiseToAll() {
+        TARDISSelfDisguise.start(player, new TARDISDisguise(entityType, options));
         TARDISDisguiseTracker.DISGUISED_AS_MOB.put(player.getUniqueId(), new TARDISDisguise(entityType, options));
         ClientboundRemoveEntitiesPacket packetPlayOutEntityDestroy = new ClientboundRemoveEntitiesPacket(player.getEntityId());
         ClientboundAddEntityPacket packetPlayOutSpawnLivingEntity = new ClientboundAddEntityPacket(entity, 0, entity.blockPosition());

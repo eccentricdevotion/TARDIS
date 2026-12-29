@@ -171,7 +171,6 @@ public class TARDIS extends JavaPlugin {
     private boolean hasVersion = false;
     private boolean tardisSpawn = false;
     private boolean worldGuardOnServer;
-    private boolean disguisesOnServer;
     private boolean voiceChatEnabled;
     private InventoryManager invManager;
     private PluginManager pm;
@@ -392,7 +391,6 @@ public class TARDIS extends JavaPlugin {
             new CustomDoorLoader(this).addDoors();
             new TradesConfigUpdater(this, tradesConfig, artronConfig, roomsConfig).checkTrades();
             loadFiles();
-            disguisesOnServer = pm.isPluginEnabled("LibsDisguises");
             generalKeeper = new TARDISGeneralInstanceKeeper(this);
             generalKeeper.setQuotes(quotes());
             try {
@@ -1065,15 +1063,6 @@ public class TARDIS extends JavaPlugin {
      */
     public boolean isWorldGuardOnServer() {
         return worldGuardOnServer;
-    }
-
-    /**
-     * Gets whether the LibsDisguises plugin is enabled on the server
-     *
-     * @return true if LibsDisguises is enabled
-     */
-    public boolean isDisguisesOnServer() {
-        return disguisesOnServer;
     }
 
     /**

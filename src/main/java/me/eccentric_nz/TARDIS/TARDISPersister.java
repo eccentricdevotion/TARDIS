@@ -45,7 +45,7 @@ public class TARDISPersister {
 
     public void load() {
         new PortalPersister(plugin).load();
-        if (plugin.isDisguisesOnServer() && plugin.getConfig().getBoolean("arch.enabled")) {
+        if (plugin.getConfig().getBoolean("arch.enabled")) {
             new ArchPersister(plugin).checkAll();
         }
         if (plugin.getConfig().getBoolean("siege.enabled")) {
@@ -84,7 +84,7 @@ public class TARDISPersister {
         }
         new RoomPersister(plugin).saveProgress();
         new PortalPersister(plugin).save();
-        if (plugin.isDisguisesOnServer() && plugin.getConfig().getBoolean("arch.enabled")) {
+        if (plugin.getConfig().getBoolean("arch.enabled")) {
             new ArchPersister(plugin).saveAll();
         }
         if (plugin.getConfig().getBoolean("siege.enabled")) {

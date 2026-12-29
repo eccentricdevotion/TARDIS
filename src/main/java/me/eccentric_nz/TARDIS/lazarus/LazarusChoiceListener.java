@@ -136,27 +136,17 @@ public class LazarusChoiceListener extends TARDISMenuListener {
                         Component onoff = isOff ? Component.text(plugin.getLanguage().getString("SET_ON", "ON")) : Component.text(plugin.getLanguage().getString("SET_OFF", "OFF"));
                         masterButton.setData(DataComponentTypes.LORE, ItemLore.lore().addLine(onoff).build());
                         masterButton.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
-                                        .addFloats(isOff ? List.of(252f) : List.of(152f))
+                                .addFloats(isOff ? List.of(252f) : List.of(152f))
                                 .build());
                         // process
                         if (!isReversedPolarity(view)) {
                             plugin.getTrackerKeeper().setImmortalityGate(player.getName());
-                            if (plugin.isDisguisesOnServer()) {
-                                LazarusLibsDisguises.runImmortalityGate(player);
-                            } else {
-                                LazarusDisguise.runImmortalityGate(player);
-                            }
+                            LazarusDisguise.runImmortalityGate(player);
                             plugin.getMessenger().broadcast(TardisModule.TARDIS, "The Master (aka " + player.getName() + ") has cloned his genetic template to all players. Behold the Master Race!");
                             plugin.getPM().callEvent(new TARDISGeneticManipulatorDisguiseEvent(player, player.getName()));
                             // schedule a delayed task to remove the disguise
                             plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                                plugin.getServer().getOnlinePlayers().forEach((p) -> {
-                                    if (plugin.isDisguisesOnServer()) {
-                                        LazarusLibsDisguises.removeDisguise(p);
-                                    } else {
-                                        LazarusDisguise.removeDisguise(p);
-                                    }
-                                });
+                                plugin.getServer().getOnlinePlayers().forEach(LazarusDisguise::removeDisguise);
                                 plugin.getMessenger().broadcast(TardisModule.TARDIS, "Lord Rassilon has reset the Master Race back to human form.");
                                 plugin.getTrackerKeeper().setImmortalityGate("");
                                 plugin.getPM().callEvent(new TARDISGeneticManipulatorUndisguiseEvent(player));
@@ -184,11 +174,7 @@ public class LazarusChoiceListener extends TARDISMenuListener {
                 // if the Master Switch is ON turn it off and restore all players
                 if (!plugin.getTrackerKeeper().getImmortalityGate().isEmpty()) {
                     plugin.getServer().getOnlinePlayers().forEach((p) -> {
-                        if (plugin.isDisguisesOnServer()) {
-                            LazarusLibsDisguises.removeDisguise(p);
-                        } else {
-                            LazarusDisguise.removeDisguise(p);
-                        }
+                        LazarusDisguise.removeDisguise(p);
                     });
                     plugin.getMessenger().broadcast(TardisModule.TARDIS, "Lord Rassilon has reset the Master Race back to human form.");
                     plugin.getTrackerKeeper().setImmortalityGate("");

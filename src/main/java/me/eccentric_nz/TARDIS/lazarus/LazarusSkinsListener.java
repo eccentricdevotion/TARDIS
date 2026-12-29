@@ -100,11 +100,7 @@ public class LazarusSkinsListener extends TARDISMenuListener {
                     // if the Master Switch is ON turn it off and restore all players
                     if (!plugin.getTrackerKeeper().getImmortalityGate().isEmpty()) {
                         plugin.getServer().getOnlinePlayers().forEach((p) -> {
-                            if (plugin.isDisguisesOnServer()) {
-                                LazarusLibsDisguises.removeDisguise(p);
-                            } else {
-                                LazarusDisguise.removeDisguise(p);
-                            }
+                            LazarusDisguise.removeDisguise(p);
                         });
                         plugin.getTrackerKeeper().setImmortalityGate("");
                         plugin.getPM().callEvent(new TARDISGeneticManipulatorUndisguiseEvent(player));
