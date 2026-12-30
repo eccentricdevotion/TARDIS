@@ -51,7 +51,9 @@ final class HandlesItems {
         if (block.getLore() != null) {
             is.setData(DataComponentTypes.LORE, ItemLore.lore(block.getLore()));
         }
-        is.setData(DataComponentTypes.ITEM_MODEL, block.getModel());
+        if (block.getModel() != null) {
+            is.setData(DataComponentTypes.ITEM_MODEL, block.getModel());
+        }
         tag(is);
         return is;
     }

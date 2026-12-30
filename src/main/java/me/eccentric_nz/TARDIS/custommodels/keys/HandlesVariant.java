@@ -28,6 +28,7 @@ public enum HandlesVariant {
     HANDLES_COMMAND_TAKE_OFF(new NamespacedKey(TARDIS.plugin, "handles_command_take_off")),
     HANDLES_COMMAND_TRAVEL(new NamespacedKey(TARDIS.plugin, "handles_command_travel")),
     HANDLES_COMMAND_LAND(new NamespacedKey(TARDIS.plugin, "handles_command_land")),
+    HANDLES_COMMAND_SAY(new NamespacedKey(TARDIS.plugin, "handles_command_say")),
     HANDLES_CONTROL_FOR(new NamespacedKey(TARDIS.plugin, "handles_control_for")),
     HANDLES_CONTROL_TO(new NamespacedKey(TARDIS.plugin, "handles_control_to")),
     HANDLES_CONTROL_DO(new NamespacedKey(TARDIS.plugin, "handles_control_do")),
@@ -92,7 +93,11 @@ public enum HandlesVariant {
     HANDLES_VARIABLE_SHOW(new NamespacedKey(TARDIS.plugin, "handles_variable_show")),
     HANDLES_VARIABLE_REDSTONE(new NamespacedKey(TARDIS.plugin, "handles_variable_redstone")),
     HANDLES_VARIABLE_HOME(new NamespacedKey(TARDIS.plugin, "handles_variable_home")),
-    HANDLES_VARIABLE_RECHARGER(new NamespacedKey(TARDIS.plugin, "handles_variable_recharger"));
+    HANDLES_VARIABLE_RECHARGER(new NamespacedKey(TARDIS.plugin, "handles_variable_recharger")),
+    HANDLES_VARIABLE_FLYING(new NamespacedKey(TARDIS.plugin, "handles_variable_flying")),
+    HANDLES_VARIABLE_LANDED(new NamespacedKey(TARDIS.plugin, "handles_variable_landed")),
+    HANDLES_VARIABLE_HIDDEN(new NamespacedKey(TARDIS.plugin, "handles_variable_hidden")),
+    HANDLES_VARIABLE_VISITOR(new NamespacedKey(TARDIS.plugin, "handles_variable_visitor"));
 
     private final NamespacedKey key;
 

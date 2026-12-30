@@ -39,7 +39,7 @@ public enum HandlesBlock {
     TAKE_OFF(HandlesCategory.COMMAND, "TARDIS take off command", List.of(Component.text("Make the TARDIS enter"), Component.text("the Time Vortex")), HandlesVariant.HANDLES_COMMAND_TAKE_OFF.getKey()),
     TRAVEL(HandlesCategory.COMMAND, "/tardistravel command", List.of(Component.text("Make the TARDIS"), Component.text("travel somewhere")), HandlesVariant.HANDLES_COMMAND_TRAVEL.getKey()),
     LAND(HandlesCategory.COMMAND, "TARDIS land command", List.of(Component.text("Make the TARDIS exit"), Component.text("the Time Vortex")), HandlesVariant.HANDLES_COMMAND_LAND.getKey()),
-    SAY(HandlesCategory.COMMAND, "Say", List.of(Component.text("Send a message. Follow with"), Component.text("named paper, numbers or"), Component.text("the visitor's name")), null),
+    SAY(HandlesCategory.COMMAND, "Say", List.of(Component.text("Send a message. Follow with"), Component.text("named paper, numbers or"), Component.text("the visitor's name")), HandlesVariant.HANDLES_COMMAND_SAY.getKey()),
     // control
     FOR(HandlesCategory.CONTROL, "FOR loop", List.of(Component.text("Use to start a loop"), Component.text("with a counter")), HandlesVariant.HANDLES_CONTROL_FOR.getKey()),
     TO(HandlesCategory.CONTROL, "TO", List.of(Component.text("Use with a FOR loop"), Component.text("to specify the number"), Component.text("of loops")), HandlesVariant.HANDLES_CONTROL_TO.getKey()),
@@ -111,10 +111,10 @@ public enum HandlesBlock {
     REDSTONE(HandlesCategory.VARIABLE, "Send Redstone signal", List.of(Component.text("Use to power the block"), Component.text("Handles is placed on")), HandlesVariant.HANDLES_VARIABLE_REDSTONE.getKey()),
     HOME(HandlesCategory.VARIABLE, "Home Location", null, HandlesVariant.HANDLES_VARIABLE_HOME.getKey()),
     RECHARGER(HandlesCategory.VARIABLE, "Travel to recharger", null, HandlesVariant.HANDLES_VARIABLE_RECHARGER.getKey()),
-    FLYING(HandlesCategory.VARIABLE, "Flying state", List.of(Component.text("Use with The TARDIS")), null),
-    LANDED(HandlesCategory.VARIABLE, "Landed state", List.of(Component.text("Use with The TARDIS")), null),
-    HIDDEN(HandlesCategory.VARIABLE, "Hidden state", List.of(Component.text("Use with The TARDIS")), null),
-    VISITOR(HandlesCategory.VARIABLE, "Visitor's name", List.of(Component.text("Use with Say")), null),
+    FLYING(HandlesCategory.VARIABLE, "Flying state", List.of(Component.text("Use with The TARDIS")), HandlesVariant.HANDLES_VARIABLE_FLYING.getKey()),
+    LANDED(HandlesCategory.VARIABLE, "Landed state", List.of(Component.text("Use with The TARDIS")), HandlesVariant.HANDLES_VARIABLE_LANDED.getKey()),
+    HIDDEN(HandlesCategory.VARIABLE, "Hidden state", List.of(Component.text("Use with The TARDIS")), HandlesVariant.HANDLES_VARIABLE_HIDDEN.getKey()),
+    VISITOR(HandlesCategory.VARIABLE, "Visitor's name", List.of(Component.text("Use with Say")), HandlesVariant.HANDLES_VARIABLE_VISITOR.getKey()),
     // bowls
     // buttons
     CONTROL(HandlesCategory.BUTTON, "Show control blocks", null, GuiVariant.CONTROL.getKey()),
