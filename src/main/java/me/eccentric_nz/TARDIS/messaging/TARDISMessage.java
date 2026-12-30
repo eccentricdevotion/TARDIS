@@ -72,7 +72,7 @@ public class TARDISMessage {
     }
 
     public void handlesSend(Player p, String key, Object... subs) {
-        String local = TARDIS.plugin.getLanguage().getString(key);
+        String local = TARDIS.plugin.getLanguage().getString(key, "");
         Bukkit.getScheduler().scheduleSyncDelayedTask(TARDIS.plugin, () -> message(p, TardisModule.HANDLES, String.format(local, subs)), 2L);
     }
 
@@ -82,12 +82,12 @@ public class TARDISMessage {
     }
 
     public void send(CommandSender cs, TardisModule module, String key, Object... subs) {
-        String local = TARDIS.plugin.getLanguage().getString(key);
+        String local = TARDIS.plugin.getLanguage().getString(key, "");
         message(cs, module, String.format(local, subs));
     }
 
     public void send(CommandSender cs, TardisModule module, String key, Component sub) {
-        String local = TARDIS.plugin.getLanguage().getString(key).replace("%s", "");
+        String local = TARDIS.plugin.getLanguage().getString(key, "").replace("%s", "");
         TextComponent textComponent = Component.text(local).append(sub);
         message(cs, module, textComponent);
     }
@@ -101,7 +101,7 @@ public class TARDISMessage {
     }
 
     public void sendJoined(Player player, String key, String sub, boolean handbrake) {
-        String local = TARDIS.plugin.getLanguage().getString(key);
+        String local = TARDIS.plugin.getLanguage().getString(key, "");
         String other = (handbrake) ? TARDIS.plugin.getLanguage().getString("HANDBRAKE_RELEASE") : TARDIS.plugin.getLanguage().getString("LEAVING_VORTEX");
         TextComponent actionBar = AdventureComponents.getModule(TardisModule.TARDIS).append(Component.text(String.format(local, sub) + " " + other, NamedTextColor.WHITE));
         player.sendActionBar(actionBar);
@@ -254,13 +254,13 @@ public class TARDISMessage {
     }
 
     public void sendStatus(Player player, String key) {
-        String local = TARDIS.plugin.getLanguage().getString(key);
+        String local = TARDIS.plugin.getLanguage().getString(key, "");
         TextComponent actionBar = AdventureComponents.getModule(TardisModule.TARDIS).append(Component.text(local, NamedTextColor.WHITE));
         player.sendActionBar(actionBar);
     }
 
     public void sendStatus(Player player, String key, Object... subs) {
-        String local = String.format(TARDIS.plugin.getLanguage().getString(key), subs);
+        String local = String.format(TARDIS.plugin.getLanguage().getString(key, ""), subs);
         TextComponent actionBar = AdventureComponents.getModule(TardisModule.TARDIS).append(Component.text(local, NamedTextColor.WHITE));
         player.sendActionBar(actionBar);
     }
@@ -272,7 +272,7 @@ public class TARDISMessage {
     }
 
     public void sendFind(Player player, String world, int x, int y, int z) {
-        String local = TARDIS.plugin.getLanguage().getString("TARDIS_FIND");
+        String local = TARDIS.plugin.getLanguage().getString("TARDIS_FIND", "TARDIS was left at %s");
         player.sendMessage(AdventureComponents.getFind(local.substring(0, local.length() - 2), world, x, y, z));
     }
 

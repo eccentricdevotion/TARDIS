@@ -52,6 +52,6 @@ public class ColorTypeAdapter extends TypeAdapter<Color> {
     }
 
     int ensureRange(int value) {
-        return Math.min(Math.max(value, 0), 255);
+        return Math.clamp(value, 0, 255);
     }
 }

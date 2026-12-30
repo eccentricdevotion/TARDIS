@@ -123,13 +123,13 @@ public class AdventureComponents {
     }
 
     public static TextComponent getExterminate(TARDIS plugin) {
-        return Component.text(plugin.getLanguage().getString("EXTERMINATE_CONFIRM"), NamedTextColor.AQUA)
+        return Component.text(plugin.getLanguage().getString("EXTERMINATE_CONFIRM", "Click here to confirm TARDIS removal."), NamedTextColor.AQUA)
                 .hoverEvent(HoverEvent.showText(Component.text("Click me!")))
                 .clickEvent(ClickEvent.runCommand("/tardis exterminate 6z@3=V!Q7*/O_OB^"));
     }
 
     public static TextComponent getRescue(TARDIS plugin) {
-        return Component.text(plugin.getLanguage().getString("REQUEST_COMEHERE_ACCEPT"), NamedTextColor.AQUA)
+        return Component.text(plugin.getLanguage().getString("REQUEST_COMEHERE_ACCEPT", "Click here within 60 seconds to confirm the travel request."), NamedTextColor.AQUA)
                 .hoverEvent(HoverEvent.showText(Component.text("Click me!")))
                 .clickEvent(ClickEvent.runCommand("tardis rescue accept"));
     }
@@ -154,19 +154,20 @@ public class AdventureComponents {
 
     public static TextComponent getRecharger(String recharger, String world, String x, String y, String z, boolean hasPerm) {
         TextComponent textComponent;
+        String format = String.format("%s %s, %s, %s", world, x, y, z);
         if (hasPerm) {
             textComponent = Component.text(recharger, NamedTextColor.GREEN)
-                    .hoverEvent(HoverEvent.showText(Component.text(String.format("%s %s, %s, %s", world, x, y, z))))
+                    .hoverEvent(HoverEvent.showText(Component.text(format)))
                     .clickEvent(ClickEvent.runCommand(String.format("/tardisteleport %s %s %s %s not_for_players", world, x, y, z)));
         } else {
             textComponent = Component.text(recharger, NamedTextColor.GREEN)
-                    .hoverEvent(HoverEvent.showText(Component.text(String.format("%s %s, %s, %s", world, x, y, z))));
+                    .hoverEvent(HoverEvent.showText(Component.text(format)));
         }
         return textComponent;
     }
 
     public static TextComponent getHome(TARDIS plugin, String world, int x, int y, int z) {
-        return Component.text(plugin.getLanguage().getString("HOME"), NamedTextColor.GREEN)
+        return Component.text(plugin.getLanguage().getString("HOME","HOME"), NamedTextColor.GREEN)
                 .hoverEvent(HoverEvent.showText(Component.text(String.format("%s %s, %s, %s", world, x, y, z))))
                 .clickEvent(ClickEvent.runCommand("/tardistravel home"));
     }
@@ -239,7 +240,7 @@ public class AdventureComponents {
     }
 
     public static TextComponent getColouredCommand(String which, String command, TARDIS plugin) {
-        String[] split = plugin.getLanguage().getString(which).split("%s");
+        String[] split = plugin.getLanguage().getString(which, "").split("%s");
         return getModule(TardisModule.TARDIS)
                 .append(Component.text(split[0], NamedTextColor.WHITE))
                 .append(Component.text(command, NamedTextColor.GREEN)
@@ -250,7 +251,7 @@ public class AdventureComponents {
     }
 
     public static TextComponent getInsertColour(String local, String which, TARDIS plugin) {
-        String[] split = plugin.getLanguage().getString(local).split("%s");
+        String[] split = plugin.getLanguage().getString(local, "").split("%s");
         return getModule(TardisModule.TARDIS)
                 .append(Component.text(split[0], NamedTextColor.WHITE))
                 .append(Component.text(which, NamedTextColor.AQUA))

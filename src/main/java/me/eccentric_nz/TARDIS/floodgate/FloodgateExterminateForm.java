@@ -38,7 +38,7 @@ public class FloodgateExterminateForm {
     public void send() {
         SimpleForm.Builder builder = SimpleForm.builder();
         builder.title("Delete TARDIS");
-        builder.content(plugin.getLanguage().getString("EXTERMINATE_CONFIRM"));
+        builder.content(plugin.getLanguage().getString("EXTERMINATE_CONFIRM", "Click here to confirm TARDIS removal."));
         builder.button("Exterminate");
         builder.validResultHandler(this::handleResponse);
         SimpleForm form = builder.build();

@@ -35,7 +35,6 @@ import me.eccentric_nz.TARDIS.flight.vehicle.VehicleLoader;
 import me.eccentric_nz.TARDIS.handles.HandlesConfigUpdater;
 import me.eccentric_nz.TARDIS.handles.voice.Voice;
 import me.eccentric_nz.TARDIS.handles.wiki.HandlesWikiServerLink;
-import me.eccentric_nz.TARDIS.helpers.TARDISHelper;
 import me.eccentric_nz.TARDIS.mapping.TARDISBlueMap;
 import me.eccentric_nz.TARDIS.mapping.TARDISDynmap;
 import me.eccentric_nz.TARDIS.mapping.TARDISMapper;
