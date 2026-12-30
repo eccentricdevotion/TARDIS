@@ -147,9 +147,9 @@ public class OuterDisplayDoorAction extends DoorListener {
                                         // tp to the interior
                                         // get INNER TARDIS location
                                         TARDISDoorLocation idl = getDoor(1, id);
-                                        Location tardis_loc = idl.getL();
-                                        World cw = idl.getW();
-                                        COMPASS innerD = idl.getD();
+                                        Location tardis_loc = idl.getLocation();
+                                        World cw = idl.getWorld();
+                                        COMPASS innerD = idl.getDirection();
                                         COMPASS d = rsd.getDoor_direction();
                                         COMPASS pd = COMPASS.valueOf(TARDISStaticUtils.getPlayersDirection(player, false));
                                         World playerWorld = location.getWorld();

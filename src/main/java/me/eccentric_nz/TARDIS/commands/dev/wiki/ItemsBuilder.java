@@ -20,7 +20,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.utility.TARDISStringUtils;
-import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
@@ -42,7 +41,7 @@ public class ItemsBuilder {
         this.wikiDir = new File(plugin.getDataFolder() + File.separator + "wiki");
     }
 
-    public void place(CommandSender sender) {
+    public void place() {
         if (!wikiDir.exists()) {
             boolean result = wikiDir.mkdir();
             if (result && wikiDir.setWritable(true) && wikiDir.setExecutable(true)) {

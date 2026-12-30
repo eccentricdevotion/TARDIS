@@ -5,17 +5,17 @@ package me.eccentric_nz.tardisvortexmanipulator.listeners;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.enumeration.Flag;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.travel.random.TARDISRandomiserCircuit;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.tardisvortexmanipulator.TVMUtils;
 import me.eccentric_nz.tardisvortexmanipulator.database.TVMQueryFactory;
 import me.eccentric_nz.tardisvortexmanipulator.database.TVMResultSetManipulator;
 import me.eccentric_nz.tardisvortexmanipulator.gui.TVMGUI;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -25,7 +25,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,35 +34,9 @@ import java.util.UUID;
 public class TVMEquipListener implements Listener {
 
     private final TARDIS plugin;
-    private final HashSet<Material> transparent = new HashSet<>();
 
     public TVMEquipListener(TARDIS plugin) {
         this.plugin = plugin;
-        transparent.add(Material.AIR);
-        transparent.add(Material.ALLIUM);
-        transparent.add(Material.AZURE_BLUET);
-        transparent.add(Material.BLUE_ORCHID);
-        transparent.add(Material.BROWN_MUSHROOM);
-        transparent.add(Material.DANDELION);
-        transparent.add(Material.DEAD_BUSH);
-        transparent.add(Material.FERN);
-        transparent.add(Material.SHORT_GRASS);
-        transparent.add(Material.LARGE_FERN);
-        transparent.add(Material.LILAC);
-        transparent.add(Material.ORANGE_TULIP);
-        transparent.add(Material.OXEYE_DAISY);
-        transparent.add(Material.PEONY);
-        transparent.add(Material.PINK_TULIP);
-        transparent.add(Material.POPPY);
-        transparent.add(Material.REDSTONE_WIRE);
-        transparent.add(Material.RED_MUSHROOM);
-        transparent.add(Material.RED_TULIP);
-        transparent.add(Material.ROSE_BUSH);
-        transparent.add(Material.SNOW);
-        transparent.add(Material.SUNFLOWER);
-        transparent.add(Material.TALL_GRASS);
-        transparent.add(Material.VINE);
-        transparent.add(Material.WHITE_TULIP);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -87,7 +60,7 @@ public class TVMEquipListener implements Listener {
                 } else if (plugin.getVortexConfig().getBoolean("allow.look_at_block") && TARDISPermission.hasPermission(player, "vm.lookatblock")) {
                     UUID uuid = player.getUniqueId();
                     int maxDistance = plugin.getVortexConfig().getInt("max_look_at_distance");
-                    Location bl = player.getTargetBlock(transparent, maxDistance).getLocation();
+                    Location bl = player.getTargetBlock(plugin.getGeneralKeeper().getTransparent(), maxDistance).getLocation();
                     bl.add(0.0d, 1.0d, 0.0d);
                     List<Player> players = new ArrayList<>();
                     players.add(player);
@@ -109,12 +82,12 @@ public class TVMEquipListener implements Listener {
                     if (TARDISConstants.RANDOM.nextInt(100) < plugin.getVortexConfig().getInt("block_travel_malfunction_chance")) {
                         plugin.debug(player.displayName() + " has malfunctioned");
                         Parameters params = new Parameters(player, Flag.getAPIFlags());
-                        Location _bl = null;
+                        Location location = null;
                         // since the TARDIS api is a little funky at times, retry up to ten times if a location isn't found
                         // this will exponentially increase the accuracy of the configured chance
                         int retries = 0;
-                        while (_bl == null) {
-                            _bl = plugin.getTardisAPI().getRandomLocation(plugin.getTardisAPI().getWorlds(), null, params);
+                        while (location == null) {
+                            location = new TARDISRandomiserCircuit(plugin).getRandomLocation(plugin.getUtils().getWorlds(), null, params);
                             retries++;
                             if (retries >= 10) {
                                 break;
@@ -122,9 +95,9 @@ public class TVMEquipListener implements Listener {
                         }
                         // check to ensure we have a valid alternate location before triggering the malfunction
                         // for this reason the actual malfunction rate may be lower than configured
-                        if (_bl != null) {
+                        if (location != null) {
                             plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_MALFUNCTION");
-                            bl = _bl;
+                            bl = location;
                         }
                     }
                     TVMUtils.movePlayers(players, bl, player.getLocation().getWorld());

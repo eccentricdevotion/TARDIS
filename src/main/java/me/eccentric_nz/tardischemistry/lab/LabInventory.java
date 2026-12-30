@@ -26,18 +26,16 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
-import org.jetbrains.annotations.NotNull;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class LabInventory implements InventoryHolder {
 
-    private final TARDIS plugin;
     private final Inventory inventory;
 
     public LabInventory(TARDIS plugin) {
-        this.plugin = plugin;
         this.inventory = plugin.getServer().createInventory(this, 27, Component.text("Lab table", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }

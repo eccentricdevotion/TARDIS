@@ -21,7 +21,6 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.custommodels.GUIArs;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -32,17 +31,17 @@ public class RoomRelocatorInventory implements InventoryHolder {
     private final TARDIS plugin;
     private final Inventory inventory;
 
-    public RoomRelocatorInventory(TARDIS plugin, Player player) {
+    public RoomRelocatorInventory(TARDIS plugin) {
         this.plugin = plugin;
         this.inventory = plugin.getServer().createInventory(this, 54, Component.text("Room Relocator", NamedTextColor.DARK_RED));
-        this.inventory.setContents(getItemStack(player));
+        this.inventory.setContents(getItemStack());
     }
     /**
      * Constructs an inventory for the Room Relocator GUI.
      *
      * @return an Array of itemStacks (an inventory)
      */
-    private ItemStack[] getItemStack(Player player) {
+    private ItemStack[] getItemStack() {
         ItemStack[] is = new ItemStack[54];
         // direction pad up
         ItemStack pad_up = ItemStack.of(GUIArs.BUTTON_UP.material(), 1);

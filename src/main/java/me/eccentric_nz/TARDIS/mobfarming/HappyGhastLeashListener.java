@@ -79,9 +79,9 @@ public class HappyGhastLeashListener implements Listener {
         int id = rst.getTardis_id();
         // get the exit location
         TARDISDoorLocation dl = DoorListener.getDoor(0, id);
-        Location l = dl.getL();
+        Location l = dl.getLocation();
         // set the entity's direction as you would for a player when exiting
-        switch (dl.getD()) {
+        switch (dl.getDirection()) {
             case NORTH -> {
                 l.setZ(l.getZ() + 4.5f);
                 l.setYaw(0.0f);

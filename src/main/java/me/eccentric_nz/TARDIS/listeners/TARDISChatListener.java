@@ -24,8 +24,8 @@ import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.handles.HandlesPattern;
 import me.eccentric_nz.TARDIS.handles.HandlesRequest;
 import me.eccentric_nz.TARDIS.howto.SeedsInventory;
-import me.eccentric_nz.TARDIS.travel.ComehereAction;
-import me.eccentric_nz.TARDIS.travel.ComehereRequest;
+import me.eccentric_nz.TARDIS.travel.ComeHereAction;
+import me.eccentric_nz.TARDIS.travel.ComeHereRequest;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -82,8 +82,8 @@ public class TARDISChatListener implements Listener {
             // process come_here request
             event.setCancelled(true);
             if (plugin.getTrackerKeeper().getComeHereRequests().containsKey(chatter)) {
-                ComehereRequest request = plugin.getTrackerKeeper().getComeHereRequests().get(chatter);
-                new ComehereAction(plugin).doTravel(request);
+                ComeHereRequest request = plugin.getTrackerKeeper().getComeHereRequests().get(chatter);
+                new ComeHereAction(plugin).doTravel(request);
                 plugin.getTrackerKeeper().getComeHereRequests().remove(chatter);
             } else {
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "REQUEST_TIMEOUT");

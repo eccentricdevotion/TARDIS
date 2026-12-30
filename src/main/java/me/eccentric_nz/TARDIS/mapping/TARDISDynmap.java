@@ -17,7 +17,6 @@
 package me.eccentric_nz.TARDIS.mapping;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.TARDISData;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.files.FileCopier;
 import net.kyori.adventure.key.Key;

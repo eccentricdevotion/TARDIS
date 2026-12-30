@@ -159,12 +159,12 @@ public class ResourcePackConverterCommand {
                 }
             }
         } else {
-            for (Map.Entry<String, ShapedRecipe> entry : plugin.getTardisAPI().getShapedRecipes().entrySet()) {
+            for (Map.Entry<String, ShapedRecipe> entry : plugin.getFigura().getShapedRecipes().entrySet()) {
                 ShapedRecipe sr = entry.getValue();
                 ItemStack result = sr.getResult();
                 writeFile(sender, result);
             }
-            for (Map.Entry<String, ShapelessRecipe> entry : plugin.getTardisAPI().getShapelessRecipes().entrySet()) {
+            for (Map.Entry<String, ShapelessRecipe> entry : plugin.getIncomposita().getShapelessRecipes().entrySet()) {
                 ShapelessRecipe sr = entry.getValue();
                 ItemStack result = sr.getResult();
                 writeFile(sender, result);

@@ -106,7 +106,7 @@ public class Pong implements Listener {
 
     private void getRoom(Player player) {
         // get the id of the TARDIS the player is in
-        id = plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(player.getUniqueId());
+        id = plugin.getUtils().getIdOfTARDISPlayerIsIn(player.getUniqueId());
         if (id != -1) {
             // get game record
             ResultSetGames rsg = new ResultSetGames(plugin);

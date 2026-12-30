@@ -17,10 +17,10 @@
 package me.eccentric_nz.tardisvortexmanipulator.command;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.enumeration.Flag;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.tardisvortexmanipulator.TVMUtils;
 import me.eccentric_nz.tardisvortexmanipulator.database.TVMQueryFactory;
 import org.bukkit.Location;
@@ -70,7 +70,7 @@ public class TVMCommandBeacon {
             flags.add(Flag.RESPECT_WORLDGUARD);
         }
         Parameters params = new Parameters(player, flags);
-        if (!plugin.getTardisAPI().getRespect().getRespect(l, params)) {
+        if (!plugin.getPluginRespect().getRespect(l, params)) {
             plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_BEACON_PERMIT");
             return;
         }

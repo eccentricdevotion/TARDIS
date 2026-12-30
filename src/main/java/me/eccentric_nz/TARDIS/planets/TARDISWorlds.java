@@ -113,7 +113,6 @@ public class TARDISWorlds {
     private final Set<String> defaultWorlds = Sets.newHashSet("overworld", "the_nether", "the_end");
 
     private boolean worldFolderExists(String world) {
-        String worldZero = plugin.getServer().getWorlds().getFirst().getKey().getKey();
         String container = plugin.getServer().getLevelDirectory() + File.separator + "dimensions" + File.separator + "minecraft";
         File folder = new File(container);
         File[] dirs = folder.listFiles();

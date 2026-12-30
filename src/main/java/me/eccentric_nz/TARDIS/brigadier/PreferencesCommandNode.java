@@ -58,7 +58,7 @@ public class PreferencesCommandNode {
                         .executes(ctx -> {
                             Player player = (Player) ctx.getSource().getSender();
                             if (TARDISFloodgate.isFloodgateEnabled() && TARDISFloodgate.isBedrockPlayer(player)) {
-                                new FloodgateSonicForm(plugin, player.getUniqueId()).send();
+                                new FloodgateSonicForm(player.getUniqueId()).send();
                             } else {
                                 player.openInventory(new TARDISSonicMenuInventory(plugin).getInventory());
                             }

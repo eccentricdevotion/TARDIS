@@ -96,7 +96,7 @@ public class RoomRelocatorListener extends ARSMethods implements Listener {
             case 1, 9, 11, 19 -> moveMap(playerUUID, view, slot); // up, left, right, down
             // open room relocator GUI
             case 3 -> plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () ->
-                    player.openInventory(new RoomRelocatorInventory(plugin, player).getInventory()), 2L);
+                    player.openInventory(new RoomRelocatorInventory(plugin).getInventory()), 2L);
             case 4, 5, 6, 7, 8, 13, 14, 15, 16, 17, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 40, 41, 42, 43, 44 -> {
                 // not gravity wells
                 if (isGravity(view, slot)) {
@@ -250,7 +250,7 @@ public class RoomRelocatorListener extends ARSMethods implements Listener {
                         JettisonRunnable jr = new JettisonRunnable(plugin, jettison, entry.getValue(), ids.get(playerUUID), player, true);
                         plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, jr, a_long_time + 50);
                         // damage the circuit if configured
-                        DamageUtility.run(plugin, DiskCircuit.ARS, plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(playerUUID), player);
+                        DamageUtility.run(plugin, DiskCircuit.ARS, plugin.getUtils().getIdOfTARDISPlayerIsIn(playerUUID), player);
                     } else {
                         // reset map to the previous version
                         revert(playerUUID);

@@ -91,7 +91,7 @@ public class Game implements Listener {
 
     private GameLocations getRoom(Player player) {
         // get the id of the TARDIS the player is in
-        int id = plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(player.getUniqueId());
+        int id = plugin.getUtils().getIdOfTARDISPlayerIsIn(player.getUniqueId());
         if (id != -1) {
             // get game record
             ResultSetGames rsg = new ResultSetGames(plugin);

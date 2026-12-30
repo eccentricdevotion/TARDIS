@@ -28,16 +28,14 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
-import org.jetbrains.annotations.NotNull;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 public class ProductsCreativeInventory implements InventoryHolder {
 
-    private final TARDIS plugin;
     private final Inventory inventory;
 
     public ProductsCreativeInventory(TARDIS plugin) {
-        this.plugin = plugin;
         this.inventory = plugin.getServer().createInventory(this, 54, Component.text("Products", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }

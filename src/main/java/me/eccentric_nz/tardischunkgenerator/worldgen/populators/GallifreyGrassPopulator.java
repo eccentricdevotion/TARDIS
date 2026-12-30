@@ -16,7 +16,7 @@
  */
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
-import me.eccentric_nz.tardischunkgenerator.worldgen.feature.GrassPlacer;
+import me.eccentric_nz.tardischunkgenerator.worldgen.feature.PatchPlacer;
 import me.eccentric_nz.tardischunkgenerator.worldgen.feature.TARDISFeatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -46,7 +46,7 @@ public class GallifreyGrassPopulator extends BlockPopulator {
             }
             if (grassY > 60 && limitedRegion.isInRegion(grassX, grassY, grassZ) && !limitedRegion.getType(grassX, grassY, grassZ).equals(Material.WATER)) {
                 WorldGenLevel level = ((CraftRegionAccessor) limitedRegion).getHandle();
-                new GrassPlacer().place(TARDISFeatures.GRASS, level, new BlockPos(grassX, grassY, grassZ));
+                new PatchPlacer().place(TARDISFeatures.GRASS, level, new BlockPos(grassX, grassY, grassZ));
             }
         }
     }

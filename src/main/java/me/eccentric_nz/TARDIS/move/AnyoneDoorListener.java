@@ -226,7 +226,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                                         if (outerDisplayDoor) {
                                                             new OuterDisplayDoorOpener(plugin).open(new OuterDoor(plugin, id).getDisplay(), id);
                                                         } else if (tardis.getPreset().hasDoor()) {
-                                                            new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id, player);
+                                                            new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id);
                                                         }
                                                     }
                                                 } else {
@@ -243,7 +243,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                                         }
                                                     } else {
                                                         // open outer
-                                                        new OuterMinecraftDoorOpener(plugin).open(block, id, player);
+                                                        new OuterMinecraftDoorOpener(plugin).open(block, id);
                                                         // open inner
                                                         if (innerDisplayDoor.display()) {
                                                             new InnerDisplayDoorOpener(plugin).open(innerDisplayDoor.block(), id, true);
@@ -434,9 +434,9 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                         if (playerUUID.equals(tlUUID) || chkCompanion || TARDISPermission.hasPermission(player, "tardis.skeletonkey") || tardis.isAbandoned()) {
                                             // get INNER TARDIS location
                                             TARDISDoorLocation idl = getDoor(1, id);
-                                            Location tardis_loc = idl.getL();
-                                            World cw = idl.getW();
-                                            COMPASS innerD = idl.getD();
+                                            Location tardis_loc = idl.getLocation();
+                                            World cw = idl.getWorld();
+                                            COMPASS innerD = idl.getDirection();
                                             // check for entities near the police box
                                             PetsAndFollowers petsAndFollowers = null;
                                             if (plugin.getConfig().getBoolean("allow.mob_farming") && TARDISPermission.hasPermission(player, "tardis.farm") && !plugin.getTrackerKeeper().getFarming().contains(playerUUID) && willFarm) {
@@ -486,12 +486,12 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                         }
                                         // always enter by the back door
                                         TARDISDoorLocation ibdl = getDoor(3, id);
-                                        Location inner_loc = ibdl.getL();
+                                        Location inner_loc = ibdl.getLocation();
                                         if (inner_loc == null) {
                                             plugin.getMessenger().send(player, TardisModule.TARDIS, "DOOR_BACK_IN");
                                             return;
                                         }
-                                        COMPASS ibdd = ibdl.getD();
+                                        COMPASS ibdd = ibdl.getDirection();
                                         COMPASS ipd = COMPASS.valueOf(TARDISStaticUtils.getPlayersDirection(player, true));
                                         if (!ibdd.equals(ipd)) {
                                             yaw += adjustYaw(ipd, ibdd) + 180F;
@@ -521,7 +521,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                         }
                                         // always exit to outer back door
                                         TARDISDoorLocation obdl = getDoor(2, id);
-                                        Location outer_loc = obdl.getL();
+                                        Location outer_loc = obdl.getLocation();
                                         if (outer_loc == null) {
                                             plugin.getMessenger().send(player, TardisModule.TARDIS, "DOOR_BACK_OUT");
                                             return;
@@ -562,7 +562,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                                 return;
                                             }
                                         }
-                                        COMPASS obdd = obdl.getD();
+                                        COMPASS obdd = obdl.getDirection();
                                         COMPASS opd = COMPASS.valueOf(TARDISStaticUtils.getPlayersDirection(player, false));
                                         if (!obdd.equals(opd)) {
                                             yaw += adjustYaw(opd, obdd);

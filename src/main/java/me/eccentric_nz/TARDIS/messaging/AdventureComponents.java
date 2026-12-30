@@ -74,18 +74,6 @@ public class AdventureComponents {
                 .append(Component.text(" command"));
     }
 
-    public static TextComponent getBuildsBehind(int behind) {
-        return getModule(TardisModule.TARDIS)
-                .color(NamedTextColor.WHITE)
-                .append(Component.text("You are "))
-                .append(Component.text(behind))
-                .append(Component.text(" builds behind! Type "))
-                .append(Component.text("/tadmin update_plugin", NamedTextColor.AQUA)
-                        .clickEvent(ClickEvent.suggestCommand("/tadmin update_plugin"))
-                )
-                .append(Component.text(" to update!"));
-    }
-
     public static TextComponent getRequestComehereAccept(String key, String command) {
         return Component.text(key, NamedTextColor.AQUA)
                 .hoverEvent(HoverEvent.showText(Component.text("Click me!")))

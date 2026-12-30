@@ -47,13 +47,12 @@ import java.util.List;
 public class LampsCommand {
 
     private final TARDIS plugin;
-    private final List<String> subs = List.of("auto", "list", "set");
 
     public LampsCommand(TARDIS plugin) {
         this.plugin = plugin;
     }
 
-    boolean valid_material(String mat) {
+    boolean validMaterial(String mat) {
         List<?> allowList = plugin.getLampsConfig().getList("lamp_blocks");
         if (allowList == null) {
             return false;
@@ -158,7 +157,7 @@ public class LampsCommand {
         if (on.equals("_")) {
             on = "";
         } else {
-            if (!valid_material(on)) {
+            if (!validMaterial(on)) {
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "LAMP_BAD_MATERIAL");
                 return;
             }
@@ -168,7 +167,7 @@ public class LampsCommand {
             if (off.equals("_")) {
                 off = "";
             } else {
-                if (!valid_material(off)) {
+                if (!validMaterial(off)) {
                     plugin.getMessenger().send(player, TardisModule.TARDIS, "LAMP_BAD_MATERIAL");
                     return;
                 }

@@ -396,7 +396,7 @@ public class TARDISDisplayBlockListener implements Listener {
                                             if (outerDisplayDoor) {
                                                 new OuterDisplayDoorOpener(plugin).open(new OuterDoor(plugin, id).getDisplay(), id);
                                             } else if (tardis.getPreset().hasDoor()) {
-                                                new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id, player);
+                                                new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id);
                                             }
                                         }
                                     }

@@ -201,8 +201,6 @@ public class UpgradeBlockScanner {
             int sy = tud.getPrevious().getStartY();
             int sz = start.z();
             World world = start.world();
-            Material wall_type = start.wall();
-            Material floor_type = start.floor();
             // get input array
             for (int level = 0; level < h; level++) {
                 for (int row = 0; row < w; row++) {

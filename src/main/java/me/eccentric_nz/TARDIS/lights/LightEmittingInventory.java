@@ -29,11 +29,9 @@ import org.jetbrains.annotations.NotNull;
 
 public class LightEmittingInventory implements InventoryHolder {
 
-    private final TARDIS plugin;
     private final Inventory inventory;
 
     public LightEmittingInventory(TARDIS plugin) {
-        this.plugin = plugin;
         this.inventory = plugin.getServer().createInventory(this, 27, Component.text("Light Emitting Blocks", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }

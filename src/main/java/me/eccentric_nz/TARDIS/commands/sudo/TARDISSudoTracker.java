@@ -16,33 +16,10 @@
  */
 package me.eccentric_nz.TARDIS.commands.sudo;
 
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-
 import java.util.HashMap;
 import java.util.UUID;
 
 public class TARDISSudoTracker {
 
     public static final HashMap<UUID, UUID> SUDOERS = new HashMap<>();
-    private static final UUID CONSOLE_UUID = UUID.randomUUID();
-
-    public static boolean isSudo(CommandSender sender) {
-        return SUDOERS.containsKey(getSudo(sender));
-    }
-
-    public static UUID getSudoPlayer(CommandSender sender) {
-        return SUDOERS.get(getSudo(sender));
-    }
-
-    private static UUID getSudo(CommandSender sender) {
-        UUID uuid;
-        if (sender instanceof Player player) {
-            uuid = player.getUniqueId();
-        } else {
-            // console
-            uuid = CONSOLE_UUID;
-        }
-        return uuid;
-    }
 }

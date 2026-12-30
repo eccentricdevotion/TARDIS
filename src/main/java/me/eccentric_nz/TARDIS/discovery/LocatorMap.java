@@ -49,19 +49,6 @@ public class LocatorMap {
     }
 
     /**
-     * Gets a random temple location from the database.
-     *
-     * @param world The world to get the location from.
-     */
-    public Location getLocation(World world) {
-        ResultSetLocator rsl = new ResultSetLocator(plugin);
-        if (rsl.fromWorld(world)) {
-            return rsl.getLocations().getFirst();
-        }
-        return null;
-    }
-
-    /**
      * Gets the closest (unclaimed) temple location to the player from the database.
      *
      * @param world  The world to get the location from.

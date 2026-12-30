@@ -40,11 +40,9 @@ import java.util.List;
  */
 class TARDISHumInventory implements InventoryHolder {
 
-    private final TARDIS plugin;
     private final Inventory inventory;
 
     TARDISHumInventory(TARDIS plugin) {
-        this.plugin = plugin;
         this.inventory = plugin.getServer().createInventory(this, 18, Component.text("TARDIS Interior Sounds", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }

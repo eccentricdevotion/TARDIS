@@ -20,7 +20,6 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.custommodels.keys.KeyVariant;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import org.bukkit.Material;
-import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.BufferedWriter;
@@ -40,7 +39,7 @@ public class KeysBuilder {
         this.wikiDir = new File(plugin.getDataFolder() + File.separator + "wiki");
     }
 
-    public void place(CommandSender sender) {
+    public void place() {
         if (!wikiDir.exists()) {
             boolean result = wikiDir.mkdir();
             if (result && wikiDir.setWritable(true) && wikiDir.setExecutable(true)) {

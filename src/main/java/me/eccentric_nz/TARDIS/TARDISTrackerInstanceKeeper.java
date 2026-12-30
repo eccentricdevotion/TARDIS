@@ -30,7 +30,7 @@ import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import me.eccentric_nz.TARDIS.rooms.RoomData;
 import me.eccentric_nz.TARDIS.rooms.RoomSeedData;
 import me.eccentric_nz.TARDIS.siegemode.SiegeArea;
-import me.eccentric_nz.TARDIS.travel.ComehereRequest;
+import me.eccentric_nz.TARDIS.travel.ComeHereRequest;
 import me.eccentric_nz.TARDIS.travel.TravelCostAndType;
 import me.eccentric_nz.TARDIS.universaltranslator.TranslateData;
 import me.eccentric_nz.TARDIS.utility.TARDISAntiBuild;
@@ -69,7 +69,7 @@ public class TARDISTrackerInstanceKeeper {
     private final HashMap<UUID, Block> lazarus = new HashMap<>();
     private final HashMap<UUID, String> disguises = new HashMap<>();
     private final HashMap<UUID, BuildData> flightData = new HashMap<>();
-    private final HashMap<UUID, ComehereRequest> comeHereRequests = new HashMap<>();
+    private final HashMap<UUID, ComeHereRequest> comeHereRequests = new HashMap<>();
     private final HashMap<UUID, Double[]> gravity = new HashMap<>();
     private final HashMap<UUID, FlightReturnData> flyingReturnLocation = new HashMap<>();
     private final HashMap<UUID, Integer> binder = new HashMap<>();
@@ -341,7 +341,7 @@ public class TARDISTrackerInstanceKeeper {
     /**
      * Tracks players using the <code>/tardis come_here [player]</code> command
      */
-    public HashMap<UUID, ComehereRequest> getComeHereRequests() {
+    public HashMap<UUID, ComeHereRequest> getComeHereRequests() {
         return comeHereRequests;
     }
 

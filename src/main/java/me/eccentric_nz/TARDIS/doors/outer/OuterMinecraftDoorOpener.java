@@ -51,7 +51,7 @@ public class OuterMinecraftDoorOpener {
         this.plugin = plugin;
     }
 
-    public void open(Block block, int id, Player player) {
+    public void open(Block block, int id) {
         if (block != null && Tag.DOORS.isTagged(block.getType())) {
             Openable openable = (Openable) block.getBlockData();
             openable.setOpen(true);

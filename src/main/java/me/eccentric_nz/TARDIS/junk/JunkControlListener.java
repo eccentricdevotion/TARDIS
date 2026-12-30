@@ -18,7 +18,6 @@ package me.eccentric_nz.TARDIS.junk;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.control.actions.FindWithJunkAction;
 import me.eccentric_nz.TARDIS.database.data.Current;
@@ -29,6 +28,7 @@ import me.eccentric_nz.TARDIS.destroyers.DestroyData;
 import me.eccentric_nz.TARDIS.enumeration.*;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.TARDIS.utility.TARDISNumberParsers;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import net.kyori.adventure.text.Component;
@@ -47,6 +47,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -67,7 +68,7 @@ public class JunkControlListener implements Listener {
         repeaterMap.put(2, 10);
         repeaterMap.put(3, 100);
         repeaterMap.put(4, 1000);
-        worlds = this.plugin.getTardisAPI().getOverWorlds();
+        worlds = getOverWorlds();
     }
 
     public static Sign getDestinationSign(int id) {
@@ -90,6 +91,17 @@ public class JunkControlListener implements Listener {
             b = l.getBlock();
         }
         return b;
+    }
+
+    private List<String> getOverWorlds() {
+        List<String> worlds = new ArrayList<>();
+        Bukkit.getWorlds().forEach((w) -> {
+            String name = w.getKey().getKey();
+            if (TARDIS.plugin.getPlanetsConfig().getBoolean("planets." + name + ".time_travel") && w.getEnvironment() != World.Environment.NETHER && w.getEnvironment() != World.Environment.THE_END) {
+                worlds.add(name);
+            }
+        });
+        return worlds;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

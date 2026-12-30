@@ -86,7 +86,7 @@ public class Regenerator {
         display(plugin, player, skin);
     }
 
-    public void processPlayer(TARDIS plugin, Player player,boolean consume) {
+    public void processPlayer(TARDIS plugin, Player player, boolean consume) {
         if (!TARDISPermission.hasPermission(player, "tardis.regenerate")) {
             plugin.getMessenger().send(player, TardisModule.REGENERATION, "NO_PERM_REGENERATION");
             return;
@@ -106,7 +106,7 @@ public class Regenerator {
                 return;
             }
             // does the player have enough time lord energy?
-            if (plugin.getRegenerationConfig().getBoolean("artron.consume")) {
+            if (consume && plugin.getRegenerationConfig().getBoolean("artron.consume")) {
                 int cost = plugin.getRegenerationConfig().getInt("artron.amount");
                 if (rsr.getArtronLevel() < cost) {
                     plugin.getMessenger().send(player, TardisModule.REGENERATION, "REGENERATION_ARTRON");

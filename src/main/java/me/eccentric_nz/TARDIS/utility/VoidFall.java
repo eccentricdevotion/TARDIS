@@ -40,7 +40,7 @@ public class VoidFall {
 
     public void teleport(Player p) {
         // get TARDIS player was in
-        int id = plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(p);
+        int id = plugin.getUtils().getIdOfTARDISPlayerIsIn(p);
         // get inner door location
         HashMap<String, Object> wherei = new HashMap<>();
         wherei.put("door_type", 1);

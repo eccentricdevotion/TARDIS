@@ -42,12 +42,10 @@ import org.jetbrains.annotations.NotNull;
  */
 public class SeedsInventory implements InventoryHolder {
 
-    private final TARDIS plugin;
     private final Player player;
     private final Inventory inventory;
 
     public SeedsInventory(TARDIS plugin, Player player) {
-        this.plugin = plugin;
         this.player = player;
         this.inventory = plugin.getServer().createInventory(this, 45, Component.text("TARDIS Seeds Menu", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());

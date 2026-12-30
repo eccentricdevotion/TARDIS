@@ -17,6 +17,7 @@
 package me.eccentric_nz.TARDIS.commands.give.actions;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.blueprints.BlueprintGetter;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -32,7 +33,7 @@ public class TARDISBlueprint {
 
     public void give(CommandSender sender, Player player, String blueprint) {
         if (player != null) {
-            ItemStack bp = plugin.getTardisAPI().getTARDISBlueprintItem(blueprint, player);
+            ItemStack bp = new BlueprintGetter().blueprintItem(blueprint, player);
             player.getInventory().addItem(bp);
             player.updateInventory();
             plugin.getMessenger().send(player, TardisModule.TARDIS, "GIVE_ITEM", sender.getName(), "a TARDIS Blueprint Disk");

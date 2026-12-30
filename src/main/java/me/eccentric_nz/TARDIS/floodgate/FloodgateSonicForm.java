@@ -18,7 +18,6 @@ package me.eccentric_nz.TARDIS.floodgate;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
-import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.custommodels.keys.SonicVariant;
 import me.eccentric_nz.TARDIS.utility.TARDISStringUtils;
 import org.bukkit.Bukkit;
@@ -36,12 +35,10 @@ import java.util.UUID;
 
 public class FloodgateSonicForm {
 
-    private final TARDIS plugin;
     private final UUID uuid;
     private final Material material = Material.BLAZE_ROD;
 
-    public FloodgateSonicForm(TARDIS plugin, UUID uuid) {
-        this.plugin = plugin;
+    public FloodgateSonicForm(UUID uuid) {
         this.uuid = uuid;
     }
 

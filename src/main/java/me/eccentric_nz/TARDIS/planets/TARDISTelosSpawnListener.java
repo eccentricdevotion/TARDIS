@@ -19,6 +19,8 @@ package me.eccentric_nz.TARDIS.planets;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
+import me.eccentric_nz.tardisweepingangels.equip.Equipper;
+import me.eccentric_nz.tardisweepingangels.utils.Monster;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -59,7 +61,7 @@ public class TARDISTelosSpawnListener implements Listener {
             }
             LivingEntity le = event.getEntity();
             // it's a Cyberman - disguise it!
-            plugin.getTardisAPI().setCyberEquipment(le, false);
+            new Equipper(Monster.CYBERMAN, le, false).setHelmetAndInvisibility();
         }
     }
 }

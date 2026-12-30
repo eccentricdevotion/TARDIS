@@ -49,7 +49,7 @@ public class SurgeryRunnable implements Runnable {
                 continue;
             }
             // get the tardis the player is in
-            int id = plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(player.getUniqueId());
+            int id = plugin.getUtils().getIdOfTARDISPlayerIsIn(player.getUniqueId());
             // if there is a surgery room in the tardis
             ChestData chestData = ChestUtility.getSurgeryData(plugin, id);
             if (chestData.chest()) {

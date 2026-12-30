@@ -18,12 +18,9 @@ package me.eccentric_nz.TARDIS.utility;
 
 import me.eccentric_nz.TARDIS.playerprefs.DefaultFontInfo;
 
-import java.util.List;
 import java.util.Locale;
 
 public class TARDISStringUtils {
-
-    private static final List<String> numbers = List.of("ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE");
 
     public static String capitalise(String s) {
         String[] split = s.split("_");
@@ -68,30 +65,6 @@ public class TARDISStringUtils {
             builder.append(uppercaseFirst(str)).append(" ");
         }
         return builder.toString().trim();
-    }
-
-    public static String chemistryCase(String s) {
-        String[] split = s.split("-");
-        StringBuilder builder = new StringBuilder();
-        String prefix = "";
-        for (String str : split) {
-            builder.append(prefix);
-            prefix = "_";
-            builder.append(uppercaseFirst(str));
-        }
-        return builder.toString().trim();
-    }
-
-    public static String fromInt(int i) {
-        if (i > 9) {
-            return "A big number";
-        }
-        return numbers.get(i);
-    }
-
-    public static String toNumber(String s) {
-        return String.format("%s", numbers.indexOf(s));
-        // "-1" if not found
     }
 
     public static String toDashedLowercase(String s) {

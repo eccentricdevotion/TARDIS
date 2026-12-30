@@ -17,8 +17,8 @@
 package me.eccentric_nz.TARDIS.database;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.event.TARDISArtronEvent;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.event.TARDISArtronEvent;
 import org.bukkit.entity.Player;
 
 import java.sql.SQLException;

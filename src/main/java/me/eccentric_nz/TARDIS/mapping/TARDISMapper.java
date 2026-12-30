@@ -16,8 +16,6 @@
  */
 package me.eccentric_nz.TARDIS.mapping;
 
-import me.eccentric_nz.TARDIS.api.TARDISData;
-
 public interface TARDISMapper {
 
     String INFO = """

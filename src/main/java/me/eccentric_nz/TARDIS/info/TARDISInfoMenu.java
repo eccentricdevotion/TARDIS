@@ -16,9 +16,6 @@
  */
 package me.eccentric_nz.TARDIS.info;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Articles in the TARDIS Information System were accessed by typing in an initialism for the subject. Entering IF, for
  * example, brought up the database's index file.
@@ -726,23 +723,6 @@ public enum TARDISInfoMenu {
     }
 
     /**
-     * Attempts to get the children of the parent menu.
-     *
-     * @param parent the parent menu TARDISInfoMenu.toString();
-     * @return a HashMap&lt;String, String&gt; of child menu items, and their (ALT)key
-     */
-    public static List<String> getChildren(String parent) {
-        List<String> children = new ArrayList<>();
-        for (TARDISInfoMenu tim : values()) {
-            if (tim.getParent().equals(parent)) {
-                String[] crumbs = tim.getCrumbs().split("[|]");
-                children.add(crumbs[crumbs.length - 1]);
-            }
-        }
-        return children;
-    }
-
-    /**
      * Gets the menu name of this TARDISInfoMenu
      *
      * @return name of this TARDISInfoMenu
@@ -987,18 +967,6 @@ public enum TARDISInfoMenu {
             }
             default -> {
                 return false;
-            }
-        }
-    }
-
-    public boolean isInfoDirect() {
-        switch (this) {
-            case SONIC_SCREWDRIVER_INFO, REGENERATION_INFO, DALEKANIUM_INFO, EMERGENCY_TRANSMAT_PORTAL, KARN_ITEMS, CUSTARD_CREAM_DISPENSER -> {
-                return true;
-            }
-            default -> {
-                return this.isConsole() || this.isConsoleBlock() || this.isTimeTravel() || this.isUpdateable() || this.isSonicUpgrade()
-                        || (this.isMonster() && this != TARDISInfoMenu.K9);
             }
         }
     }

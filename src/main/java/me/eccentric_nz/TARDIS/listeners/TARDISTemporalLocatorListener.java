@@ -68,7 +68,7 @@ public class TARDISTemporalLocatorListener extends TARDISMenuListener {
             plugin.getTrackerKeeper().getSetTime().put(player.getUniqueId(), time);
             plugin.getMessenger().send(player, TardisModule.TARDIS, "TEMPORAL_SET", String.format("%d", time));
             // damage the circuit if configured
-            DamageUtility.run(plugin, DiskCircuit.TEMPORAL, plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(player.getUniqueId()), player);
+            DamageUtility.run(plugin, DiskCircuit.TEMPORAL, plugin.getUtils().getIdOfTARDISPlayerIsIn(player.getUniqueId()), player);
         }
         close(player);
     }

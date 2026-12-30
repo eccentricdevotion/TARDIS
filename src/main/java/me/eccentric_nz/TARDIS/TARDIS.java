@@ -18,7 +18,6 @@ package me.eccentric_nz.TARDIS;
 
 import io.papermc.paper.network.ChannelInitializeListenerHolder;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import me.eccentric_nz.TARDIS.api.TARDII;
 import me.eccentric_nz.TARDIS.artron.ArtronCondensables;
 import me.eccentric_nz.TARDIS.bStats.TARDISStats;
 import me.eccentric_nz.TARDIS.brigadier.BrigadierCommandRegister;
@@ -1075,15 +1074,6 @@ public class TARDIS extends JavaPlugin {
     }
 
     /**
-     * Gets the TARDIS API
-     *
-     * @return the TARDIS API
-     */
-    public TARDII getTardisAPI() {
-        return new TARDII();
-    }
-
-    /**
      * Gets the TARDIS Artron Energy Standby Task
      *
      * @return the TARDIS Artron Energy Standby Task
@@ -1358,14 +1348,6 @@ public class TARDIS extends JavaPlugin {
 
     public void setTvmSettings(TVMSettings tvmSettings) {
         this.tvmSettings = tvmSettings;
-    }
-
-    public BlasterSettings getBlasterSettings() {
-        return blasterSettings;
-    }
-
-    public void setBlasterSettings(BlasterSettings blasterSettings) {
-        this.blasterSettings = blasterSettings;
     }
 
     private ModuleDescriptor.Version getServerVersion(String s) {

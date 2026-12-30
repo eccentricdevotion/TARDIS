@@ -81,9 +81,9 @@ public class TARDISRideableMobListener implements Listener {
                         }
                         // get spawn location
                         TARDISDoorLocation dl = DoorListener.getDoor(0, id);
-                        Location l = dl.getL();
+                        Location l = dl.getLocation();
                         // set the horse's direction as you would for a player when exiting
-                        switch (dl.getD()) {
+                        switch (dl.getDirection()) {
                             case NORTH -> {
                                 l.setZ(l.getZ() + 5);
                                 l.setYaw(0.0f);

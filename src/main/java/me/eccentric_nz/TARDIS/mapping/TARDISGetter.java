@@ -17,18 +17,20 @@
 package me.eccentric_nz.TARDIS.mapping;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.TARDISData;
 import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetTravellers;
 import me.eccentric_nz.TARDIS.move.TARDISTeleportLocation;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -111,7 +113,7 @@ class TARDISGetter {
                     String powered = (rs.getBoolean("powered_on")) ? "Yes" : "No";
                     String siege = (rs.getBoolean("siege_on")) ? "Yes" : "No";
                     String abandoned = (rs.getBoolean("abandoned")) ? "Yes" : "No";
-                    List<String> occupants = plugin.getTardisAPI().getPlayersInTARDIS(id);
+                    List<String> occupants = getPlayersInTARDIS(id);
                     TARDISData data = new TARDISData(owner, current, console, chameleon, door, powered, siege, abandoned, occupants);
                     dataList.add(data);
                 }
@@ -135,5 +137,21 @@ class TARDISGetter {
 
     public interface GetterCallback {
         void onDone(List<TARDISData> results);
+    }
+
+    private List<String> getPlayersInTARDIS(int id) {
+        List<String> list = new ArrayList<>();
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("tardis_id", id);
+        ResultSetTravellers rs = new ResultSetTravellers(TARDIS.plugin, where, true);
+        if (rs.resultSet()) {
+            rs.getData().forEach((u) -> {
+                Player p = Bukkit.getPlayer(u);
+                if (p != null && p.isOnline()) {
+                    list.add(p.getName());
+                }
+            });
+        }
+        return list;
     }
 }

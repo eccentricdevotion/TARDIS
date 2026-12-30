@@ -22,9 +22,6 @@ import me.eccentric_nz.TARDIS.database.TARDISDatabaseConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.HashMap;
-import java.util.UUID;
 
 public class DeleteShopItem {
 
@@ -36,45 +33,6 @@ public class DeleteShopItem {
     public DeleteShopItem(TARDIS plugin) {
         this.plugin = plugin;
         this.prefix = this.plugin.getPrefix();
-    }
-
-    /**
-     * Deletes rows from an SQLite database table. This method builds an SQL
-     * query string from the parameters supplied and then executes the delete action.
-     *
-     * @param table the database table name to insert the data into.
-     * @param where a HashMap&lt;String, Object&gt; of table fields and values to
-     * select the records to delete.
-     */
-    public void removeRecord(String table, HashMap<String, Object> where) {
-        Statement statement = null;
-        String values;
-        StringBuilder sbw = new StringBuilder();
-        where.forEach((key, value) -> {
-            sbw.append(key).append(" = ");
-            if (value instanceof String || value instanceof UUID) {
-                sbw.append("'").append(value).append("' AND ");
-            } else {
-                sbw.append(value).append(" AND ");
-            }
-        });
-        where.clear();
-        values = sbw.substring(0, sbw.length() - 5);
-        String query = "DELETE FROM " + prefix + "items WHERE " + values;
-        try {
-            statement = connection.createStatement();
-            statement.executeUpdate(query);
-        } catch (SQLException e) {
-            plugin.debug("Delete error for " + table + "! " + e.getMessage());
-        } finally {
-            try {
-                if (statement != null) {
-                    statement.close();
-                }
-            } catch (SQLException e) {
-                plugin.debug("Error closing " + table + "! " + e.getMessage());
-            }
-        }
     }
 
     public int removeByLocation(String location) {

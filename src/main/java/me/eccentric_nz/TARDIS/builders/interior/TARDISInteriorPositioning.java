@@ -147,7 +147,7 @@ public class TARDISInteriorPositioning {
         if (rs.resultSet()) {
             // get the exit location
             TARDISDoorLocation dl = DoorListener.getDoor(0, id);
-            Location exitLocation = dl.getL();
+            Location exitLocation = dl.getLocation();
             String[][][] json = ARSMethods.getGridFromJSON(rs.getJson());
             Chunk c = plugin.getLocationUtils().getTARDISChunk(id);
             List<Chunk> chunks = ChunkUtils.getConsoleChunks(c, s);

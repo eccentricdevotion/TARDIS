@@ -25,8 +25,15 @@ import me.eccentric_nz.TARDIS.builders.interior.TIPSData;
 import me.eccentric_nz.TARDIS.database.resultset.*;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.lazarus.LazarusVariants;
-import me.eccentric_nz.TARDIS.utility.*;
+import me.eccentric_nz.TARDIS.utility.ComponentUtils;
+import me.eccentric_nz.TARDIS.utility.TARDISSounds;
+import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
+import me.eccentric_nz.TARDIS.utility.TARDISStringUtils;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
+import me.eccentric_nz.tardisweepingangels.equip.Equipper;
+import me.eccentric_nz.tardisweepingangels.monsters.daleks.DalekEquipment;
+import me.eccentric_nz.tardisweepingangels.monsters.silent.SilentEquipment;
+import me.eccentric_nz.tardisweepingangels.utils.Monster;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.block.Biome;
@@ -174,7 +181,8 @@ public class TARDISMonsterRunnable implements Runnable {
             for (Entity passenger : passengers) {
                 if (silent && passenger.getType() == EntityType.GUARDIAN) {
                     passenger.remove();
-                    plugin.getTardisAPI().setSilentEquipment(monster, false);
+                    new Equipper(Monster.SILENT, monster, false).setHelmetAndInvisibility();
+                    SilentEquipment.setGuardian(monster);
                 } else {
                     passenger.teleportAsync(destination).thenAccept(moved -> {
                         if (moved) {
@@ -185,7 +193,7 @@ public class TARDISMonsterRunnable implements Runnable {
             }
             // disguises need to be applied again in the new world
             if (monster instanceof Skeleton skeleton && plugin.getConfig().getBoolean("modules.weeping_angels") && isDalek(skeleton)) {
-                DalekDisguiser.dalekanium(skeleton);
+                DalekEquipment.set(skeleton, false);
             }
             announce(tpl, destination, displayName);
         });

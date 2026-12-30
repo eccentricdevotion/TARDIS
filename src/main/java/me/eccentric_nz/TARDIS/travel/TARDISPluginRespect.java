@@ -17,10 +17,10 @@
 package me.eccentric_nz.TARDIS.travel;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTravelledTo;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.TARDIS.utility.protection.TARDISChunkyChecker;
 import me.eccentric_nz.TARDIS.utility.protection.TARDISGriefPreventionChecker;
 import me.eccentric_nz.TARDIS.utility.protection.TARDISTownyChecker;

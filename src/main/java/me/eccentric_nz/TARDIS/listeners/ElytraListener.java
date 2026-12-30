@@ -70,7 +70,7 @@ public class ElytraListener implements Listener {
         ResultSetTravellers rs = new ResultSetTravellers(plugin, where, false);
         if (rs.resultSet()) {
             // teleport player to the console of the TARDIS they are in
-            Location idl = DoorListener.getDoor(1, rs.getTardis_id()).getL();
+            Location idl = DoorListener.getDoor(1, rs.getTardis_id()).getLocation();
             player.teleport(idl);
         } else {
             Location respawn = player.getRespawnLocation();

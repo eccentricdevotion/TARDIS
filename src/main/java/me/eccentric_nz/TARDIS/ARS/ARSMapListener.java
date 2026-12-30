@@ -216,7 +216,7 @@ public class ARSMapListener extends ARSMethods implements Listener {
             if (consoleBlocks.contains(room)) {
                 // get inner door tp location
                 TARDISDoorLocation idl = DoorListener.getDoor(1, id);
-                return idl.getL();
+                return idl.getLocation();
             } else {
                 SelectedSlot selected = selectedSlot.get(uuid);
                 if (selected != null) {

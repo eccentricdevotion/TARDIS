@@ -19,14 +19,12 @@ package me.eccentric_nz.TARDIS.utility;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetCount;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetDiskStorage;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetTravellers;
 import me.eccentric_nz.TARDIS.display.TARDISDisplayType;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardischunkgenerator.worldgen.VoidGenerator;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
@@ -36,9 +34,7 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 /**
  * Various utility methods.
@@ -55,6 +51,31 @@ public class TARDISUtils {
 
     public TARDISUtils(TARDIS plugin) {
         this.plugin = plugin;
+    }
+
+    public int getIdOfTARDISPlayerIsIn(Player p) {
+        return getIdOfTARDISPlayerIsIn(p.getUniqueId());
+    }
+
+    public int getIdOfTARDISPlayerIsIn(UUID uuid) {
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("uuid", uuid.toString());
+        ResultSetTravellers rs = new ResultSetTravellers(TARDIS.plugin, where, false);
+        if (rs.resultSet()) {
+            return rs.getTardis_id();
+        }
+        return -1;
+    }
+
+    public List<String> getWorlds() {
+        List<String> worlds = new ArrayList<>();
+        Bukkit.getWorlds().forEach((w) -> {
+            String name = w.getKey().getKey();
+            if (TARDIS.plugin.getPlanetsConfig().getBoolean("planets." + name + ".time_travel")) {
+                worlds.add(name);
+            }
+        });
+        return worlds;
     }
 
     public boolean compareLocations(Location a, Location b) {

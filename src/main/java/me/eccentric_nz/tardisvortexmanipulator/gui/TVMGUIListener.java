@@ -7,12 +7,13 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.enumeration.Flag;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.listeners.TARDISMenuListener;
+import me.eccentric_nz.TARDIS.travel.random.TARDISRandomiserCircuit;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.tardisvortexmanipulator.TVMUtils;
 import me.eccentric_nz.tardisvortexmanipulator.database.TVMQueryFactory;
 import net.kyori.adventure.key.Key;
@@ -483,7 +484,7 @@ public class TVMGUIListener extends TARDISMenuListener {
                 flags.add(Flag.RESPECT_WORLDGUARD);
             }
             Parameters params = new Parameters(player, flags);
-            if (!plugin.getTardisAPI().getRespect().getRespect(l, params)) {
+            if (!plugin.getPluginRespect().getRespect(l, params)) {
                 close(player);
                 plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_BEACON_PERMIT");
                 return;
@@ -550,13 +551,13 @@ public class TVMGUIListener extends TARDISMenuListener {
                     return;
                 }
                 // check world is enabled for travel
-                if (!plugin.getTardisAPI().getWorlds().contains(dest.getFirst())) {
+                if (!plugin.getUtils().getWorlds().contains(dest.getFirst())) {
                     close(player);
                     plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_NO_TRAVEL");
                     return;
                 }
                 worlds.add(dest.getFirst());
-                l = plugin.getTardisAPI().getRandomLocation(worlds, null, params);
+                l = new TARDISRandomiserCircuit(plugin).getRandomLocation(worlds, null, params);
             }
             case 4 -> {
                 required = plugin.getVortexConfig().getInt("tachyon_use.travel.coords");
@@ -573,7 +574,7 @@ public class TVMGUIListener extends TARDISMenuListener {
                         return;
                     }
                     // check world is enabled for travel
-                    if (!plugin.getTardisAPI().getWorlds().contains(dest.getFirst())) {
+                    if (!plugin.getUtils().getWorlds().contains(dest.getFirst())) {
                         close(player);
                         plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_NO_TRAVEL");
                         return;
@@ -615,7 +616,7 @@ public class TVMGUIListener extends TARDISMenuListener {
             default -> {
                 required = plugin.getVortexConfig().getInt("tachyon_use.travel.random");
                 // random
-                l = plugin.getTardisAPI().getRandomLocation(plugin.getTardisAPI().getWorlds(), null, params);
+                l = new TARDISRandomiserCircuit(plugin).getRandomLocation(plugin.getUtils().getWorlds(), null, params);
             }
         }
         UUID uuid = player.getUniqueId();

@@ -37,11 +37,9 @@ import java.util.List;
 
 public class ColourPickerInventory implements InventoryHolder {
 
-    private final TARDIS plugin;
     private final Inventory inventory;
 
     public ColourPickerInventory(TARDIS plugin) {
-        this.plugin = plugin;
         this.inventory = plugin.getServer().createInventory(this, 54, Component.text("Colour Picker", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }

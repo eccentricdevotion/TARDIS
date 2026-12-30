@@ -17,7 +17,6 @@
 package me.eccentric_nz.tardisweepingangels.monsters.silurians;
 
 import me.eccentric_nz.TARDIS.travel.Check;
-import me.eccentric_nz.TARDIS.travel.TARDISCaveFinder;
 import org.bukkit.Location;
 import org.bukkit.Tag;
 import org.bukkit.World;
@@ -36,7 +35,7 @@ public class CaveFinder {
         int sx = playerLocation.getBlockX();
         int sy = playerLocation.getBlockY();
         int sz = playerLocation.getBlockZ();
-        if (TARDISCaveFinder.worldCheck(w)) {
+        if (worldCheck(w)) {
             int plusx = sx + 24;
             int plusz = sz + 24;
             int minusx = sx - 24;
@@ -44,44 +43,77 @@ public class CaveFinder {
             int step = 4;
             // search in a random direction
             Collections.shuffle(directions);
-                    for (int i = 0; i < 4; i++) {
-                        switch (directions.get(i)) {
-                            case EAST -> {
-                                for (int east = plusx; east > sx; east -= step) {
-                                    Check chk = isThereRoom(w, east, sz, sy, checkSlimeChunk);
-                                    if (chk.isSafe()) {
-                                        return new Location(w, east, chk.getY(), sz);
-                                    }
-                                }
-                            }
-                            case SOUTH -> {
-                                for (int south = plusz; south > sz; south -= step) {
-                                    Check chk = isThereRoom(w, sx, south, sy, checkSlimeChunk);
-                                    if (chk.isSafe()) {
-                                        return new Location(w, sx, chk.getY(), south);
-                                    }
-                                }
-                            }
-                            case WEST -> {
-                                for (int west = minusx; west < sx; west += step) {
-                                    Check chk = isThereRoom(w, west, sz, sy, checkSlimeChunk);
-                                    if (chk.isSafe()) {
-                                        return new Location(w, west, chk.getY(), sz);
-                                    }
-                                }
-                            }
-                            default -> { // NORTH
-                                for (int north = minusz; north < sz; north += step) {
-                                    Check chk = isThereRoom(w, sx, north, sy, checkSlimeChunk);
-                                    if (chk.isSafe()) {
-                                        return new Location(w, sx, chk.getY(), north);
-                                    }
-                                }
+            for (int i = 0; i < 4; i++) {
+                switch (directions.get(i)) {
+                    case EAST -> {
+                        for (int east = plusx; east > sx; east -= step) {
+                            Check chk = isThereRoom(w, east, sz, sy, checkSlimeChunk);
+                            if (chk.isSafe()) {
+                                return new Location(w, east, chk.getY(), sz);
                             }
                         }
                     }
+                    case SOUTH -> {
+                        for (int south = plusz; south > sz; south -= step) {
+                            Check chk = isThereRoom(w, sx, south, sy, checkSlimeChunk);
+                            if (chk.isSafe()) {
+                                return new Location(w, sx, chk.getY(), south);
+                            }
+                        }
+                    }
+                    case WEST -> {
+                        for (int west = minusx; west < sx; west += step) {
+                            Check chk = isThereRoom(w, west, sz, sy, checkSlimeChunk);
+                            if (chk.isSafe()) {
+                                return new Location(w, west, chk.getY(), sz);
+                            }
+                        }
+                    }
+                    default -> { // NORTH
+                        for (int north = minusz; north < sz; north += step) {
+                            Check chk = isThereRoom(w, sx, north, sy, checkSlimeChunk);
+                            if (chk.isSafe()) {
+                                return new Location(w, sx, chk.getY(), north);
+                            }
+                        }
+                    }
+                }
+            }
         }
         return null;
+    }
+
+    public static int getLowestAirBlock(World world, int x, int y, int z) {
+        while (world.getBlockAt(x, y, z).getRelative(BlockFace.DOWN).getType().isAir() && y > world.getMinHeight() + 7) {
+            y--;
+        }
+        return y;
+    }
+
+    public static boolean worldCheck(World world) {
+        if (world.getGenerator() != null && !world.getGenerator().shouldGenerateCaves()) {
+            // caves not generated
+            return false;
+        }
+        Location spawn = world.getSpawnLocation();
+        int y = world.getHighestBlockYAt(spawn);
+        if (y < world.getMinHeight() + 15) {
+            // possibly a flat world
+            return false;
+        } else if (world.getBlockAt(spawn.getBlockX(), world.getMinHeight(), spawn.getBlockZ()).getType().isAir()) {
+            // possibly a void world
+            return false;
+        } else {
+            // move 20 blocks north
+            spawn.setZ(spawn.getBlockZ() - 100);
+            int ny = world.getHighestBlockYAt(spawn);
+            spawn.setX(spawn.getBlockX() + 100);
+            int ey = world.getHighestBlockYAt(spawn);
+            spawn.setZ(spawn.getBlockZ() + 100);
+            int sy = world.getHighestBlockYAt(spawn);
+            // possibly a flat world too
+            return (y != ny || y != ey || y != sy);
+        }
     }
 
     private static Check isThereRoom(World w, int x, int z, int sy, boolean checkSlimeChunk) {
@@ -89,7 +121,7 @@ public class CaveFinder {
         ret.setSafe(false);
         for (int y = sy + 8; y > sy - 8; y--) {
             if (w.getBlockAt(x, y, z).getType().isAir()) {
-                int yy = TARDISCaveFinder.getLowestAirBlock(w, x, y, z);
+                int yy = getLowestAirBlock(w, x, y, z);
                 // check there is enough height for the Silurian
                 if (yy <= y - 2 && Tag.BASE_STONE_OVERWORLD.isTagged(w.getBlockAt(x - 1, yy - 1, z - 1).getType())) {
                     // check there is room for the Silurian

@@ -92,7 +92,7 @@ public class GallifreyGenerator extends ChunkGenerator {
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.GALLIFREY_TERRACOTTA, 4));
         populators.add(new GallifreyStructurePopulator(plugin));
         populators.add(new DarkStarAlloyPopulator());
-        populators.add(new CustomBiomeSetter(plugin, "gallifrey_badlands"));
+        populators.add(new CustomBiomeSetter("gallifrey_badlands"));
         return populators;
     }
 }

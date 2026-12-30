@@ -130,7 +130,7 @@ public class InstantBlockPresetBuilder {
             Player saved = plugin.getServer().getPlayer(playerUUID);
             if (saved != null) {
                 TARDISDoorLocation idl = DoorListener.getDoor(1, bd.getTardisID());
-                Location l = idl.getL();
+                Location l = idl.getLocation();
                 plugin.getGeneralKeeper().getDoorListener().movePlayer(saved, l, false, world, false, 0, bd.useMinecartSounds(), false);
                 // put player into travellers table
                 HashMap<String, Object> set = new HashMap<>();

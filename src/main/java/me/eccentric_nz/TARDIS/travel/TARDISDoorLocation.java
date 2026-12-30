@@ -27,58 +27,55 @@ import org.bukkit.World;
  */
 public class TARDISDoorLocation {
 
-    private Location l;
-    private World w;
-    private COMPASS d;
-
-    public TARDISDoorLocation() {
-    }
+    private Location location;
+    private World world;
+    private COMPASS direction;
 
     /**
      * @return the Location of the door
      */
-    public Location getL() {
-        return l;
+    public Location getLocation() {
+        return location;
     }
 
     /**
      * Set the location of the door
      *
-     * @param l the location of the door
+     * @param location the location of the door
      */
-    public void setL(Location l) {
-        this.l = l;
+    public void setLocation(Location location) {
+        this.location = location;
     }
 
     /**
      * @return the World the door is in
      */
-    public World getW() {
-        return w;
+    public World getWorld() {
+        return world;
     }
 
     /**
      * Set the world the door is in.
      *
-     * @param w the world
+     * @param world the world
      */
-    public void setW(World w) {
-        this.w = w;
+    public void setWorld(World world) {
+        this.world = world;
     }
 
     /**
      * @return the direction of the door
      */
-    public COMPASS getD() {
-        return d;
+    public COMPASS getDirection() {
+        return direction;
     }
 
     /**
      * Set the door direction.
      *
-     * @param d the direction (one of NORTH, SOUTH, EAST, WEST)
+     * @param direction the direction (one of NORTH, SOUTH, EAST, WEST)
      */
-    public void setD(COMPASS d) {
-        this.d = d;
+    public void setDirection(COMPASS direction) {
+        this.direction = direction;
     }
 }

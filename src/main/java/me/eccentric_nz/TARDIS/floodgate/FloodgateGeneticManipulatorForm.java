@@ -17,10 +17,10 @@
 package me.eccentric_nz.TARDIS.floodgate;
 
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.event.TARDISGeneticManipulatorDisguiseEvent;
-import me.eccentric_nz.TARDIS.api.event.TARDISGeneticManipulatorUndisguiseEvent;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.event.TARDISGeneticManipulatorDisguiseEvent;
+import me.eccentric_nz.TARDIS.event.TARDISGeneticManipulatorUndisguiseEvent;
 import me.eccentric_nz.TARDIS.lazarus.LazarusDisguise;
 import me.eccentric_nz.TARDIS.lazarus.LazarusRunnable;
 import me.eccentric_nz.TARDIS.lazarus.disguise.AGE;

@@ -57,7 +57,7 @@ public class TimeUtility {
         World world = location.getWorld();
         if (plugin.getUtils().inTARDISWorld(player)) {
             // get TARDIS player is in
-            int id = plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(player);
+            int id = plugin.getUtils().getIdOfTARDISPlayerIsIn(player);
             // get current TARDIS location
             ResultSetCurrentFromId rsc = new ResultSetCurrentFromId(plugin, id);
             if (rsc.resultSet()) {

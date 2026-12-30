@@ -122,7 +122,7 @@ public class DesktopThemeMenuListener extends TARDISMenuListener {
                 // get player upgrade data
                 UpgradeData tud = plugin.getTrackerKeeper().getUpgrades().get(player.getUniqueId());
                 // switch page
-                player.openInventory(new FadeThemeInventory(plugin, player, tud.getPrevious().getPermission(), tud.getLevel()).getInventory());
+                player.openInventory(new FadeThemeInventory(plugin, player).getInventory());
             }
             case 53 -> close(player); // close
             default -> {

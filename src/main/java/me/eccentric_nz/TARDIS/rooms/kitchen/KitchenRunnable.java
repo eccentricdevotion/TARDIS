@@ -45,7 +45,7 @@ public class KitchenRunnable implements Runnable {
                 continue;
             }
             // get the tardis the player is in
-            int id = plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(player.getUniqueId());
+            int id = plugin.getUtils().getIdOfTARDISPlayerIsIn(player.getUniqueId());
             // if there is a kitchen room in the tardis
             ChestData chestData = ChestUtility.getKitchenData(plugin, id);
             if (chestData.chest()) {

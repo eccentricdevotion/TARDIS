@@ -38,6 +38,7 @@ public class TARDISTravelRequest {
         this.plugin = plugin;
     }
 
+    // TODO reimplement this?
     /**
      * Checks whether a location is allowed by other plugins. This checks WorldGuard regions, Towny plots, WorldBorder
      * borders and TARDIS areas.

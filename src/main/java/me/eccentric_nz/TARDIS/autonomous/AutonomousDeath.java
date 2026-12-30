@@ -18,7 +18,6 @@ package me.eccentric_nz.TARDIS.autonomous;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.artron.AdaptiveBoxLampToggler;
 import me.eccentric_nz.TARDIS.artron.BeaconToggler;
 import me.eccentric_nz.TARDIS.artron.LightToggler;
@@ -39,6 +38,7 @@ import me.eccentric_nz.TARDIS.doors.outer.OuterDisplayDoorCloser;
 import me.eccentric_nz.TARDIS.doors.outer.OuterDoor;
 import me.eccentric_nz.TARDIS.doors.outer.OuterMinecraftDoorCloser;
 import me.eccentric_nz.TARDIS.enumeration.*;
+import me.eccentric_nz.TARDIS.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.hads.CloisterBell;
 import me.eccentric_nz.TARDIS.siegemode.SiegeArea;
 import me.eccentric_nz.TARDIS.travel.TARDISEPSRunnable;

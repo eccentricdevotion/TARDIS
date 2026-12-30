@@ -20,6 +20,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
+import me.eccentric_nz.tardisweepingangels.monsters.daleks.DalekEquipment;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -67,7 +68,7 @@ public class TARDISSkaroSpawnListener implements Listener {
             }
             LivingEntity le = event.getEntity();
             // it's a Dalek - disguise it!
-            plugin.getTardisAPI().setDalekEquipment(le, false);
+            DalekEquipment.set(le, false);
             if (plugin.getPlanetsConfig().getBoolean("planets.skaro.flying_daleks") && TARDISConstants.RANDOM.nextInt(100) < 10) {
                 // make the Dalek fly
                 EntityEquipment ee = le.getEquipment();

@@ -19,15 +19,15 @@ package me.eccentric_nz.TARDIS.travel;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.Parameters;
-import me.eccentric_nz.TARDIS.api.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.commands.travel.cave.CaveBiomeFinder;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.Flag;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.enumeration.TravelType;
+import me.eccentric_nz.TARDIS.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.flight.TARDISLand;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.tardischunkgenerator.custombiome.BiomeUtilities;
 import me.eccentric_nz.tardischunkgenerator.custombiome.TerraBiomeLocator;
 import org.bukkit.Location;
@@ -50,7 +50,7 @@ public class TARDISBiomeFinder {
     }
 
     public void run(World w, String search, Player player, int id, COMPASS direction, Location current) {
-        Biome biome = null;
+        Biome biome;
         Location tb;
         plugin.getMessenger().sendStatus(player, "BIOME_SEARCH");
         if (TARDIS.plugin.getServer().getPluginManager().isPluginEnabled("TerraformGenerator") && w.getGenerator() instanceof TerraformGenerator) {

@@ -18,7 +18,6 @@ package me.eccentric_nz.TARDIS.travel;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.customblocks.TARDISMushroomBlockData;
@@ -31,6 +30,7 @@ import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.utility.TARDISMaterials;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticUtils;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.CompositeGrid;
 import me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse.PlayableRegion;
 import org.bukkit.Location;
@@ -183,7 +183,6 @@ public class TARDISTimeTravel {
                         if (TARDIS.plugin.getConfig().getBoolean("siege.enabled") && mat.equals(Material.CYAN_CONCRETE)) {
                             continue;
                         } else if (TARDIS.plugin.getConfig().getBoolean("siege.enabled") && mat.equals(Material.BARRIER)) {
-                            BlockData blockData = block.getBlockData();
                             ItemDisplay tdi = TARDISDisplayItemUtils.get(block);
                             if (tdi == null || tdi.getItemStack().getType().isAir() || tdi.getItemStack().getType() != Material.CYAN_CONCRETE) {
                                 count++;

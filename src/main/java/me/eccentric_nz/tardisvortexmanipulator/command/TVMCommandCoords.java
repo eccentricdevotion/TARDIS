@@ -18,10 +18,11 @@ package me.eccentric_nz.tardisvortexmanipulator.command;
 
 import io.papermc.paper.math.BlockPosition;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.Parameters;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
 import me.eccentric_nz.TARDIS.enumeration.Flag;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
+import me.eccentric_nz.TARDIS.travel.random.TARDISRandomiserCircuit;
 import me.eccentric_nz.tardisvortexmanipulator.TVMUtils;
 import me.eccentric_nz.tardisvortexmanipulator.database.TVMQueryFactory;
 import org.bukkit.Location;
@@ -57,22 +58,22 @@ public class TVMCommandCoords {
         if (world == null) {
             required = plugin.getVortexConfig().getInt("tachyon_use.travel.random");
             // random
-            l = plugin.getTardisAPI().getRandomLocation(plugin.getTardisAPI().getWorlds(), null, params);
+            l = new TARDISRandomiserCircuit(plugin).getRandomLocation(plugin.getUtils().getWorlds(), null, params);
         } else if (pos == null) {
             // check world is enabled for travel
-            if (!containsIgnoreCase(world.getKey().getKey(), plugin.getTardisAPI().getWorlds())) {
+            if (!containsIgnoreCase(world.getKey().getKey(), plugin.getUtils().getWorlds())) {
                 plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_NO_TRAVEL");
                 return;
             }
             required = plugin.getVortexConfig().getInt("tachyon_use.travel.world");
             // only world specified (or incomplete setting)
             worlds.add(world.getKey().getKey());
-            l = plugin.getTardisAPI().getRandomLocation(worlds, null, params);
+            l = new TARDISRandomiserCircuit(plugin).getRandomLocation(worlds, null, params);
         } else {
             required = plugin.getVortexConfig().getInt("tachyon_use.travel.coords");
             // world, x, y, z specified
             // check world is enabled for travel
-            if (!containsIgnoreCase(world.getKey().getKey(), plugin.getTardisAPI().getWorlds())) {
+            if (!containsIgnoreCase(world.getKey().getKey(), plugin.getUtils().getWorlds())) {
                 plugin.getMessenger().send(player, TardisModule.VORTEX_MANIPULATOR, "VM_NO_TRAVEL");
                 return;
             }

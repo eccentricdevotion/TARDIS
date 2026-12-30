@@ -21,7 +21,6 @@ import me.eccentric_nz.TARDIS.custommodels.keys.ArmourVariant;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardisweepingangels.utils.Monster;
 import org.bukkit.Material;
-import org.bukkit.command.CommandSender;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -39,7 +38,7 @@ public class ArmourBuilder {
         this.wikiDir = new File(plugin.getDataFolder() + File.separator + "wiki");
     }
 
-    public void place(CommandSender sender) {
+    public void place() {
         if (!wikiDir.exists()) {
             boolean result = wikiDir.mkdir();
             if (result && wikiDir.setWritable(true) && wikiDir.setExecutable(true)) {

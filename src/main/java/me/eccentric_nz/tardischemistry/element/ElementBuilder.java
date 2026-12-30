@@ -44,12 +44,4 @@ public class ElementBuilder {
         is.setData(DataComponentTypes.ITEM_MODEL, element.getModel());
         return is;
     }
-
-    public static ItemStack getElement(int atomicNumber) {
-        return getElement(Element.getByAtomicNumber().get(atomicNumber));
-    }
-
-    public static ItemStack getElement(String symbol) {
-        return getElement(Element.getBySymbol().get(symbol));
-    }
 }

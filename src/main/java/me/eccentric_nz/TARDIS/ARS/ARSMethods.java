@@ -354,7 +354,7 @@ public class ARSMethods {
                             delay += period;
                         }
                         // damage the circuit if configured
-                        DamageUtility.run(plugin, DiskCircuit.ARS, plugin.getTardisAPI().getIdOfTARDISPlayerIsIn(playerUUID), player);
+                        DamageUtility.run(plugin, DiskCircuit.ARS, plugin.getUtils().getIdOfTARDISPlayerIsIn(playerUUID), player);
                     } else {
                         // reset map to the previous version
                         revert(playerUUID);

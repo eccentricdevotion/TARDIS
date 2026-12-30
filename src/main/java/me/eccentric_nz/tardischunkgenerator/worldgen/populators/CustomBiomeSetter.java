@@ -2,7 +2,6 @@ package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import me.eccentric_nz.TARDIS.TARDIS;
 import net.kyori.adventure.key.Key;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BlockPopulator;
@@ -14,11 +13,9 @@ import java.util.Random;
 
 public class CustomBiomeSetter extends BlockPopulator {
 
-    private final TARDIS plugin;
     private final Biome customBiome;
 
-    public CustomBiomeSetter(TARDIS plugin, String customBiomeKey) {
-        this.plugin = plugin;
+    public CustomBiomeSetter(String customBiomeKey) {
         this.customBiome = RegistryAccess.registryAccess()
                 .getRegistry(RegistryKey.BIOME)
                 .get(Key.key("tardis", customBiomeKey));

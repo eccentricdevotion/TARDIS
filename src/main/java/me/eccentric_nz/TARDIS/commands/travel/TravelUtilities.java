@@ -21,8 +21,6 @@ import io.papermc.paper.math.BlockPosition;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.eccentric_nz.TARDIS.TARDIS;
-import me.eccentric_nz.TARDIS.api.Parameters;
-import me.eccentric_nz.TARDIS.api.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.database.data.Current;
 import me.eccentric_nz.TARDIS.database.data.Tardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetCurrentFromId;
@@ -31,9 +29,12 @@ import me.eccentric_nz.TARDIS.enumeration.ChameleonPreset;
 import me.eccentric_nz.TARDIS.enumeration.Flag;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.enumeration.TravelType;
+import me.eccentric_nz.TARDIS.event.TARDISTravelEvent;
 import me.eccentric_nz.TARDIS.flight.TARDISLand;
+import me.eccentric_nz.TARDIS.travel.random.TARDISRandomiserCircuit;
 import me.eccentric_nz.TARDIS.travel.TARDISTimeTravel;
 import me.eccentric_nz.TARDIS.travel.TravelCostAndType;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -100,7 +101,7 @@ public class TravelUtilities {
         if (rsc.resultSet()) {
             Parameters parameters = new Parameters(player, Flag.getNoMessageFlags());
             parameters.setCompass(rsc.getCurrent().direction());
-            Location l = plugin.getTardisAPI().getRandomLocation(worlds, world.getEnvironment(), parameters);
+            Location l = new TARDISRandomiserCircuit(plugin).getRandomLocation(worlds, world.getEnvironment(), parameters);
             if (l != null) {
                 HashMap<String, Object> set = new HashMap<>();
                 set.put("world", l.getWorld().getKey().asString());

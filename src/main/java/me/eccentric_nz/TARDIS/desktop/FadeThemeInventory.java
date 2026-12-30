@@ -51,14 +51,10 @@ public class FadeThemeInventory extends DesktopThemeInventory {
 
     private final TARDIS plugin;
     private final Player player;
-    private final String current_console;
-    private final int level;
 
-    public FadeThemeInventory(TARDIS plugin, Player player, String current_console, int level) {
+    public FadeThemeInventory(TARDIS plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.current_console = current_console;
-        this.level = level;
         this.inventory = plugin.getServer().createInventory(this, 54, Component.text("TARDIS Upgrade Menu", NamedTextColor.DARK_RED));
         this.inventory.setContents(getItemStack());
     }

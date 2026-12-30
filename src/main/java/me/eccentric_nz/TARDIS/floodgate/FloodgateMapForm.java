@@ -153,7 +153,7 @@ public class FloodgateMapForm {
                             if (Desktops.getBY_MATERIALS().containsKey(json[l][r][c])) {
                                 // get inner door tp location
                                 TARDISDoorLocation idl = DoorListener.getDoor(1, id);
-                                return idl.getL();
+                                return idl.getLocation();
                             }
                         }
                         if (json[l][r][c].equals(room)) {

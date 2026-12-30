@@ -91,7 +91,7 @@ public class SkaroGenerator extends ChunkGenerator {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
         populators.add(new TARDISTreeBlockPopulator(TARDISTree.SKARO, 4));
         populators.add(new SkaroStructurePopulator(plugin));
-        populators.add(new CustomBiomeSetter(plugin, "skaro_desert"));
+        populators.add(new CustomBiomeSetter("skaro_desert"));
         return populators;
     }
 }

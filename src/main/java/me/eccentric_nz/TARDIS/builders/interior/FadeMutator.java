@@ -146,8 +146,4 @@ public class FadeMutator {
         }
         return array;
     }
-
-    public StructureVariant getVariant() {
-        return variant;
-    }
 }

@@ -56,7 +56,7 @@ public class ArchiveUtility {
         return tardis;
     }
 
-    private static SchematicBuilder.ArchiveData getData(TARDIS plugin, Tardis tardis, String uuid, String name, String size, Player player) {
+    private static SchematicBuilder.ArchiveData getData(TARDIS plugin, Tardis tardis, String size, Player player) {
         Schematic current = tardis.getSchematic();
         // get the schematic start location, width, length and height
         int h;
@@ -109,7 +109,7 @@ public class ArchiveUtility {
         return new SchematicBuilder(plugin, id, player.getLocation().getWorld(), sx, sx + w, sy, sy + h, sz, sz + c, console_size).build();
     }
 
-    public static void add(TARDIS plugin, Player player, String name, String size) {
+    public static void add(TARDIS plugin, Player player, String name) {
         // check name
         ResultSetArchiveName rsan = new ResultSetArchiveName(plugin, name);
         if (rsan.exists()) {
@@ -126,7 +126,7 @@ public class ArchiveUtility {
         if (tardis == null) {
             return;
         }
-        SchematicBuilder.ArchiveData ad = ArchiveUtility.getData(plugin, tardis, uuid, name, size, player);
+        SchematicBuilder.ArchiveData ad = ArchiveUtility.getData(plugin, tardis, uuid, player);
         if (ad == null) {
             return;
         }
@@ -194,20 +194,20 @@ public class ArchiveUtility {
         plugin.getMessenger().send(player, TardisModule.TARDIS, "ARCHIVE_RENAME", rename);
     }
 
-    public static void scan(TARDIS plugin, Player player, String size) {
+    public static void scan(TARDIS plugin, Player player) {
         String uuid = player.getUniqueId().toString();
         Tardis tardis = getTardis(plugin, uuid);
         if (tardis == null) {
             return;
         }
-        SchematicBuilder.ArchiveData ad = ArchiveUtility.getData(plugin, tardis, uuid, "", size, player);
+        SchematicBuilder.ArchiveData ad = ArchiveUtility.getData(plugin, tardis, uuid, player);
         if (ad == null) {
             return;
         }
         plugin.getMessenger().send(player, TardisModule.TARDIS, "ARCHIVE_SCAN");
     }
 
-    public static void update(TARDIS plugin, Player player, String name, String size) {
+    public static void update(TARDIS plugin, Player player, String name) {
         ResultSetArchiveName rsa = new ResultSetArchiveName(plugin, name);
         if (!rsa.exists()) {
             plugin.getMessenger().send(player, TardisModule.TARDIS, "ARCHIVE_NOT_EXIST", name);
@@ -218,7 +218,7 @@ public class ArchiveUtility {
         if (tardis == null) {
             return;
         }
-        SchematicBuilder.ArchiveData ad = ArchiveUtility.getData(plugin, tardis, uuid, "", size, player);
+        SchematicBuilder.ArchiveData ad = ArchiveUtility.getData(plugin, tardis, uuid, player);
         if (ad == null) {
             return;
         }

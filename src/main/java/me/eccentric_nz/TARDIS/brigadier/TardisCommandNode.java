@@ -48,8 +48,8 @@ import me.eccentric_nz.TARDIS.enumeration.Updateable;
 import me.eccentric_nz.TARDIS.floodgate.FloodgateFadesForm;
 import me.eccentric_nz.TARDIS.floodgate.TARDISFloodgate;
 import me.eccentric_nz.TARDIS.schematic.FadesDialog;
-import me.eccentric_nz.TARDIS.travel.ComehereAction;
-import me.eccentric_nz.TARDIS.travel.ComehereRequest;
+import me.eccentric_nz.TARDIS.travel.ComeHereAction;
+import me.eccentric_nz.TARDIS.travel.ComeHereRequest;
 import me.eccentric_nz.TARDIS.update.TARDISUpdateBlocks;
 import me.eccentric_nz.TARDIS.utility.VoidUpdate;
 import org.bukkit.block.Block;
@@ -78,8 +78,8 @@ public class TardisCommandNode {
                             Player player = (Player) ctx.getSource().getSender();
                             UUID chatter = player.getUniqueId();
                             if (plugin.getTrackerKeeper().getComeHereRequests().containsKey(chatter)) {
-                                ComehereRequest request = plugin.getTrackerKeeper().getComeHereRequests().get(chatter);
-                                new ComehereAction(plugin).doTravel(request);
+                                ComeHereRequest request = plugin.getTrackerKeeper().getComeHereRequests().get(chatter);
+                                new ComeHereAction(plugin).doTravel(request);
                                 plugin.getTrackerKeeper().getComeHereRequests().remove(chatter);
                             } else {
                                 plugin.getMessenger().send(player, TardisModule.TARDIS, "REQUEST_TIMEOUT");
@@ -106,14 +106,14 @@ public class TardisCommandNode {
                         })))
                 .then(Commands.literal("abort")
                         .then(Commands.argument("task", IntegerArgumentType.integer(1))
-                        .executes(ctx -> {
-                            Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.abort);
-                            if (c != null) {
-                                int t = IntegerArgumentType.getInteger(ctx, "task");
-                                new AbortCommand(plugin).doAbort(c.getFirst(), t, c.getSecond());
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        })))
+                                .executes(ctx -> {
+                                    Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.abort);
+                                    if (c != null) {
+                                        int t = IntegerArgumentType.getInteger(ctx, "task");
+                                        new AbortCommand(plugin).doAbort(c.getFirst(), t, c.getSecond());
+                                    }
+                                    return Command.SINGLE_SUCCESS;
+                                })))
                 .then(Commands.literal("add")
                         .executes(ctx -> {
                             Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.add);
@@ -143,16 +143,14 @@ public class TardisCommandNode {
                 .then(Commands.literal("archive")
                         .then(Commands.literal("add")
                                 .then(Commands.argument("name", StringArgumentType.word())
-                                        .then(Commands.argument("size", new ConsoleSizeArgumentType())
-                                                .executes(ctx -> {
-                                                    Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.archive);
-                                                    if (c != null) {
-                                                        String n = StringArgumentType.getString(ctx, "name");
-                                                        String s = ctx.getArgument("size", String.class);
-                                                        ArchiveUtility.add(plugin, c.getFirst(), n, s);
-                                                    }
-                                                    return Command.SINGLE_SUCCESS;
-                                                }))))
+                                        .executes(ctx -> {
+                                            Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.archive);
+                                            if (c != null) {
+                                                String n = StringArgumentType.getString(ctx, "name");
+                                                ArchiveUtility.add(plugin, c.getFirst(), n);
+                                            }
+                                            return Command.SINGLE_SUCCESS;
+                                        })))
                         .then(Commands.literal("description")
                                 .then(Commands.argument("name", StringArgumentType.word())
                                         .then(Commands.argument("text", StringArgumentType.greedyString())
@@ -188,27 +186,23 @@ public class TardisCommandNode {
                                                     return Command.SINGLE_SUCCESS;
                                                 }))))
                         .then(Commands.literal("scan")
-                                .then(Commands.argument("size", new ConsoleSizeArgumentType())
+                                .executes(ctx -> {
+                                    Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.archive);
+                                    if (c != null) {
+                                        ArchiveUtility.scan(plugin, c.getFirst());
+                                    }
+                                    return Command.SINGLE_SUCCESS;
+                                }))
+                        .then(Commands.literal("update")
+                                .then(Commands.argument("name", StringArgumentType.word())
                                         .executes(ctx -> {
                                             Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.archive);
                                             if (c != null) {
-                                                String s = ctx.getArgument("size", String.class);
-                                                ArchiveUtility.scan(plugin, c.getFirst(), s);
+                                                String n = StringArgumentType.getString(ctx, "name");
+                                                ArchiveUtility.update(plugin, c.getFirst(), n);
                                             }
                                             return Command.SINGLE_SUCCESS;
                                         })))
-                        .then(Commands.literal("update")
-                                .then(Commands.argument("name", StringArgumentType.word())
-                                        .then(Commands.argument("size", new ConsoleSizeArgumentType())
-                                                .executes(ctx -> {
-                                                    Pair<Player, Integer> c = TardisUtility.check(plugin, ctx.getSource().getSender(), TardisCommand.archive);
-                                                    if (c != null) {
-                                                        String n = StringArgumentType.getString(ctx, "name");
-                                                        String s = ctx.getArgument("size", String.class);
-                                                        ArchiveUtility.update(plugin, c.getFirst(), n, s);
-                                                    }
-                                                    return Command.SINGLE_SUCCESS;
-                                                }))))
                         .then(Commands.literal("y")
                                 .then(Commands.argument("name", StringArgumentType.word())
                                         .then(Commands.argument("y", IntegerArgumentType.integer(64, 65))
@@ -961,10 +955,10 @@ public class TardisCommandNode {
                                         String what = ctx.getArgument("what", String.class);
                                         Updateable updateable = Updateable.valueOf(what.toUpperCase());
                                         if (updateable.equals(Updateable.ROTOR)
-                                            || updateable.equals(Updateable.MONITOR) || updateable.equals(Updateable.MONITOR_FRAME)
-                                            || updateable.equals(Updateable.SONIC_DOCK) || updateable.equals(Updateable.CHARGING_SENSOR)
-                                            || updateable.equals(Updateable.FLIGHT_SENSOR) || updateable.equals(Updateable.HANDBRAKE_SENSOR)
-                                            || updateable.equals(Updateable.MALFUNCTION_SENSOR) || updateable.equals(Updateable.POWER_SENSOR)) {
+                                                || updateable.equals(Updateable.MONITOR) || updateable.equals(Updateable.MONITOR_FRAME)
+                                                || updateable.equals(Updateable.SONIC_DOCK) || updateable.equals(Updateable.CHARGING_SENSOR)
+                                                || updateable.equals(Updateable.FLIGHT_SENSOR) || updateable.equals(Updateable.HANDBRAKE_SENSOR)
+                                                || updateable.equals(Updateable.MALFUNCTION_SENSOR) || updateable.equals(Updateable.POWER_SENSOR)) {
                                             TardisUtility.unlock(plugin, c.getFirst(), updateable, c.getSecond());
                                         }
                                     }

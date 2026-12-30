@@ -36,7 +36,7 @@ public class FarmPrefs {
     private final boolean igloo;
     private final boolean iistubil;
     private final boolean mangrove;
-    private final boolean nautilis;
+    private final boolean nautilus;
     private final boolean lava;
     private final boolean pen;
     private final boolean stable;
@@ -62,7 +62,7 @@ public class FarmPrefs {
         this.iistubil = iistubil;
         this.lava = lava;
         this.mangrove = mangrove;
-        this.nautilis = nautilus;
+        this.nautilus = nautilus;
         this.pen = pen;
         this.stable = stable;
         this.stall = stall;
@@ -202,7 +202,7 @@ public class FarmPrefs {
      * @return true or false
      */
     public boolean shouldFarmNautili() {
-        return nautilis;
+        return nautilus;
     }
 
     /**

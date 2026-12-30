@@ -75,7 +75,7 @@ public class BlackWoolToggler {
                 if (outerDisplayDoor) {
                     new OuterDisplayDoorOpener(plugin).open(new OuterDoor(plugin, id).getDisplay(), id);
                 } else if (rs.getPreset().hasDoor()) {
-                    new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id, player);
+                    new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id);
                 }
             }
         } else {

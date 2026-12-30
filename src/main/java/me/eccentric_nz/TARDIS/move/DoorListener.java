@@ -18,12 +18,12 @@ package me.eccentric_nz.TARDIS.move;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
-import me.eccentric_nz.TARDIS.api.event.TARDISEnterEvent;
-import me.eccentric_nz.TARDIS.api.event.TARDISExitEvent;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetDoors;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetPlayerPrefs;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
+import me.eccentric_nz.TARDIS.event.TARDISEnterEvent;
+import me.eccentric_nz.TARDIS.event.TARDISExitEvent;
 import me.eccentric_nz.TARDIS.travel.TARDISDoorLocation;
 import me.eccentric_nz.TARDIS.upgrades.SystemUpgradeRecord;
 import me.eccentric_nz.TARDIS.utility.TARDISItemRenamer;
@@ -104,10 +104,10 @@ public class DoorListener {
         ResultSetDoors rsd = new ResultSetDoors(TARDIS.plugin, wherei, false);
         if (rsd.resultSet()) {
             COMPASS d = rsd.getDoor_direction();
-            tdl.setD(d);
+            tdl.setDirection(d);
             String doorLocStr = rsd.getDoor_location();
             World cw = TARDISStaticLocationGetters.getWorldFromSplitString(doorLocStr);
-            tdl.setW(cw);
+            tdl.setWorld(cw);
             Location tmp_loc = TARDISStaticLocationGetters.getLocationFromDB(doorLocStr);
             int getx = tmp_loc.getBlockX();
             int getz = tmp_loc.getBlockZ();
@@ -134,7 +134,7 @@ public class DoorListener {
                     tmp_loc.setZ(getz + 0.5);
                 }
             }
-            tdl.setL(tmp_loc);
+            tdl.setLocation(tmp_loc);
         }
         return tdl;
     }

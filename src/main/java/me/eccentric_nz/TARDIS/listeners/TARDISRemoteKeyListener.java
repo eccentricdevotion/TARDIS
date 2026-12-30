@@ -172,7 +172,7 @@ public class TARDISRemoteKeyListener implements Listener {
                             if (outerDisplayDoor) {
                                 new OuterDisplayDoorOpener(plugin).open(new OuterDoor(plugin, id).getDisplay(), id);
                             } else if (rsp.getPreset().hasDoor()) {
-                                new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id, player);
+                                new OuterMinecraftDoorOpener(plugin).open(new OuterDoor(plugin, id).getMinecraft(), id);
                             }
                         }
                         String message = (open) ? "DOOR_CLOSED" : "DOOR_OPENED";

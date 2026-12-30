@@ -34,10 +34,10 @@ public class WikiRecipeCommand {
             case "boxes" -> new BoxesBuilder().place(sender);
             case "rotors" -> new RotorBuilder(plugin).place(sender);
             case "doors" -> new DoorBuilder(plugin).place(sender);
-            case "items" -> new ItemsBuilder(plugin).place(sender);
-            case "keys" -> new KeysBuilder(plugin).place(sender);
+            case "items" -> new ItemsBuilder(plugin).place();
+            case "keys" -> new KeysBuilder(plugin).place();
             case "monsters" -> new MonstersBuilder(plugin).place(sender);
-            case "armour" -> new ArmourBuilder(plugin).place(sender);
+            case "armour" -> new ArmourBuilder(plugin).place();
             // pages
             case "shaped" -> new ShapedPageBuilder(plugin).compile();
             case "shapeless" -> new ShapelessPageBuilder(plugin).compile();

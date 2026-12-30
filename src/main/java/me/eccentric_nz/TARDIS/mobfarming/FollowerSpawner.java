@@ -20,6 +20,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.data.Follower;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
+import me.eccentric_nz.tardisweepingangels.equip.Equipper;
 import me.eccentric_nz.tardisweepingangels.monsters.judoon.JudoonEquipment;
 import me.eccentric_nz.tardisweepingangels.monsters.k9.K9Equipment;
 import me.eccentric_nz.tardisweepingangels.monsters.ood.OodEquipment;
@@ -76,7 +77,7 @@ public class FollowerSpawner {
     public void spawnDivisionOod(Location location) {
         plugin.setTardisSpawn(true);
         LivingEntity husk = (LivingEntity) new MonsterSpawner().createFollower(location.clone().add(0.5d, 0, 0.5d), new Follower(UUID.randomUUID(), TARDISWeepingAngels.UNCLAIMED, Monster.OOD)).getBukkitEntity();
-        plugin.getTardisAPI().setOodEquipment(husk, false);
+        new Equipper(Monster.OOD, husk, false).setHelmetAndInvisibility();
     }
 
     public void removeDivisionOod(Location location) {

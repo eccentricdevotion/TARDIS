@@ -574,7 +574,7 @@ public class DevCommandNode {
                 .then(Commands.literal("health")
                         .executes(ctx -> {
                             if (ctx.getSource().getSender() instanceof Player player) {
-                                new HealthHungerCommand(plugin).set(player);
+                                new HealthHungerCommand().set(player);
                             }
                             return Command.SINGLE_SUCCESS;
                         }))

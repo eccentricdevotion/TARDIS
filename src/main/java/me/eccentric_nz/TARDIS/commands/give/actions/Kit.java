@@ -19,6 +19,7 @@ package me.eccentric_nz.TARDIS.commands.give.actions;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.blueprints.BlueprintGetter;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -57,7 +58,7 @@ public class Kit {
             }
         } else {
             // blueprint
-            result = plugin.getTardisAPI().getTARDISBlueprintItem(item, player);
+            result = new BlueprintGetter().blueprintItem(item, player);
         }
         if (result != null) {
             result.setAmount(1);

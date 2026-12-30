@@ -96,9 +96,6 @@ public class TARDISUpdateChecker implements Runnable {
                 return;
             }
         }
-        UpdateTracker.setUpdateFound(true);
-        UpdateTracker.setCurrentCommit(commit);
-        UpdateTracker.setLatestCommit(latestCommit);
         if (sender == null) {
             plugin.getMessenger().sendGitHubUpdateReady(plugin.getConsole(), commit, latestCommit);
             if (plugin.getConfig().getBoolean("preferences.update.auto_download")) {
