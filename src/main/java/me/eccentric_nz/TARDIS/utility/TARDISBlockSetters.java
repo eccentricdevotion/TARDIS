@@ -163,7 +163,9 @@ public class TARDISBlockSetters {
         set.put("data", b.getBlockData().getAsString());
         set.put("police_box", 1);
         TARDIS.plugin.getQueryFactory().doInsert("blocks", set);
-        TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        if (!b.getType().isAir()) {
+            TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        }
     }
 
     /**
@@ -181,7 +183,9 @@ public class TARDISBlockSetters {
         set.put("data", b.getBlockData().getAsString());
         set.put("police_box", 1);
         TARDIS.plugin.getQueryFactory().doInsert("blocks", set);
-        TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        if (!b.getType().isAir()) {
+            TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        }
     }
 
     /**
@@ -204,7 +208,9 @@ public class TARDISBlockSetters {
         set.put("data", b.getBlockData().getAsString());
         set.put("police_box", 1);
         TARDIS.plugin.getQueryFactory().doInsert("blocks", set);
-        TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        if (!data.getMaterial().isAir()) {
+            TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        }
         // set the block
         b.setBlockData(data);
     }
@@ -229,7 +235,9 @@ public class TARDISBlockSetters {
         set.put("data", b.getBlockData().getAsString());
         set.put("police_box", 1);
         TARDIS.plugin.getQueryFactory().doInsert("blocks", set);
-        TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        if (!material.isAir()) {
+            TARDIS.plugin.getGeneralKeeper().getProtectBlockMap().put(l, id);
+        }
         // set the block
         b.setBlockData(material.createBlockData());
     }

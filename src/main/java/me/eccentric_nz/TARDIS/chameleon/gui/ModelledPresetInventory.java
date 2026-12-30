@@ -150,6 +150,7 @@ public class ModelledPresetInventory implements InventoryHolder {
             boxes[i] = any;
         }
         i++;
+        // custom modelled presets - ! no permission check is performed !
         for (String custom : plugin.getCustomModelConfig().getConfigurationSection("models").getKeys(false)) {
             if (i < 50) {
                 try {
