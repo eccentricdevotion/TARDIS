@@ -369,6 +369,21 @@ public class TravelCommandNode {
                                         }
                                     }
                                     return Command.SINGLE_SUCCESS;
+                                })))
+                .then(Commands.argument("player", ArgumentTypes.player())
+                        .then(Commands.argument("ask", StringArgumentType.string())
+                                .executes(ctx -> {
+                                    String ask = ctx.getArgument("ask", String.class);
+                                    if (ask.equals("?") || ask.equals("tpa")) {
+                                        Player player = (Player) ctx.getSource().getSender();
+                                        int id = TravelUtilities.getId(plugin, player);
+                                        if (id > 0) {
+                                            PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("target", PlayerSelectorArgumentResolver.class);
+                                            Player target = targetResolver.resolve(ctx.getSource()).getFirst();
+                                            new AskCommand(plugin).action(player, target);
+                                        }
+                                    }
+                                    return Command.SINGLE_SUCCESS;
                                 })));
         return command.build();
     }

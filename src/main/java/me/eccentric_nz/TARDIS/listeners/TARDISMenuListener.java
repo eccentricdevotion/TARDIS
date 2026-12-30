@@ -117,8 +117,6 @@ public class TARDISMenuListener implements Listener {
         map.put(Component.text("Lab table", NamedTextColor.DARK_RED), 27);
         map.put(Component.text("Genetic Manipulator", NamedTextColor.DARK_RED), 54);
         map.put(Component.text("Genetic Skins", NamedTextColor.DARK_RED), 54);
-        // TODO should Handles Program GUI be in here?
-//        map.put(Component.text("Handles Program", NamedTextColor.DARK_RED), 54);
         map.put(Component.text("Character Skins", NamedTextColor.DARK_RED), 36);
         map.put(Component.text("Companion Skins", NamedTextColor.DARK_RED), 36);
         map.put(Component.text("Doctor Skins", NamedTextColor.DARK_RED), 36);
