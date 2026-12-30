@@ -103,8 +103,8 @@ public class JunkDestroyer implements Runnable {
                         }
                     });
                     JunkVortexRunnable runnable = new JunkVortexRunnable(plugin, vortexJunkLoc, pdd.getPlayer(), pdd.getTardisID());
-                    int jvrtask = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, runnable, 1L, 20L);
-                    runnable.setTask(jvrtask);
+                    int jvrTask = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, runnable, 1L, 20L);
+                    runnable.setTask(jvrTask);
                 }
                 // remove blocks
                 for (int level = ey; level >= sy; level--) {
@@ -131,9 +131,9 @@ public class JunkDestroyer implements Runnable {
                             TARDISBlockSetters.setBlock(world, rx, ry, rz, rp.getBlockData());
                         });
                     }
+                    // remove block protection, only after the stored blocks have been read
+                    plugin.getPresetDestroyer().removeBlockProtection(pdd.getTardisID());
                 });
-                // remove block protection
-                plugin.getPresetDestroyer().removeBlockProtection(pdd.getTardisID());
                 plugin.getServer().getScheduler().cancelTask(fryTask);
                 plugin.getServer().getScheduler().cancelTask(task);
                 task = 0;
@@ -163,9 +163,9 @@ public class JunkDestroyer implements Runnable {
     private List<Entity> getJunkTravellers() {
         // spawn an entity
         Entity orb = junkLoc.getWorld().spawnEntity(junkLoc, EntityType.EXPERIENCE_ORB);
-        List<Entity> ents = orb.getNearbyEntities(4.0, 4.0, 4.0);
+        List<Entity> entities = orb.getNearbyEntities(4.0, 4.0, 4.0);
         orb.remove();
-        return ents;
+        return entities;
     }
 
     public void setTask(int task) {

@@ -28,9 +28,9 @@ import me.eccentric_nz.TARDIS.destroyers.DestroyData;
 import me.eccentric_nz.TARDIS.enumeration.*;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
-import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import me.eccentric_nz.TARDIS.utility.TARDISNumberParsers;
 import me.eccentric_nz.TARDIS.utility.TARDISStaticLocationGetters;
+import me.eccentric_nz.TARDIS.utility.protection.Parameters;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -237,6 +237,8 @@ public class JunkControlListener implements Listener {
     }
 
     private void getDestination(int id, Player p) {
+        // forget the previous trip's destination
+        plugin.getGeneralKeeper().setJunkDestination(null);
         // get the destination sign
         Sign s = getDestinationSign(id);
         if (s != null) {
@@ -262,6 +264,9 @@ public class JunkControlListener implements Listener {
                 w = plugin.getMVHelper().getWorld(line1);
             } else {
                 w = TARDISWorldResolver.getFromString(line1);
+            }
+            if (w == null) {
+                return;
             }
             int x = TARDISNumberParsers.parseInt(line2);
             int z = TARDISNumberParsers.parseInt(line3);

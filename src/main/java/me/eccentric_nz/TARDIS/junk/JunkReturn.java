@@ -24,6 +24,8 @@ import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 
+import java.util.UUID;
+
 /**
  * @author eccentric_nz
  */
@@ -40,8 +42,18 @@ public class JunkReturn {
             plugin.getMessenger().send(sender, TardisModule.TARDIS, "CMD_ADMIN");
             return;
         }
+        if (plugin.getGeneralKeeper().isJunkTravelling()) {
+            // already on the way somewhere
+            return;
+        }
         JunkLocation tjl = new JunkLocation(plugin);
-        if (noCheck || tjl.isNotHome()) {
+        // always call this, as it also loads the id, current and home locations
+        boolean notHome = tjl.isNotHome();
+        if (tjl.getCurrent() == null || tjl.getHome() == null || tjl.getHome().getWorld() == null) {
+            plugin.getMessenger().send(sender, TardisModule.TARDIS, "JUNK_NOT_FOUND");
+            return;
+        }
+        if (noCheck || notHome) {
             Location home = tjl.getHome();
             // fly home
             DestroyData dd = new DestroyData();
@@ -52,10 +64,13 @@ public class JunkReturn {
             dd.setSubmarine(false);
             dd.setTardisID(tjl.getId());
             dd.setThrottle(SpaceTimeThrottle.JUNK);
+            // the rebuild at home needs a player
+            dd.setPlayer(plugin.getServer().getOfflinePlayer(UUID.fromString("00000000-aaaa-bbbb-cccc-000000000000")));
+            // set the destination before takeoff
+            plugin.getGeneralKeeper().setJunkDestination(home);
             plugin.getPresetDestroyer().destroyPreset(dd);
             // fly my pretties
             plugin.getGeneralKeeper().setJunkTravelling(true);
-            plugin.getGeneralKeeper().setJunkDestination(home);
             plugin.getMessenger().send(sender, TardisModule.TARDIS, "JUNK_RETURN");
         } else {
             plugin.getMessenger().send(sender, TardisModule.TARDIS, "JUNK_AT_HOME");

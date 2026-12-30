@@ -106,8 +106,7 @@ public class TARDISRunnables {
             plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, new KitchenRunnable(plugin), 200, 100);
         }
         if (plugin.getConfig().getBoolean("junk.enabled") && plugin.getConfig().getLong("junk.return") > 0) {
-            long delay = plugin.getConfig().getLong("junk.return") * 20;
-            plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, new JunkReturnRunnable(plugin), delay, delay);
+            plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, new JunkReturnRunnable(plugin), 200, 200);
         }
         // spawn time lord traders
         if (plugin.getConfig().getBoolean("modules.blueprints")) {

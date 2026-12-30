@@ -43,7 +43,9 @@ public class JunkReturnPersiter {
         try {
             ps = connection.prepareStatement("SELECT lastuse FROM " + prefix + "tardis WHERE uuid = '00000000-aaaa-bbbb-cccc-000000000000'");
             rs = ps.executeQuery();
-            time = rs.getLong("lastuse");
+            if (rs.next()) {
+                time = rs.getLong("lastuse");
+            }
         } catch (SQLException e) {
             plugin.debug("Resultset error for junk return persistence: " + e.getMessage());
         } finally {

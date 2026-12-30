@@ -30,7 +30,7 @@ public class JunkReturnRunnable implements Runnable {
 
     public JunkReturnRunnable(TARDIS plugin) {
         this.plugin = plugin;
-        waitTime = (this.plugin.getConfig().getLong("junk.return") * 1000) + 30000;
+        waitTime = (this.plugin.getConfig().getLong("junk.return") * 1000);
     }
 
     @Override
@@ -39,7 +39,8 @@ public class JunkReturnRunnable implements Runnable {
         long lastUsed = new JunkReturnPersiter(plugin).getJunkTime();
         // get current time
         long now = System.currentTimeMillis();
-        if (lastUsed + waitTime > now) {
+        // only bring her home once she has been idle for long enough
+        if (plugin.getConfig().getLong("junk.return") > 0 && now - lastUsed >= waitTime) {
             // check the Junk TARDIS is not home already
             JunkLocation tjl = new JunkLocation(plugin);
             // compare locations
