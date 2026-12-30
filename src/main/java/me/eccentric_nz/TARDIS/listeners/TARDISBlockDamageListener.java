@@ -63,6 +63,9 @@ public class TARDISBlockDamageListener implements Listener {
         Block b = event.getBlock();
         String l = b.getLocation().toString();
         if (plugin.getGeneralKeeper().getProtectBlockMap().containsKey(l)) {
+            if (b.isPassable()) {
+                return;
+            }
             HashMap<String, Object> where = new HashMap<>();
             where.put("location", l);
             ResultSetBlocks rsb = new ResultSetBlocks(plugin, where, false);
@@ -77,7 +80,7 @@ public class TARDISBlockDamageListener implements Listener {
                         unhide(id, p);
                     }
                 }
-                boolean m = false;
+                boolean message = true;
                 boolean isDoor = false;
                 int damage = plugin.getTrackerKeeper().getHadsDamage().getOrDefault(id, 0);
                 if (damage <= plugin.getConfig().getInt("preferences.hads_damage")
@@ -94,9 +97,9 @@ public class TARDISBlockDamageListener implements Listener {
                         plugin.getTrackerKeeper().getHadsDamage().put(id, damage + 1);
                         if (damage == plugin.getConfig().getInt("preferences.hads_damage")) {
                             new HostileAction(plugin).processAction(id, p);
-                            m = true;
+                            message = false;
                         }
-                        if (!m) {
+                        if (message) {
                             plugin.getMessenger().send(p, TardisModule.TARDIS, "HADS_WARNING", String.format("%d", (plugin.getConfig().getInt("preferences.hads_damage") - damage)));
                         }
                     }
