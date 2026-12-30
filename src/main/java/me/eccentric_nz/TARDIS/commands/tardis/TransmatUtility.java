@@ -158,7 +158,7 @@ public class TransmatUtility {
                 World playerWorld = player.getLocation().getWorld();
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "TRANSMAT");
                 plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                    plugin.getGeneralKeeper().getDoorListener().movePlayer(player, tardis_loc, false, playerWorld, false, 3, true, false);
+                    plugin.getGeneralKeeper().getDoorListener().movePlayer(player, tardis_loc, false, playerWorld, false, 3, true, false, id);
                     // put player into travellers table
                     HashMap<String, Object> set = new HashMap<>();
                     set.put("tardis_id", id);

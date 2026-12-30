@@ -31,7 +31,9 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.Powerable;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -51,9 +53,18 @@ public class HandlesProcessor implements HandlesHost {
     private final Program program;
     private final Player player;
     private final int pid;
+    private final Player visitor;
     private int id = -1;
 
     public HandlesProcessor(TARDIS plugin, Program program, Player player, int pid) {
+        this(plugin, program, player, pid, player);
+    }
+
+    /**
+     * @param visitor whoever caused the event, which may be a companion
+     */
+    HandlesProcessor(TARDIS plugin, Program program, Player player, int pid, Player visitor) {
+        this.visitor = visitor;
         this.plugin = plugin;
         this.program = program;
         this.player = player;
@@ -81,8 +92,8 @@ public class HandlesProcessor implements HandlesHost {
      * Records which event a program waits for, so that {@link HandlesEventListener} can find it. A null trigger disarms
      * the program. Only one program per event can be armed for each player.
      */
-    static void arm(TARDIS plugin, UUID uuid, int pid, HandlesBlock trigger) {
-        String event = trigger == null ? "" : trigger.name();
+    static void arm(TARDIS plugin, UUID uuid, int pid, String trigger) {
+        String event = trigger == null ? "" : trigger;
         if (trigger != null) {
             HashMap<String, Object> none = new HashMap<>();
             none.put("parsed", "");
@@ -163,11 +174,61 @@ public class HandlesProcessor implements HandlesHost {
                 yield rs.resultSet() && rs.isLocked() ? 1 : 0;
             }
             case OPEN -> isDoorOpen() ? 1 : 0;
+            case TIME_LORD -> isAboard(player.getUniqueId()) ? 1 : 0;
+            case COMPANIONS -> companionsAboard().size();
+            // the handbrake is off while the TARDIS is in the Time Vortex
+            case FLYING -> getTardis().isHandbrakeOn() ? 0 : 1;
+            case LANDED -> getTardis().isHandbrakeOn() ? 1 : 0;
+            case HIDDEN -> getTardis().isHidden() ? 1 : 0;
             case LIGHTS -> getTardis().isLightsOn() ? 1 : 0;
             case POWER -> getTardis().isPoweredOn() ? 1 : 0;
             case SIEGE -> getTardis().isSiegeOn() ? 1 : 0;
             default -> throw new HandlesProgramException("I can't read " + sensor.name() + "!");
         };
+    }
+
+    private boolean isAboard(UUID uuid) {
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("tardis_id", id);
+        where.put("uuid", uuid.toString());
+        return new ResultSetTravellers(plugin, where, false).resultSet();
+    }
+
+    private List<Player> companionsAboard() {
+        Tardis tardis = getTardis();
+        List<Player> aboard = new ArrayList<>();
+        for (Player other : plugin.getServer().getOnlinePlayers()) {
+            if (!other.equals(player) && HandlesCompanions.includes(tardis.getCompanions(), other.getUniqueId()) && isAboard(other.getUniqueId())) {
+                aboard.add(other);
+            }
+        }
+        return aboard;
+    }
+
+    @Override
+    public void say(HandlesBlock target, String message) {
+        if (target == HandlesBlock.COMPANIONS) {
+            companionsAboard().forEach(companion -> plugin.getMessenger().handlesMessage(companion, message));
+        } else {
+            plugin.getMessenger().handlesMessage(player, message);
+        }
+    }
+
+    @Override
+    public String visitorName() {
+        return visitor.getName();
+    }
+
+    private boolean isDoorOpen() {
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("tardis_id", id);
+        where.put("door_type", 1);
+        ResultSetDoors rs = new ResultSetDoors(plugin, where, false);
+        if (rs.resultSet()) {
+            Block door = TARDISStaticLocationGetters.getLocationFromDB(rs.getDoor_location()).getBlock();
+            return TARDISStaticUtils.isDoorOpen(door);
+        }
+        return false;
     }
 
     @Override
@@ -199,18 +260,6 @@ public class HandlesProcessor implements HandlesHost {
             default -> {
             }
         }
-    }
-
-    private boolean isDoorOpen() {
-        HashMap<String, Object> where = new HashMap<>();
-        where.put("tardis_id", id);
-        where.put("door_type", 1);
-        ResultSetDoors rs = new ResultSetDoors(plugin, where, false);
-        if (rs.resultSet()) {
-            Block door = TARDISStaticLocationGetters.getLocationFromDB(rs.getDoor_location()).getBlock();
-            return TARDISStaticUtils.isDoorOpen(door);
-        }
-        return false;
     }
 
     private void power(HandlesBlock action) {

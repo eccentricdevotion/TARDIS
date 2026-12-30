@@ -124,7 +124,7 @@ public class TARDISRideableMobListener implements Listener {
                                     mob.setPersistent(true);
                                 }
                                 // teleport player and remove from travellers table
-                                plugin.getGeneralKeeper().getDoorListener().movePlayer(p, l, true, p.getWorld(), false, 0, true, false);
+                                plugin.getGeneralKeeper().getDoorListener().movePlayer(p, l, true, p.getWorld(), false, 0, true, false, id);
                                 HashMap<String, Object> where = new HashMap<>();
                                 where.put("uuid", p.getUniqueId().toString());
                                 plugin.getQueryFactory().doDelete("travellers", where);

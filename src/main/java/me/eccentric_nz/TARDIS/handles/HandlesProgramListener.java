@@ -39,7 +39,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * The program editor. Everything in the top inventory is virtual: nothing can be taken out of it, and storage disks are
@@ -131,6 +130,9 @@ public class HandlesProgramListener implements Listener {
             if (!right) {
                 player.setItemOnCursor(there == null ? null : HandlesItems.tag(there.clone()));
             }
+        } else if (cursor.getType() == Material.PAPER && cursor.getData(DataComponentTypes.CUSTOM_NAME) != null) {
+            // named paper becomes something to say, and the player keeps the paper
+            inventory.setItem(slot, HandlesItems.text(cursor.getData(DataComponentTypes.CUSTOM_NAME)));
         } else if (STORAGE_DISKS.contains(cursor.getType())) {
             // the player keeps their disk
             inventory.setItem(slot, HandlesItems.tag(cursor.asOne()));
@@ -211,7 +213,7 @@ public class HandlesProgramListener implements Listener {
         }
         HandlesProcessor.arm(plugin, player.getUniqueId(), pid, script.trigger());
         if (script.trigger() != null) {
-            plugin.getMessenger().handlesMessage(player, "I will run this program on the " + script.trigger().name().replace('_', ' ') + " event.");
+            plugin.getMessenger().handlesMessage(player, "I will run this program on the " + script.trigger().replace("C_", "companion ").replace('_', ' ') + " event.");
         }
         plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> player.closeInventory(), 1L);
     }

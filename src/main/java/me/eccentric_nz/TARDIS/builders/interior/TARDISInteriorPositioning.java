@@ -154,7 +154,7 @@ public class TARDISInteriorPositioning {
             chunks.forEach((u) -> {
                 // exit players & remove items
                 for (Entity e : u.getEntities()) {
-                    removeEntity(e, exitLocation);
+                    removeEntity(e, exitLocation, id);
                 }
                 if (s.getPermission().equals("mechanical") || s.getPermission().equals("cursed") || s.getPermission().equals("fade")) {
                     // remove lower console blocks
@@ -182,7 +182,7 @@ public class TARDISInteriorPositioning {
                             Chunk tipsChunk = w.getBlockAt(slot.getX(), slot.getY(), slot.getZ()).getChunk();
                             // remove mobs
                             for (Entity e : tipsChunk.getEntities()) {
-                                removeEntity(e, exitLocation);
+                                removeEntity(e, exitLocation, id);
                             }
                             for (int y = 0; y < 16; y++) {
                                 for (int col = 0; col < 16; col++) {
@@ -210,17 +210,17 @@ public class TARDISInteriorPositioning {
         }
     }
 
-    private void removeEntity(Entity entity, Location exit) {
+    private void removeEntity(Entity entity, Location exit, int id) {
         if (entity instanceof Player p) {
             // teleport player and remove from travellers table
-            teleportPlayerToExit(p, exit);
+            teleportPlayerToExit(p, exit, id);
         } else {
             entity.remove();
         }
     }
 
-    private void teleportPlayerToExit(Player player, Location exit) {
-        plugin.getGeneralKeeper().getDoorListener().movePlayer(player, exit, true, player.getWorld(), false, 0, true, true);
+    private void teleportPlayerToExit(Player player, Location exit, int id) {
+        plugin.getGeneralKeeper().getDoorListener().movePlayer(player, exit, true, player.getWorld(), false, 0, true, true, id);
         HashMap<String, Object> wheret = new HashMap<>();
         wheret.put("uuid", player.getUniqueId().toString());
         plugin.getQueryFactory().doDelete("travellers", wheret);

@@ -57,6 +57,15 @@ final class HandlesItems {
     }
 
     /**
+     * The message is kept in the lore, which is saved with the program.
+     */
+    static ItemStack text(Component message) {
+        ItemStack is = create(HandlesBlock.TEXT);
+        is.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(message)));
+        return is;
+    }
+
+    /**
      * Marks an item as belonging to the editor.
      */
     static ItemStack tag(ItemStack is) {

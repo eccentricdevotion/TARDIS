@@ -84,7 +84,7 @@ public class VoidFall {
             tardis_loc.setYaw(yaw);
             World playerWorld = p.getLocation().getWorld();
             p.setFallDistance(0.0f);
-            plugin.getGeneralKeeper().getDoorListener().movePlayer(p, tardis_loc, false, playerWorld, false, 3, true, false);
+            plugin.getGeneralKeeper().getDoorListener().movePlayer(p, tardis_loc, false, playerWorld, false, 3, true, false, id);
         } else {
             p.damage(Float.MAX_VALUE, DamageSource.builder(DamageType.GENERIC_KILL).build());
         }

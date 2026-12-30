@@ -18,6 +18,7 @@ package me.eccentric_nz.TARDIS.listeners;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.blueprints.TARDISPermission;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetTravellers;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.move.DoorListener;
 import me.eccentric_nz.TARDIS.travel.TARDISDoorLocation;
@@ -95,8 +96,13 @@ public class TARDISEjectListener implements Listener {
                     plugin.getMessenger().send(player, TardisModule.TARDIS, "EJECT_WORLD");
                     return;
                 }
+                // get tardis_id of the TARDIS player is in
+                HashMap<String, Object> wheret = new HashMap<>();
+                wheret.put("uuid", p.getUniqueId().toString());
+                ResultSetTravellers rst = new ResultSetTravellers(plugin, wheret, false);
+                int id = rst.resultSet() ? rst.getTardis_id() : -1;
                 // teleport player and remove from travellers table
-                plugin.getGeneralKeeper().getDoorListener().movePlayer(p, l, true, p.getWorld(), false, 0, true, false);
+                plugin.getGeneralKeeper().getDoorListener().movePlayer(p, l, true, p.getWorld(), false, 0, true, false, id);
                 plugin.getMessenger().send(p, TardisModule.TARDIS, "EJECT_MESSAGE", player.getName());
                 HashMap<String, Object> where = new HashMap<>();
                 where.put("uuid", p.getUniqueId().toString());

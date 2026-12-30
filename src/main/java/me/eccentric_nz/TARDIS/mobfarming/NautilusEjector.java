@@ -87,7 +87,7 @@ public class NautilusEjector {
                     return;
                 }
                 // teleport player and remove from travellers table
-                plugin.getGeneralKeeper().getDoorListener().movePlayer(player, l, true, player.getWorld(), false, 0, true, false);
+                plugin.getGeneralKeeper().getDoorListener().movePlayer(player, l, true, player.getWorld(), false, 0, true, false, id);
                 HashMap<String, Object> where = new HashMap<>();
                 where.put("uuid", player.getUniqueId().toString());
                 plugin.getQueryFactory().doDelete("travellers", where);

@@ -31,7 +31,6 @@ import java.util.List;
  */
 public enum HandlesBlock {
 
-    // paper
     // command
     COME_HERE(HandlesCategory.COMMAND, "/tardis come_here command", List.of(Component.text("Make the TARDIS"), Component.text("travel to you")), HandlesVariant.HANDLES_COMMAND_COMEHERE.getKey()),
     HIDE(HandlesCategory.COMMAND, "/tardis hide command", List.of(Component.text("Make the TARDIS"), Component.text("exterior invisible")), HandlesVariant.HANDLES_COMMAND_HIDE.getKey()),
@@ -40,6 +39,7 @@ public enum HandlesBlock {
     TAKE_OFF(HandlesCategory.COMMAND, "TARDIS take off command", List.of(Component.text("Make the TARDIS enter"), Component.text("the Time Vortex")), HandlesVariant.HANDLES_COMMAND_TAKE_OFF.getKey()),
     TRAVEL(HandlesCategory.COMMAND, "/tardistravel command", List.of(Component.text("Make the TARDIS"), Component.text("travel somewhere")), HandlesVariant.HANDLES_COMMAND_TRAVEL.getKey()),
     LAND(HandlesCategory.COMMAND, "TARDIS land command", List.of(Component.text("Make the TARDIS exit"), Component.text("the Time Vortex")), HandlesVariant.HANDLES_COMMAND_LAND.getKey()),
+    SAY(HandlesCategory.COMMAND, "Say", List.of(Component.text("Send a message. Follow with"), Component.text("named paper, numbers or"), Component.text("the visitor's name")), null),
     // control
     FOR(HandlesCategory.CONTROL, "FOR loop", List.of(Component.text("Use to start a loop"), Component.text("with a counter")), HandlesVariant.HANDLES_CONTROL_FOR.getKey()),
     TO(HandlesCategory.CONTROL, "TO", List.of(Component.text("Use with a FOR loop"), Component.text("to specify the number"), Component.text("of loops")), HandlesVariant.HANDLES_CONTROL_TO.getKey()),
@@ -89,9 +89,9 @@ public enum HandlesBlock {
     GREATER_THAN_EQUAL(HandlesCategory.OPERATOR, "Greater than or equal to operator", List.of(Component.text("Checks if one number"), Component.text("is bigger than or"), Component.text("equal to another")), HandlesVariant.HANDLES_OPERATOR_GREATER_THAN_EQUAL.getKey()),
     MODULO(HandlesCategory.OPERATOR, "Modulo operator", List.of(Component.text("Gets the remainder"), Component.text("left over after"), Component.text("dividing two numbers")), HandlesVariant.HANDLES_OPERATOR_MODULO.getKey()),
     // selector
-    TIME_LORD(HandlesCategory.SELECTOR, "Target Time Lord", null, HandlesVariant.HANDLES_SELECTOR_TIME_LORD.getKey()),
-    COMPANIONS(HandlesCategory.SELECTOR, "Target companions", null, HandlesVariant.HANDLES_SELECTOR_COMPANIONS.getKey()),
-    TARDIS(HandlesCategory.SELECTOR, "The TARDIS", null, HandlesVariant.HANDLES_SELECTOR_TARDIS.getKey()),
+    TIME_LORD(HandlesCategory.SELECTOR, "Target Time Lord", List.of(Component.text("In a condition: are you"), Component.text("aboard your TARDIS?")), HandlesVariant.HANDLES_SELECTOR_TIME_LORD.getKey()),
+    COMPANIONS(HandlesCategory.SELECTOR, "Target companions", List.of(Component.text("In a condition: how many"), Component.text("companions are aboard")), HandlesVariant.HANDLES_SELECTOR_COMPANIONS.getKey()),
+    TARDIS(HandlesCategory.SELECTOR, "The TARDIS", List.of(Component.text("Compare with Flying,"), Component.text("Landed or Hidden")), HandlesVariant.HANDLES_SELECTOR_TARDIS.getKey()),
     DOOR(HandlesCategory.SELECTOR, "TARDIS Door", List.of(Component.text("Use with an"), Component.text("Open, Close"), Component.text("Lock or Unlock block")), HandlesVariant.HANDLES_SELECTOR_DOOR.getKey()),
     LIGHTS(HandlesCategory.SELECTOR, "TARDIS Lights", List.of(Component.text("Use with an"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_LIGHTS.getKey()),
     POWER(HandlesCategory.SELECTOR, "TARDIS Power (Artron)", List.of(Component.text("Use with a Show,"), Component.text("On or Off block")), HandlesVariant.HANDLES_SELECTOR_POWER.getKey()),
@@ -111,6 +111,10 @@ public enum HandlesBlock {
     REDSTONE(HandlesCategory.VARIABLE, "Send Redstone signal", List.of(Component.text("Use to power the block"), Component.text("Handles is placed on")), HandlesVariant.HANDLES_VARIABLE_REDSTONE.getKey()),
     HOME(HandlesCategory.VARIABLE, "Home Location", null, HandlesVariant.HANDLES_VARIABLE_HOME.getKey()),
     RECHARGER(HandlesCategory.VARIABLE, "Travel to recharger", null, HandlesVariant.HANDLES_VARIABLE_RECHARGER.getKey()),
+    FLYING(HandlesCategory.VARIABLE, "Flying state", List.of(Component.text("Use with The TARDIS")), null),
+    LANDED(HandlesCategory.VARIABLE, "Landed state", List.of(Component.text("Use with The TARDIS")), null),
+    HIDDEN(HandlesCategory.VARIABLE, "Hidden state", List.of(Component.text("Use with The TARDIS")), null),
+    VISITOR(HandlesCategory.VARIABLE, "Visitor's name", List.of(Component.text("Use with Say")), null),
     // bowls
     // buttons
     CONTROL(HandlesCategory.BUTTON, "Show control blocks", null, GuiVariant.CONTROL.getKey()),
@@ -124,6 +128,8 @@ public enum HandlesBlock {
     SAVE(HandlesCategory.BUTTON, "Save the program to disk", null, GuiVariant.SAVE.getKey()),
     LEFT(HandlesCategory.BUTTON, "Scroll left", null, GuiVariant.LEFT.getKey()),
     RIGHT(HandlesCategory.BUTTON, "Scroll right", null, GuiVariant.RIGHT.getKey()),
+    // made from a player's named paper
+    TEXT(HandlesCategory.DISK, "Text", null, null),
     // music disks
     AREA_DISK(HandlesCategory.DISK, "Area Storage Disk", null, DiskVariant.AREA_DISK.getKey()),
     BIOME_DISK(HandlesCategory.DISK, "Biome Storage Disk", null, DiskVariant.BIOME_DISK.getKey()),
@@ -151,7 +157,8 @@ public enum HandlesBlock {
                 case OPERATOR -> operators.add(block);
                 case SELECTOR -> selectors.add(block);
                 case VARIABLE -> variables.add(block);
-                default -> { }
+                default -> {
+                }
             }
             BY_NAME.put(block.displayName, block);
         }

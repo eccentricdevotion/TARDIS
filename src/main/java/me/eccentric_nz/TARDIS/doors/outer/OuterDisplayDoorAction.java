@@ -173,7 +173,7 @@ public class OuterDisplayDoorAction extends DoorListener {
                                             yaw += adjustYaw(pd, innerD);
                                         }
                                         tardis_loc.setYaw(yaw);
-                                        movePlayer(player, tardis_loc, false, playerWorld, rspref.isQuotesOn(), 1, rspref.isMinecartOn(), false);
+                                        movePlayer(player, tardis_loc, false, playerWorld, rspref.isQuotesOn(), 1, rspref.isMinecartOn(), false, id);
                                         if (petsAndFollowers != null) {
                                             petsAndFollowers.move(tardis_loc, player, d, true);
                                         }

@@ -22,7 +22,8 @@ package me.eccentric_nz.TARDIS.handles;
 public interface HandlesHost {
 
     /**
-     * @param sensor ARTRON, X, Y, Z, DOOR (1 = locked), OPEN (1 = door open), LIGHTS, POWER or SIEGE (1 = on)
+     * @param sensor ARTRON, X, Y, Z, DOOR (1 = locked), OPEN (1 = door open), LIGHTS, POWER or SIEGE (1 = on),
+     *               TIME_LORD (1 = aboard), COMPANIONS (number aboard), FLYING, LANDED or HIDDEN (1 = true)
      * @return the current value
      */
     int read(HandlesBlock sensor);
@@ -30,6 +31,17 @@ public interface HandlesHost {
     void action(HandlesBlock selector, HandlesBlock action);
 
     void command(HandlesBlock command);
+
+    /**
+     * @param target  TIME_LORD or COMPANIONS
+     * @param message what to say
+     */
+    void say(HandlesBlock target, String message);
+
+    /**
+     * @return the name of whoever caused the event
+     */
+    String visitorName();
 
     /**
      * @param kind RANDOM, HOME, RECHARGER, a disk block, or null for coordinates

@@ -21,6 +21,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
+import java.util.UUID;
+
 /**
  * @author eccentric_nz
  */
@@ -29,10 +31,12 @@ public final class TARDISExitEvent extends Event {
     private static final HandlerList HANDLERS = new HandlerList();
     private final Player player;
     private final World to;
+    private final UUID owner;
 
-    public TARDISExitEvent(Player player, World from) {
+    public TARDISExitEvent(Player player, World from, UUID owner) {
         this.player = player;
         to = from;
+        this.owner = owner;
     }
 
     public static HandlerList getHandlerList() {
@@ -45,6 +49,10 @@ public final class TARDISExitEvent extends Event {
 
     public World getTo() {
         return to;
+    }
+
+    public UUID getOwner() {
+        return owner;
     }
 
     @Override

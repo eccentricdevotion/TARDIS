@@ -22,14 +22,14 @@ package me.eccentric_nz.TARDIS.handles;
 public enum HandlesCategory {
 
     BUTTON("Buttons", 11),
-    COMMAND("TARDIS commands and actions", 7),
+    COMMAND("TARDIS commands and actions", 8),
     CONTROL("Control and loop statements", 8),
     DISK("TARDIS Storage Disks", 4),
     EVENT("TARDIS events", 10),
     NUMBER("Numbers", 12),
     OPERATOR("Operators", 14),
     SELECTOR("Selectors", 7),
-    VARIABLE("Variables", 14);
+    VARIABLE("Variables", 18);
 
     private final String lore;
     private final int size;

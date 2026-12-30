@@ -21,10 +21,10 @@ import java.util.List;
 /**
  * A compiled Handles program.
  *
- * @param trigger the event that runs the program, or null if it runs immediately
+ * @param trigger the name of the event that runs the program, or null if it runs immediately
  * @param body    the statements to execute
  */
-public record HandlesScript(HandlesBlock trigger, List<Statement> body) {
+public record HandlesScript(String trigger, List<Statement> body) {
 
     public sealed interface Statement {
     }
@@ -57,6 +57,24 @@ public record HandlesScript(HandlesBlock trigger, List<Statement> body) {
                          Expression z) implements Statement {
     }
 
+    /**
+     * A message to the Time Lord or the companions aboard
+     */
+    public record Say(HandlesBlock target, List<Part> parts) implements Statement {
+    }
+
+    public sealed interface Part {
+    }
+
+    public record Words(String text) implements Part {
+    }
+
+    public record VisitorName() implements Part {
+    }
+
+    public record Value(Expression value) implements Part {
+    }
+
     public sealed interface Expression {
     }
 
@@ -67,7 +85,7 @@ public record HandlesScript(HandlesBlock trigger, List<Statement> body) {
     }
 
     /**
-     * Something read from the game: ARTRON, X, Y, Z, DOOR (locked), OPEN (door open), LIGHTS, POWER, SIEGE or COIN
+     * Something read from the game: ARTRON, X, Y, Z, DOOR (locked), OPEN (door open), LIGHTS, POWER, SIEGE, TIME_LORD, COMPANIONS, FLYING, LANDED, HIDDEN or COIN
      */
     public record Sensor(HandlesBlock block) implements Expression {
     }

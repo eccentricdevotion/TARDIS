@@ -197,7 +197,7 @@ public class MaterialiseBlockPreset implements Runnable {
                     if (saved != null) {
                         TARDISDoorLocation idl = DoorListener.getDoor(1, bd.getTardisID());
                         Location l = idl.getLocation();
-                        plugin.getGeneralKeeper().getDoorListener().movePlayer(saved, l, false, world, false, 0, bd.useMinecartSounds(), false);
+                        plugin.getGeneralKeeper().getDoorListener().movePlayer(saved, l, false, world, false, 0, bd.useMinecartSounds(), false, bd.getTardisID());
                         TARDISSounds.playTARDISSound(saved, "tardis_land_fast", 5L);
                         // put player into travellers table
                         HashMap<String, Object> set = new HashMap<>();

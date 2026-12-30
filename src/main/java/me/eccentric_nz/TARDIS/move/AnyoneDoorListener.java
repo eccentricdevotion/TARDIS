@@ -396,7 +396,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                                 }
                                             }
                                             // exit TARDIS!
-                                            movePlayer(player, exitLoc, true, playerWorld, userQuotes, 2, minecart, false);
+                                            movePlayer(player, exitLoc, true, playerWorld, userQuotes, 2, minecart, false, id);
                                             if (plugin.getConfig().getBoolean("allow.mob_farming") && TARDISPermission.hasPermission(player, "tardis.farm")) {
                                                 TARDISFarmer tf = new TARDISFarmer(plugin);
                                                 PetsAndFollowers petsAndFollowers = tf.exitPets(player);
@@ -456,7 +456,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                                 yaw += adjustYaw(pd, innerD);
                                             }
                                             tardis_loc.setYaw(yaw);
-                                            movePlayer(player, tardis_loc, false, playerWorld, userQuotes, 1, minecart, false);
+                                            movePlayer(player, tardis_loc, false, playerWorld, userQuotes, 1, minecart, false, id);
                                             if (petsAndFollowers != null) {
                                                 petsAndFollowers.move(tardis_loc, player, d, true);
                                             }
@@ -498,7 +498,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                         }
                                         inner_loc.setYaw(yaw);
                                         inner_loc.setPitch(pitch);
-                                        movePlayer(player, inner_loc, false, playerWorld, userQuotes, 1, minecart, false);
+                                        movePlayer(player, inner_loc, false, playerWorld, userQuotes, 1, minecart, false, id);
                                         // put player into travellers table
                                         removeTraveller(playerUUID);
                                         HashMap<String, Object> set = new HashMap<>();
@@ -569,7 +569,7 @@ public class AnyoneDoorListener extends DoorListener implements Listener {
                                         }
                                         outer_loc.setYaw(yaw);
                                         outer_loc.setPitch(pitch);
-                                        movePlayer(player, outer_loc, true, playerWorld, userQuotes, 2, minecart, false);
+                                        movePlayer(player, outer_loc, true, playerWorld, userQuotes, 2, minecart, false, id);
                                         // remove player from traveller table
                                         removeTraveller(playerUUID);
                                         // take energy

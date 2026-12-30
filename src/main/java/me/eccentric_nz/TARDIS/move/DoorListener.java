@@ -20,6 +20,7 @@ import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetDoors;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetPlayerPrefs;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardisTimeLord;
 import me.eccentric_nz.TARDIS.enumeration.COMPASS;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.event.TARDISEnterEvent;
@@ -152,20 +153,20 @@ public class DoorListener {
      * @param minecart whether to play the resource pack sound
      * @param instant  whether to teleport the player out in this tick
      */
-    public void movePlayer(Player player, Location location, boolean exit, World from, boolean quotes, int sound, boolean minecart, boolean instant) {
+    public void movePlayer(Player player, Location location, boolean exit, World from, boolean quotes, int sound, boolean minecart, boolean instant, int id) {
         // teleport player on this tick if instant is true
         if (instant) {
             playDoorSound(player, sound, location, minecart);
-            doPlayerMove(player, location, exit, from, quotes);
+            doPlayerMove(player, location, exit, from, quotes, id);
         } else {
             // play the door sound 5 ticks (1/4s) later
             plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> playDoorSound(player, sound, location, minecart), 5L);
             // actually teleport the player 10 ticks (1/2s) later
-            plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> doPlayerMove(player, location, exit, from, quotes), 10L);
+            plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> doPlayerMove(player, location, exit, from, quotes, id), 10L);
         }
     }
 
-    private void doPlayerMove(Player player, Location location, boolean exit, World from, boolean quotes) {
+    private void doPlayerMove(Player player, Location location, boolean exit, World from, boolean quotes, int id) {
         int i = TARDISConstants.RANDOM.nextInt(plugin.getGeneralKeeper().getQuotes().size());
         World to = location.getWorld();
         boolean allowFlight = player.getAllowFlight();
@@ -182,8 +183,11 @@ public class DoorListener {
                 plugin.getMessenger().message(player, TardisModule.TARDIS, plugin.getGeneralKeeper().getQuotes().get(i));
             }
         }
+        // get UUID of TARDIS owner
+        ResultSetTardisTimeLord rst =  new ResultSetTardisTimeLord(plugin);
+        UUID owner = rst.fromID(id) ? rst.getUuid() : null;
         if (exit) {
-            plugin.getPM().callEvent(new TARDISExitEvent(player, to));
+            plugin.getPM().callEvent(new TARDISExitEvent(player, to, owner));
             // give some artron energy to player
             HashMap<String, Object> where = new HashMap<>();
             UUID uuid = player.getUniqueId();
@@ -205,7 +209,7 @@ public class DoorListener {
             }
             plugin.getTrackerKeeper().getEjecting().remove(uuid);
         } else {
-            plugin.getPM().callEvent(new TARDISEnterEvent(player, from));
+            plugin.getPM().callEvent(new TARDISEnterEvent(player, from, owner));
             if (plugin.getConfig().getBoolean("creation.keep_night")) {
                 // set the player's time to midnight
                 setTemporalLocation(player, 18000, false);

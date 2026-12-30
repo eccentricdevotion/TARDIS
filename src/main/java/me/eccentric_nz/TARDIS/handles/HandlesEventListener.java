@@ -18,6 +18,7 @@ package me.eccentric_nz.TARDIS.handles;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetProgramFromEvent;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.event.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -68,12 +69,24 @@ public class HandlesEventListener implements Listener {
 
     @EventHandler
     public void onHandlesEnter(TARDISEnterEvent event) {
-        onEvent(event.getPlayer().getUniqueId(), "ENTER");
+        UUID visitor = event.getPlayer().getUniqueId();
+        onEvent(visitor, "ENTER");
+        // tell the owner's Handles, if this is somebody else's TARDIS
+        UUID owner = event.getOwner();
+        if (owner != null && !owner.equals(visitor)) {
+            onEvent(owner, "C_ENTER", visitor);
+        }
     }
 
     @EventHandler
     public void onHandlesExit(TARDISExitEvent event) {
-        onEvent(event.getPlayer().getUniqueId(), "EXIT");
+        UUID visitor = event.getPlayer().getUniqueId();
+        onEvent(visitor, "EXIT");
+        // tell the owner's Handles, if this is somebody else's TARDIS
+        UUID owner = event.getOwner();
+        if (owner != null && !owner.equals(visitor)) {
+            onEvent(owner, "C_EXIT", visitor);
+        }
     }
 
     @EventHandler
@@ -85,7 +98,7 @@ public class HandlesEventListener implements Listener {
     public void onHandlesLogout(PlayerQuitEvent event) {
         // the player will be gone next tick, so this one can't wait
         if (enabled()) {
-            run(event.getPlayer(), "LOG_OUT", find(event.getPlayer().getUniqueId(), "LOG_OUT"));
+            run(event.getPlayer(), "LOG_OUT", find(event.getPlayer().getUniqueId(), "LOG_OUT"), event.getPlayer());
         }
     }
 
@@ -103,37 +116,55 @@ public class HandlesEventListener implements Listener {
         return rs.resultSet() ? rs : null;
     }
 
+    private void onEvent(UUID uuid, String event) {
+        onEvent(uuid, event, uuid);
+    }
+
     /**
      * Queries the database off the main thread, then runs the program back on it.
+     *
+     * @param uuid    the owner of the program
+     * @param visitor whoever caused the event
      */
-    private void onEvent(UUID uuid, String event) {
+    private void onEvent(UUID uuid, String event, UUID visitor) {
         if (!enabled()) {
             return;
         }
+        // give companions a moment to finish teleporting, so they count as being aboard (or not)
+        long delay = uuid.equals(visitor) ? 0L : 20L;
         Bukkit.getScheduler().runTaskAsynchronously(TARDIS.plugin, () -> {
             ResultSetProgramFromEvent found = find(uuid, event);
             if (found != null) {
-                Bukkit.getScheduler().runTask(TARDIS.plugin, () -> {
+                Bukkit.getScheduler().runTaskLater(TARDIS.plugin, () -> {
                     Player player = Bukkit.getPlayer(uuid);
-                    if (player != null) {
-                        run(player, event, found);
+                    Player other = Bukkit.getPlayer(visitor);
+                    if (player != null && other != null && (player.equals(other) || isCompanion(uuid, visitor))) {
+                        run(player, event, found, other);
                     }
-                });
+                }, delay);
             }
         });
     }
 
-    private void run(Player player, String event, ResultSetProgramFromEvent found) {
+    private boolean isCompanion(UUID owner, UUID visitor) {
+        HashMap<String, Object> where = new HashMap<>();
+        where.put("uuid", owner.toString());
+        ResultSetTardis rs = new ResultSetTardis(TARDIS.plugin, where, "", false);
+        return rs.resultSet() && HandlesCompanions.includes(rs.getTardis().getCompanions(), visitor);
+    }
+
+    private void run(Player player, String event, ResultSetProgramFromEvent found, Player visitor) {
         if (found == null) {
             return;
         }
         long now = System.currentTimeMillis();
-        String key = player.getUniqueId() + event;
+        // each visitor has their own cooldown, so everyone gets greeted
+        String key = player.getUniqueId() + event + visitor.getUniqueId();
         Long last = lastRun.get(key);
         if (last != null && now - last < COOLDOWN) {
             return;
         }
         lastRun.put(key, now);
-        new HandlesProcessor(TARDIS.plugin, found.getProgram(), player, found.getProgram().getProgram_id()).processEvent();
+        new HandlesProcessor(TARDIS.plugin, found.getProgram(), player, found.getProgram().getProgram_id(), visitor).processEvent();
     }
 }

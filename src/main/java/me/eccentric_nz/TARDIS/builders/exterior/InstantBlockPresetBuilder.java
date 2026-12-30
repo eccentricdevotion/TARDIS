@@ -131,7 +131,7 @@ public class InstantBlockPresetBuilder {
             if (saved != null) {
                 TARDISDoorLocation idl = DoorListener.getDoor(1, bd.getTardisID());
                 Location l = idl.getLocation();
-                plugin.getGeneralKeeper().getDoorListener().movePlayer(saved, l, false, world, false, 0, bd.useMinecartSounds(), false);
+                plugin.getGeneralKeeper().getDoorListener().movePlayer(saved, l, false, world, false, 0, bd.useMinecartSounds(), false, bd.getTardisID());
                 // put player into travellers table
                 HashMap<String, Object> set = new HashMap<>();
                 set.put("tardis_id", bd.getTardisID());

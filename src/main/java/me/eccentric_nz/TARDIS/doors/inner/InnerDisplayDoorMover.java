@@ -161,7 +161,7 @@ public class InnerDisplayDoorMover {
                         }
                     }
                     // exit TARDIS!
-                    plugin.getGeneralKeeper().getDoorListener().movePlayer(player, exitLoc, true, block.getWorld(), userQuotes, 2, minecart, false);
+                    plugin.getGeneralKeeper().getDoorListener().movePlayer(player, exitLoc, true, block.getWorld(), userQuotes, 2, minecart, false, id);
                     if (plugin.getConfig().getBoolean("allow.mob_farming") && TARDISPermission.hasPermission(player, "tardis.farm")) {
                         TARDISFarmer tf = new TARDISFarmer(plugin);
                         PetsAndFollowers petsAndFollowers = tf.exitPets(player);

@@ -38,6 +38,7 @@ public class HandlesCompiler {
     private int depth = 0;
     private HandlesBlock header;
     private HandlesBlock referenced;
+    private boolean companionEvent = false;
 
     public HandlesCompiler(List<HandlesToken> tokens) {
         this.tokens = tokens;
@@ -48,6 +49,11 @@ public class HandlesCompiler {
             throw new HandlesProgramException("The program is empty!");
         }
         List<Statement> body;
+        // "COMPANIONS ENTER" reacts to other people, "TIME_LORD ENTER" is the same as "ENTER"
+        if ((peek() == HandlesBlock.COMPANIONS || peek() == HandlesBlock.TIME_LORD) && (peek(1) == HandlesBlock.ENTER || peek(1) == HandlesBlock.EXIT)) {
+            companionEvent = peek() == HandlesBlock.COMPANIONS;
+            pos++;
+        }
         if (peek().getCategory() == HandlesCategory.EVENT) {
             body = eventProgram();
         } else {
@@ -56,7 +62,11 @@ public class HandlesCompiler {
         if (pos < tokens.size()) {
             throw error("unexpected " + name(peek()));
         }
-        HandlesBlock trigger = header != null ? header : referenced;
+        HandlesBlock event = header != null ? header : referenced;
+        String trigger = event == null ? null : companionEvent ? "C_" + event.name() : event.name();
+        if (companionEvent && referenced != null && referenced != HandlesBlock.ARTRON) {
+            throw new HandlesProgramException("You can only have one event per program!");
+        }
         // another event used in a condition could never be true
         if (header != null && referenced != null && referenced != header && referenced != HandlesBlock.ARTRON) {
             throw new HandlesProgramException("You can only have one event per program!");
@@ -115,6 +125,11 @@ public class HandlesCompiler {
             case LIGHTS, SIEGE -> action(block, HandlesBlock.ON, HandlesBlock.OFF);
             case POWER -> action(block, HandlesBlock.ON, HandlesBlock.OFF, HandlesBlock.SHOW, HandlesBlock.REDSTONE);
             case TRAVEL -> travel();
+            case SAY -> say(HandlesBlock.TIME_LORD);
+            case TIME_LORD, COMPANIONS -> {
+                expect(HandlesBlock.SAY);
+                yield say(block);
+            }
             case HIDE, REBUILD, SCAN, TAKE_OFF, LAND, COME_HERE -> new Command(block);
             default -> {
                 pos--;
@@ -189,7 +204,7 @@ public class HandlesCompiler {
             pos++;
             return new Travel(next, null, null, null, null);
         }
-        if (next.getCategory() == HandlesCategory.DISK) {
+        if (next.getCategory() == HandlesCategory.DISK && next != HandlesBlock.TEXT) {
             return new Travel(next, tokens.get(pos++), null, null, null);
         }
         Expression x = null;
@@ -214,6 +229,50 @@ public class HandlesCompiler {
         return new Travel(null, null, x, y, z);
     }
 
+    private Statement say(HandlesBlock target) {
+        List<Part> parts = new ArrayList<>();
+        while (true) {
+            HandlesBlock next = peek();
+            if (next == null) {
+                break;
+            }
+            if (next == HandlesBlock.TEXT) {
+                String text = String.join(" ", tokens.get(pos).data());
+                pos++;
+                parts.add(new Words(text));
+            } else if (next == HandlesBlock.VISITOR) {
+                pos++;
+                parts.add(new VisitorName());
+            } else if (isDigit(next)) {
+                parts.add(new Value(new Literal(number())));
+            } else if (next == HandlesBlock.VARIABLE && !startsAssignment()) {
+                pos++;
+                parts.add(new Value(new Variable(variableIndex())));
+            } else if (next == HandlesBlock.ARTRON || next == HandlesBlock.X || next == HandlesBlock.Y || next == HandlesBlock.Z
+                    || (next == HandlesBlock.COMPANIONS && peek(1) != HandlesBlock.SAY)) {
+                pos++;
+                parts.add(new Value(new Sensor(next)));
+            } else {
+                break;
+            }
+        }
+        if (parts.isEmpty()) {
+            throw error("SAY needs something to say");
+        }
+        return new Say(target, parts);
+    }
+
+    /**
+     * @return true if the VARIABLE block here begins the next instruction
+     */
+    private boolean startsAssignment() {
+        int i = pos + 1;
+        while (i < tokens.size() && isDigit(tokens.get(i).block())) {
+            i++;
+        }
+        return i < tokens.size() && tokens.get(i).block() == HandlesBlock.ASSIGNMENT;
+    }
+
     /* Expressions, lowest precedence first: OR, AND, comparison, + -, * / %, unary */
 
     private Expression expression() {
@@ -233,6 +292,25 @@ public class HandlesCompiler {
     }
 
     private Expression comparison() {
+        // "DOOR == OPEN" asks a different question to "DOOR == LOCK", so it reads a different sensor
+        if (peek() == HandlesBlock.DOOR && (peek(1) == HandlesBlock.EQUALS || peek(1) == HandlesBlock.NOT_EQUAL)
+                && (peek(2) == HandlesBlock.OPEN || peek(2) == HandlesBlock.CLOSE)) {
+            HandlesBlock operator = peek(1);
+            int open = peek(2) == HandlesBlock.OPEN ? 1 : 0;
+            pos += 3;
+            return new Binary(operator, new Sensor(HandlesBlock.OPEN), new Literal(open));
+        }
+        // "TARDIS == HIDDEN"
+        if (peek() == HandlesBlock.TARDIS) {
+            HandlesBlock operator = peek(1);
+            HandlesBlock state = peek(2);
+            if ((operator != HandlesBlock.EQUALS && operator != HandlesBlock.NOT_EQUAL)
+                    || (state != HandlesBlock.FLYING && state != HandlesBlock.LANDED && state != HandlesBlock.HIDDEN)) {
+                throw error("compare TARDIS with FLYING, LANDED or HIDDEN");
+            }
+            pos += 3;
+            return new Binary(operator, new Sensor(state), new Literal(1));
+        }
         Expression left = sum();
         if (peek() != null && COMPARISONS.contains(peek())) {
             HandlesBlock operator = peek();
@@ -304,7 +382,7 @@ public class HandlesCompiler {
             case VARIABLE -> new Variable(variableIndex());
             case ON, LOCK -> new Literal(1);
             case OFF, UNLOCK -> new Literal(0);
-            case COIN, X, Y, Z, DOOR, LIGHTS, POWER, SIEGE -> new Sensor(block);
+            case COIN, X, Y, Z, DOOR, LIGHTS, POWER, SIEGE, TIME_LORD, COMPANIONS -> new Sensor(block);
             default -> {
                 pos--;
                 throw error(name(block) + " is not a value");

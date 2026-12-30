@@ -72,6 +72,18 @@ public class HandlesInterpreter {
                     effect();
                     host.command(c.command());
                 }
+                case Say s -> {
+                    effect();
+                    List<String> words = new java.util.ArrayList<>();
+                    for (Part part : s.parts()) {
+                        words.add(switch (part) {
+                            case Words w -> w.text();
+                            case VisitorName ignored -> host.visitorName();
+                            case Value v -> String.valueOf(evaluate(v.value()));
+                        });
+                    }
+                    host.say(s.target(), String.join(" ", words));
+                }
                 case Travel t -> {
                     if (travelled) {
                         throw new HandlesProgramException("The TARDIS can only travel once per program!");
