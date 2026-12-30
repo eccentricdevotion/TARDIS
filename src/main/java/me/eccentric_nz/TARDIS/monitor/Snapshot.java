@@ -23,5 +23,4 @@ import org.bukkit.Location;
  * @author eccentric_nz
  */
 public record Snapshot(Location location, COMPASS direction) {
-
 }

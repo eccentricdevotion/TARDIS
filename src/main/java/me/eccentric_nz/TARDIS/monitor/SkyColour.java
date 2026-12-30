@@ -69,11 +69,11 @@ public class SkyColour {
             return new Color(30, 25, 55);
         }
         if (t > 15000 && t <= 22000) {
-            return new Color(10, 20, 30);
+            return new Color(18, 10, 26);
         }
         return Color.blue;
     }
-    
+
     /**
      * Get a sky colour for Gallifrey.
      *
@@ -94,7 +94,32 @@ public class SkyColour {
             return new Color(45, 35, 30);
         }
         if (t > 15000 && t <= 22000) {
-            return new Color(10, 20, 30);
+            return new Color(20, 13, 6);
+        }
+        return Color.blue;
+    }
+
+    /**
+     * Get a sky colour for Karn.
+     *
+     * @param t the time in ticks
+     * @return a sky colour suitable for the time of day
+     */
+    public static Color getKarnFromTime(long t) {
+        if (t > 0 && t <= 3500 || t > 23500) {
+            return new Color(220, 66, 15);
+        }
+        if (t > 3500 && t <= 8000) {
+            return new Color(240, 95, 45);
+        }
+        if (t > 8000 && t <= 13000) {
+            return new Color(172, 52, 12);
+        }
+        if (t > 13000 && t <= 15000 || t > 22000 && t <= 23500) {
+            return new Color(95, 30, 7  );
+        }
+        if (t > 15000 && t <= 22000) {
+            return new Color(24, 7, 2);
         }
         return Color.blue;
     }

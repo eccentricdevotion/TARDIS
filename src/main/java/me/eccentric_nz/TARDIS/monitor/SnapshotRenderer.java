@@ -97,7 +97,7 @@ public class SnapshotRenderer extends MapRenderer {
                                     default -> c = new Color(50, 15, 15);
                                 }
                             }
-                            case THE_END ->  c = new Color(30, 20, 50);
+                            case THE_END -> c = new Color(30, 20, 50);
                             default -> {
                                 // get time of day
                                 long ticks = world.getTime();
@@ -105,6 +105,8 @@ public class SnapshotRenderer extends MapRenderer {
                                     c = SkyColour.getSkaroFromTime(ticks);
                                 } else if (world.getKey().getKey().equals("gallifrey")) {
                                     c = SkyColour.getGallifreyFromTime(ticks);
+                                } else if (world.getKey().getKey().equals("karn")) {
+                                    c = SkyColour.getKarnFromTime(ticks);
                                 } else {
                                     c = SkyColour.getNormalFromTime(ticks);
                                 }

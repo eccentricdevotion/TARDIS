@@ -27,6 +27,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.map.MapCanvas;
 import org.bukkit.map.MapRenderer;
 import org.bukkit.map.MapView;
+import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 import java.io.BufferedReader;
@@ -58,7 +59,7 @@ public class SnapshotLoader {
         }
         for (File file : folder.listFiles()) {
             if (file.isFile()) {
-                if (!file.getName().startsWith(".")) { // not macos junk
+                if (!file.getName().startsWith(".")) { // not macOS junk
                     // strip off extension
                     String[] split = file.getName().split(Pattern.quote("."));
                     String name = split[0];
@@ -76,7 +77,7 @@ public class SnapshotLoader {
                             }
                             mapView.addRenderer(new MapRenderer() {
                                 @Override
-                                public void render(MapView mapViewNew, MapCanvas mapCanvas, Player player) {
+                                public void render(@NotNull MapView mapViewNew, @NotNull MapCanvas mapCanvas, @NotNull Player player) {
                                     if (!mapIDsNotToRender.contains(mapId)) {
                                         mapIDsNotToRender.add(mapId);
                                         for (int x = 0; x < 128; x++) {
