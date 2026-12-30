@@ -24,6 +24,7 @@ import me.eccentric_nz.TARDIS.database.data.Lamp;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetLamps;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetLightLevel;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetLightPrefs;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.enumeration.TardisLight;
 import me.eccentric_nz.TARDIS.utility.TARDISNumberParsers;
 import org.bukkit.block.Block;
@@ -48,7 +49,6 @@ public class LightSequence {
         // get current light level
         ResultSetLightLevel lightLevel = new ResultSetLightLevel(plugin);
         if (lightLevel.fromTypeAndID(50, id)) {
-            plugin.getTrackerKeeper().getLightChangers().add(uuid);
             int currentLevel = LightLevel.interior_level[lightLevel.getLevel()];
             // get light sequence + delays + levels , current light type
             ResultSetLightPrefs rs = new ResultSetLightPrefs(plugin);
@@ -59,11 +59,13 @@ public class LightSequence {
                 whereLight.put("tardis_id", id);
                 ResultSetLamps rsl = new ResultSetLamps(plugin, whereLight, true);
                 if (rsl.resultSet()) {
+                    plugin.getTrackerKeeper().getLightChangers().add(uuid);
                     // get sequence / delay / light levels
                     String[] seq = rs.getSequence().split(":");
                     int[] del = makeIntArray(rs.getDelays().split(":"));
                     int[] lev = makeIntArray(rs.getLevels().split(":"));
                     long delay = 5;
+                    boolean first = true;
                     for (int i = 0; i < seq.length; i++) {
                         if (seq[i].equals("BLACK")) {
                             continue;
@@ -71,13 +73,14 @@ public class LightSequence {
                         int level = lev[i];
                         TardisLight tardisLight = getLight(seq[i]);
                         // schedule delayed task
-                        int remove = i;
+                        boolean setUp = first;
+                        first = false;
                         plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                             for (Lamp lamp : rsl.getData()) {
                                 Block block = lamp.block();
                                 if (block.getBlockData() instanceof Levelled) {
-                                    // remove the current light only on first loop
-                                    if (remove == 0) {
+                                    // remove the current light only on the first scheduled step
+                                    if (setUp) {
                                         TARDISDisplayItemUtils.remove(block);
                                         // set new light - delay as interaction may be removed by the above
                                         plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> new VariableLight(rs.getMaterial(), block.getLocation().add(0.5, 0.5, 0.5)).set(tardisLight.getOn().getCustomModel(), level), 3L);
@@ -93,16 +96,24 @@ public class LightSequence {
                     }
                     // reset lights back to original light and level
                     plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+                        // were the lights on?
+                        HashMap<String, Object> whereTardis = new HashMap<>();
+                        whereTardis.put("tardis_id", id);
+                        ResultSetTardis rst = new ResultSetTardis(plugin, whereTardis, "", false);
+                        boolean lightsOn = !rst.resultSet() || rst.getTardis().isLightsOn();
                         for (Lamp lamp : rsl.getData()) {
                             Block block = lamp.block();
+                            if (!(block.getBlockData() instanceof Levelled)) {
+                                continue;
+                            }
                             // remove the current light
                             TARDISDisplayItemUtils.remove(block);
                             // set new light - delay as interaction may be removed by the above
                             plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                                 if (currentLight.getOn().isVariable()) {
-                                    new VariableLight(rs.getMaterial(), block.getLocation().add(0.5, 0.5, 0.5)).set(currentLight.getOn().getCustomModel(), Math.round(currentLevel * lamp.percentage()));
+                                    new VariableLight(rs.getMaterial(), block.getLocation().add(0.5, 0.5, 0.5)).set(lightsOn ? currentLight.getOn().getCustomModel() : currentLight.getOff().getCustomModel(), lightsOn ? Math.round(currentLevel * lamp.percentage()) : 0);
                                 } else {
-                                    TARDISDisplayItemUtils.set(currentLight.getOn(), block, -1);
+                                    TARDISDisplayItemUtils.set(lightsOn ? currentLight.getOn() : currentLight.getOff(), block, -1);
                                 }
                             }, 3L);
                         }

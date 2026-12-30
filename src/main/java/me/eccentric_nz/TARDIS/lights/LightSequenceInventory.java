@@ -110,7 +110,7 @@ public class LightSequenceInventory implements InventoryHolder {
         preset.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(
                 Component.text("Click to cycle through"),
                 Component.text("various light sequences."),
-                Component.text("1")
+                Component.text("2")
         )));
         stacks[36] = preset;
         // 40 save

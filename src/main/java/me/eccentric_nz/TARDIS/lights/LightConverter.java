@@ -60,10 +60,10 @@ public class LightConverter {
                 // get dimensions
                 JsonObject dimensions = obj.get("dimensions").getAsJsonObject();
                 int h = dimensions.get("height").getAsInt();
-                int width = dimensions.get("width").getAsInt();
+                int width = dimensions.get("width").getAsInt() - 1;
                 int d = dimensions.get("length").getAsInt() - 1;
                 sy = schm.getStartY();
-                endy = sy + h;
+                endy = sy + h - 1;
                 TARDISInteriorPositioning tintpos = new TARDISInteriorPositioning(plugin);
                 TIPSData pos = tintpos.getTIPSData(tardis.getTIPS());
                 int minx = pos.getCentreX();
@@ -79,7 +79,7 @@ public class LightConverter {
                                 if (light.getOn().isVariable()) {
                                     new VariableLight(variable, b.getLocation().add(0.5, 0.5, 0.5)).set(tardis.isLightsOn() ? light.getOn().getCustomModel() : light.getOff().getCustomModel(), tardis.isLightsOn() ? 15 : 0);
                                 } else {
-                                    TARDISDisplayItemUtils.set(light.getOn(), b, -1);
+                                    TARDISDisplayItemUtils.set(tardis.isLightsOn() ? light.getOn() : light.getOff(), b, -1);
                                 }
                                 // search around block for redstone and remove
                                 for (BlockFace face : plugin.getGeneralKeeper().getBlockFaces()) {

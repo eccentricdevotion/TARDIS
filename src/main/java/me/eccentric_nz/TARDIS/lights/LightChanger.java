@@ -18,9 +18,13 @@ package me.eccentric_nz.TARDIS.lights;
 
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.TARDIS.TARDISConstants;
+import me.eccentric_nz.TARDIS.builders.utility.LightLevel;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItem;
 import me.eccentric_nz.TARDIS.customblocks.TARDISDisplayItemUtils;
 import me.eccentric_nz.TARDIS.customblocks.VariableLight;
+import me.eccentric_nz.TARDIS.database.data.Lamp;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetLamps;
+import me.eccentric_nz.TARDIS.database.resultset.ResultSetLightLevel;
 import me.eccentric_nz.TARDIS.enumeration.TardisLight;
 import me.eccentric_nz.TARDIS.planets.TARDISWorldResolver;
 import me.eccentric_nz.TARDIS.utility.TARDISNumberParsers;
@@ -37,9 +41,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class LightChanger implements Runnable {
 
@@ -49,18 +51,30 @@ public class LightChanger implements Runnable {
     private final boolean lightsOn;
     private final Material material;
     private final UUID uuid;
+    private final Map<Block, Integer> levels = new HashMap<>();
+    private final int defaultLevel;
     int index = 0;
     int taskID;
     private BossBar bb;
 
-    public LightChanger(TARDIS plugin, TardisLight light, String chunk, boolean lightsOn, Material material, Player player) {
+    public LightChanger(TARDIS plugin, TardisLight light, int id, String chunk, boolean lightsOn, Material material, Player player) {
         this.plugin = plugin;
         this.light = light;
         this.lightsOn = lightsOn;
         this.material = material;
         uuid = player.getUniqueId();
-        // track player
-        plugin.getTrackerKeeper().getLightChangers().add(uuid);
+        // get the configured interior level and each lamp's percentage of it
+        ResultSetLightLevel rsll = new ResultSetLightLevel(plugin);
+        int interior = rsll.fromTypeAndID(50, id) ? LightLevel.interior_level[rsll.getLevel()] : 15;
+        HashMap<String, Object> whereLamps = new HashMap<>();
+        whereLamps.put("tardis_id", id);
+        ResultSetLamps rsl = new ResultSetLamps(plugin, whereLamps, true);
+        if (rsl.resultSet()) {
+            for (Lamp lamp : rsl.getData()) {
+                levels.put(lamp.block(), Math.round(interior * lamp.percentage()));
+            }
+        }
+        defaultLevel = interior;
         // get the TARDIS console chunk
         String[] tc = chunk.split(":");
         int cx = TARDISNumberParsers.parseInt(tc[2]);
@@ -77,12 +91,21 @@ public class LightChanger implements Runnable {
                     }
                 }
             }
+            if (chunks.isEmpty()) {
+                return;
+            }
+            // track player
+            plugin.getTrackerKeeper().getLightChangers().add(uuid);
             // start a progress bar
             bb = Bukkit.createBossBar("TARDIS Light Changer Progress", BarColor.WHITE, BarStyle.SOLID, TARDISConstants.EMPTY_ARRAY);
             bb.setProgress(0);
             bb.addPlayer(player);
             bb.setVisible(true);
         }
+    }
+
+    public boolean hasChunks() {
+        return !chunks.isEmpty();
     }
 
     @Override
@@ -102,7 +125,7 @@ public class LightChanger implements Runnable {
                         // set new light - delay as interaction may be removed by the above
                         plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
                             if (light.getOn().isVariable()) {
-                                new VariableLight(material, block.getLocation().add(0.5, 0.5, 0.5)).set(lightsOn ? light.getOn().getCustomModel() : light.getOff().getCustomModel(), lightsOn ? 15 : 0);
+                                new VariableLight(material, block.getLocation().add(0.5, 0.5, 0.5)).set(lightsOn ? light.getOn().getCustomModel() : light.getOff().getCustomModel(), lightsOn ? levels.getOrDefault(block, defaultLevel) : 0);
                             } else {
                                 TARDISDisplayItemUtils.set(lightsOn ? light.getOn() : light.getOff(), block, -1);
                             }

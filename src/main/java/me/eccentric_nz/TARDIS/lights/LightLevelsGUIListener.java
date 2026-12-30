@@ -183,7 +183,7 @@ public class LightLevelsGUIListener extends TARDISMenuListener {
         ResultSetLightLevel rs = new ResultSetLightLevel(plugin);
         if (rs.fromTypeAndID(which, id)) {
             if (which > 50) {
-                new ConsoleLampAction(plugin).illuminate(id, setLevel, rs.getControlId());
+                new ConsoleLampAction(plugin).illuminate(id, setLevel - 1, rs.getControlId());
             } else {
                 new LightLevelAction(plugin).illuminate(setLevel - 1, rs.getControlId(), rs.isPowered(), which, rs.isPoliceBox(), id, rs.isLightsOn());
             }

@@ -103,7 +103,10 @@ public enum TardisLight {
             case RED_LAMP_ON, GREEN_LAMP_ON, PURPLE_LAMP_ON, BLUE_LAMP_ON -> TardisLight.valueOf(s.substring(0, s.length() - 3));
             // remove LIGHT_
             case LIGHT_BULB, LIGHT_CLASSIC, LIGHT_CLASSIC_OFFSET, LIGHT_TENTH, LIGHT_ELEVENTH, LIGHT_TWELFTH,
-                 LIGHT_THIRTEENTH, LIGHT_LAMP, LIGHT_LANTERN, LIGHT_VARIABLE -> TardisLight.valueOf(s.substring(6));
+                 LIGHT_THIRTEENTH, LIGHT_LAMP, LIGHT_LANTERN, LIGHT_VARIABLE, LIGHT_VARIABLE_BLUE, LIGHT_VARIABLE_GREEN,
+                 LIGHT_VARIABLE_ORANGE, LIGHT_VARIABLE_PINK, LIGHT_VARIABLE_PURPLE, LIGHT_VARIABLE_YELLOW -> TardisLight.valueOf(s.substring(6));
+            // the red variable light uses the cloister item as its on state
+            case LIGHT_VARIABLE_CLOISTER -> VARIABLE_RED;
             // remove LIGHT_ and _ON
             case LIGHT_BULB_ON, LIGHT_CLASSIC_ON, LIGHT_CLASSIC_OFFSET_ON, LIGHT_TENTH_ON, LIGHT_ELEVENTH_ON,
                  LIGHT_TWELFTH_ON, LIGHT_THIRTEENTH_ON, LIGHT_LAMP_ON, LIGHT_LANTERN_ON, LIGHT_VARIABLE_ON,

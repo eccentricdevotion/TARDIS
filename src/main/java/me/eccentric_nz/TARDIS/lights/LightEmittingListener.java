@@ -23,7 +23,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.UUID;
 
@@ -44,7 +43,7 @@ public class LightEmittingListener extends TARDISMenuListener {
         Player player = (Player) event.getWhoClicked();
         UUID uuid = player.getUniqueId();
         int slot = event.getRawSlot();
-        if (slot < 0 || slot > 27) {
+        if (slot < 0 || slot > 26) {
             ClickType click = event.getClick();
             if (click.equals(ClickType.SHIFT_RIGHT) || click.equals(ClickType.SHIFT_LEFT) || click.equals(ClickType.DOUBLE_CLICK)) {
                 plugin.debug("TARDISLightEmittingListener");
@@ -64,9 +63,10 @@ public class LightEmittingListener extends TARDISMenuListener {
             }
             case 26 -> close(player); // close
             default -> {
-                // get block type and data
-                ItemStack choice = event.getView().getItem(slot);
-                setEmittingLightBlock(player, choice.getType().toString());
+                // ignore empty slots
+                if (slot < Sequences.LIGHT_EMITTING.size()) {
+                    setEmittingLightBlock(player, Sequences.LIGHT_EMITTING.get(slot).toString());
+                }
             }
         }
     }

@@ -24,7 +24,6 @@ import me.eccentric_nz.TARDIS.database.data.Tardis;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetLightPrefs;
 import me.eccentric_nz.TARDIS.database.resultset.ResultSetTardis;
 import me.eccentric_nz.TARDIS.desktop.WallsInventory;
-import me.eccentric_nz.TARDIS.enumeration.TardisLight;
 import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.TARDIS.listeners.TARDISMenuListener;
 import me.eccentric_nz.TARDIS.utility.ComponentUtils;
@@ -74,7 +73,7 @@ public class LightsGUIListener extends TARDISMenuListener {
                 if (rs.resultSet()) {
                     Tardis tardis = rs.getTardis();
                     switch (slot) {
-                        case 0, 18, 27, 29, 34, 41, 43 -> { }
+                        case 0, 27, 29, 34, 41, 43 -> { }
                         // variable block menu
                         case 28 -> player.openInventory(new WallsInventory(plugin, "Variable Light Blocks").getInventory());
                         // change the lights
@@ -84,9 +83,11 @@ public class LightsGUIListener extends TARDISMenuListener {
                                 ResultSetLightPrefs rslp = new ResultSetLightPrefs(plugin);
                                 if (rslp.fromID(tardis.getTardisId())) {
                                     // update lights in the ARS grid
-                                    LightChanger changer = new LightChanger(plugin, rslp.getLight(), tardis.getChunk(), tardis.isLightsOn(), getMaterialFromSlot(view, 29), player);
-                                    int task = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, changer, 2L, 100L);
-                                    changer.setTaskID(task);
+                                    LightChanger changer = new LightChanger(plugin, rslp.getLight(), tardis.getTardisId(), tardis.getChunk(), tardis.isLightsOn(), getMaterialFromSlot(view, 29), player);
+                                    if (changer.hasChunks()) {
+                                        int task = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, changer, 2L, 100L);
+                                        changer.setTaskID(task);
+                                    }
                                 }
                             } else {
                                 plugin.getMessenger().send(player, TardisModule.TARDIS, "LIGHT_CHANGE");
@@ -141,6 +142,10 @@ public class LightsGUIListener extends TARDISMenuListener {
                         case 53 -> close(player);
                         // select and save light type
                         default -> {
+                            // ignore empty slots
+                            if (is.getType().isAir() || !is.hasData(DataComponentTypes.CUSTOM_NAME)) {
+                                return;
+                            }
                             // save preference
                             String light = TARDISStringUtils.toUnderscoredUppercase(ComponentUtils.stripColour(is.getData(DataComponentTypes.CUSTOM_NAME)));
                             HashMap<String, Object> set = new HashMap<>();
@@ -155,7 +160,7 @@ public class LightsGUIListener extends TARDISMenuListener {
                             wherepp.put("uuid", player.getUniqueId().toString());
                             plugin.getQueryFactory().doUpdate("player_prefs", setpp, wherepp);
                             // update 'current' lore of light choices
-                            for (int l = 1; l <= TardisLight.values().length + 2; l++) {
+                            for (int l = 1; l < 27; l++) {
                                 ItemStack isl = view.getItem(l);
                                 if (isl != null) {
                                     if (!isl.getData(DataComponentTypes.CUSTOM_NAME).equals(is.getData(DataComponentTypes.CUSTOM_NAME))) {

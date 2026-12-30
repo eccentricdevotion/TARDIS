@@ -101,7 +101,9 @@ public class VariableLightBlocksListener extends WallListener {
             default -> {
                 // get block type and data
                 ItemStack choice = view.getItem(slot);
-                setVariableLightBlock(player, choice.getType().toString());
+                if (choice != null && !choice.getType().isAir()) {
+                    setVariableLightBlock(player, choice.getType().toString());
+                }
             }
         }
     }
