@@ -108,47 +108,48 @@ public class ModelledPresetInventory implements InventoryHolder {
             tennant.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Tennant Era Police Box"));
             tennant.setData(DataComponentTypes.ITEM_MODEL, ChameleonVariant.TENNANT_CLOSED.getKey());
             boxes[i] = tennant;
-            i++;
         }
+        i++;
         // weeping angel
         if (TARDISPermission.hasPermission(player, "tardis.preset.weeping_angel")) {
             ItemStack is = ItemStack.of(Material.GRAY_STAINED_GLASS_PANE, 1);
             is.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Weeping Angel"));
             is.setData(DataComponentTypes.ITEM_MODEL, ChameleonVariant.WEEPING_ANGEL_CLOSED.getKey());
             boxes[i] = is;
-            i++;
         }
+        i++;
         // pandorica
         if (TARDISPermission.hasPermission(player, "tardis.preset.pandorica")) {
             ItemStack pandorica = ItemStack.of(Material.ENDER_PEARL, 1);
             pandorica.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Pandorica"));
             pandorica.setData(DataComponentTypes.ITEM_MODEL, ChameleonVariant.PANDORICA_CLOSED.getKey());
             boxes[i] = pandorica;
-            i++;
         }
+        i++;
         // SIDRAT
         if (TARDISPermission.hasPermission(player, "tardis.preset.sidrat")) {
             ItemStack sidrat = ItemStack.of(Material.GREEN_STAINED_GLASS_PANE, 1);
             sidrat.setData(DataComponentTypes.CUSTOM_NAME, Component.text("SIDRAT"));
             sidrat.setData(DataComponentTypes.ITEM_MODEL, ChameleonVariant.SIDRAT_CLOSED.getKey());
             boxes[i] = sidrat;
-            i++;
         }
+        i++;
         // BATTLE
         if (TARDISPermission.hasPermission(player, "tardis.preset.battle")) {
             ItemStack battle = ItemStack.of(Material.RED_STAINED_GLASS_PANE, 1);
             battle.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Battle TARDIS"));
             battle.setData(DataComponentTypes.ITEM_MODEL, ChameleonVariant.BATTLE_CLOSED.getKey());
             boxes[i] = battle;
-            i++;
         }
+        i++;
+        // TINTED 21
         if (TARDISPermission.hasPermission(player, "tardis.preset.police_box_tinted")) {
             ItemStack any = ItemStack.of(Material.LEATHER_HORSE_ARMOR, 1);
             any.setData(DataComponentTypes.CUSTOM_NAME, Component.text("Pick a colour Police Box"));
             any.setData(DataComponentTypes.ITEM_MODEL, ColouredVariant.TINTED_CLOSED.getKey());
             boxes[i] = any;
-            i++;
         }
+        i++;
         for (String custom : plugin.getCustomModelConfig().getConfigurationSection("models").getKeys(false)) {
             if (i < 50) {
                 try {
