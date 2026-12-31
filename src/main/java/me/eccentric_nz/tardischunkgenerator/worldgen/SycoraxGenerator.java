@@ -72,10 +72,10 @@ public class SycoraxGenerator extends ChunkGenerator {
     @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
-        populators.add(new TARDISTreeBlockPopulator(TARDISTree.SYCORAX, 4));
         populators.add(new SycoraxStructurePopulator(plugin));
-        populators.add(new SurfaceInfiniburnFirePopulator());
+        populators.add(new NetherFirePopulator());
         populators.add(new SoulFirePopulator());
+        populators.add(new TARDISTreeBlockPopulator(TARDISTree.SYCORAX, 3, 2));
         populators.add(new CustomBiomeSetter("sycorax_fire_lands"));
         return populators;
     }

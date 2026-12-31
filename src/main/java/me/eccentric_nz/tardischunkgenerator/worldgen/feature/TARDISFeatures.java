@@ -86,8 +86,7 @@ public class TARDISFeatures {
         GRASS = new TARDISGrassData(new SimpleStateProvider(Blocks.GRASS_BLOCK.defaultBlockState()), BlockPredicate.matchesBlocks(Blocks.TERRACOTTA, Blocks.RED_SAND), UniformInt.of(2, 8), 2);
         VASTIAL = new TARDISGrassData(new SimpleStateProvider(Blocks.CONCRETE_POWDER.white().defaultBlockState()), BlockPredicate.matchesBlocks(Blocks.STONE, Blocks.GRASS_BLOCK), UniformInt.of(2, 8), 2);
         SKARO_TREE = new TARDISTreeData(Material.SAND, skaro_wood, skaro_leaves, skaro_decor, true);
-        // TODO configure trees
-        SYCORAX_TREE = new TARDISTreeData(Material.NETHERRACK, Material.POLISHED_BASALT, Material.CYAN_CONCRETE, Material.VERDANT_FROGLIGHT, true);
+        SYCORAX_TREE = new TARDISTreeData(Material.GRASS_BLOCK, Material.POLISHED_BASALT, Material.CYAN_CONCRETE, Material.VERDANT_FROGLIGHT, true);
         GALLIFREY_TREE_RED_SAND = new TARDISTreeData(Material.RED_SAND, gallifrey_sand_wood, gallifrey_sand_leaves, gallifrey_sand_decor, true);
         GALLIFREY_TREE_TERRACOTTA = new TARDISTreeData(Material.TERRACOTTA, gallifrey_terracotta_wood, gallifrey_terracotta_leaves, gallifrey_terracotta_decor, true);
         RANDOM_TREE = new TARDISTreeData(Material.GRASS_BLOCK, getRandomMaterial(), getRandomMaterial(), getRandomMaterial(), true);

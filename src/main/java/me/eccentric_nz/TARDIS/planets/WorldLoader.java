@@ -83,7 +83,8 @@ public class WorldLoader {
 
     private boolean hasDimensionType(String world) {
         switch (world) {
-            case "caves", "consoles", "gallifrey", "karn", "siluria", "skaro", "telos", "tardis_timevortex", "tardis_zero_room", "whoniverse" -> {
+            case "caves", "consoles", "gallifrey", "karn", "siluria", "skaro", "telos", "tardis_timevortex",
+            "tardis_zero_room", "whoniverse", "sycorax", "trenzalore", "library" -> {
                 return true;
             }
             default -> {
