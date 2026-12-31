@@ -517,6 +517,15 @@ public class TARDIS extends JavaPlugin {
             if (id.equalsIgnoreCase("rooms")) {
                 return new RoomGenerator(this);
             }
+            if (id.equalsIgnoreCase("library")) {
+                return new LibraryGenerator(0, 320);
+            }
+            if (id.equalsIgnoreCase("sycorax")) {
+                return new SycoraxGenerator(this);
+            }
+            if (id.equalsIgnoreCase("trenzalore")) {
+                return new TrenzaloreGenerator(this);
+            }
             return new VoidGenerator();
         }
         return new VoidGenerator();

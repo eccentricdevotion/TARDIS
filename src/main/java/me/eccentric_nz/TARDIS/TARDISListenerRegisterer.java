@@ -465,6 +465,10 @@ class TARDISListenerRegisterer {
             }
         }
         if (plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
+            plugin.debug("Library enabled, registering region event listeners");
+            plugin.getPM().registerEvents(new TARDISLibrarySpawnListener(), plugin);
+        }
+        if (plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {
             plugin.debug("Whoniverse enabled, registering region border listener");
             World whoniverse = plugin.getServer().getWorld(NamespacedKey.minecraft("whoniverse"));
             // turn on region borders

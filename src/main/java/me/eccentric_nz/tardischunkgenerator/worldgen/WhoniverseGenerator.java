@@ -57,6 +57,36 @@ public class WhoniverseGenerator extends ChunkGenerator {
         return true;
     }
 
+    // the library region builds its own terrain, so vanilla generation is switched off there
+    private boolean isLibrary(int chunkX, int chunkZ) {
+        return getGeneratorOrVoid(chunkX, chunkZ) instanceof LibraryGenerator;
+    }
+
+    @Override
+    public boolean shouldGenerateNoise(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ) {
+        return !isLibrary(chunkX, chunkZ);
+    }
+
+    @Override
+    public boolean shouldGenerateSurface(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ) {
+        return !isLibrary(chunkX, chunkZ);
+    }
+
+    @Override
+    public boolean shouldGenerateCaves(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ) {
+        return !isLibrary(chunkX, chunkZ);
+    }
+
+    @Override
+    public boolean shouldGenerateDecorations(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ) {
+        return !isLibrary(chunkX, chunkZ);
+    }
+
+    @Override
+    public boolean shouldGenerateStructures(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ) {
+        return !isLibrary(chunkX, chunkZ);
+    }
+
     @Override
     public void generateNoise(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData data) {
         ChunkGenerator gen = getGeneratorOrVoid(chunkX, chunkZ);
@@ -71,7 +101,7 @@ public class WhoniverseGenerator extends ChunkGenerator {
         if (gen == voidGenerator || gen instanceof CaveGenerator) {
             return;
         }
-        if (gen.shouldGenerateSurface()) {
+        if (gen instanceof LibraryGenerator || gen.shouldGenerateSurface()) {
             gen.generateSurface(info, random, chunkX, chunkZ, data);
         }
     }
