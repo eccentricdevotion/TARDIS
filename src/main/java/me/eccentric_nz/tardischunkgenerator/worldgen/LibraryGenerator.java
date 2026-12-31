@@ -56,16 +56,10 @@ public class LibraryGenerator extends ChunkGenerator {
                 data.setRegion(cx, min + 1, cz, cx + 1, 0, cz + 1, Material.DEEPSLATE);
                 data.setRegion(cx, 0, cz, cx + 1, ground - 3, cz + 1, Material.STONE);
                 data.setRegion(cx, ground - 3, cz, cx + 1, ground, cz + 1, Material.DIRT);
-                for (int y = min + 5; y < ground - 8; y++) {
-                    if (plan.cave(x, y, z)) {
-                        data.setBlock(cx, y, cz, y < -54 ? Material.LAVA : Material.CAVE_AIR);
-                    }
-                }
                 data.setBlock(cx, ground, cz, switch (type) {
                     case LibraryPlan.PATH -> Material.SMOOTH_STONE;
                     case LibraryPlan.ROAD -> Material.TUFF_BRICKS;
-                    case LibraryPlan.SQUARE ->
-                            (x / 4 + z / 4) % 2 == 0 ? Material.POLISHED_ANDESITE : Material.POLISHED_DIORITE;
+                    case LibraryPlan.SQUARE -> (x / 4 + z / 4) % 2 == 0 ? Material.POLISHED_ANDESITE : Material.POLISHED_DIORITE;
                     case LibraryPlan.WALL -> Material.STONE;
                     default -> Material.GRASS_BLOCK;
                 });
@@ -81,7 +75,72 @@ public class LibraryGenerator extends ChunkGenerator {
                 }
             }
         }
+        patches(data, info.getSeed(), chunkX, chunkZ);
+        caves(plan, data, chunkX, chunkZ);
         ores(data, random);
+    }
+
+    private record Patch(Material material, int count, int minY, int maxY) {
+    }
+
+    // maxY stays below the lowest ground level, so patches never reach the city
+    private static final List<Patch> PATCHES = List.of(
+            new Patch(Material.GRANITE, 2, 0, 58),
+            new Patch(Material.DIORITE, 2, 0, 58),
+            new Patch(Material.ANDESITE, 2, 0, 58),
+            new Patch(Material.DIRT, 5, 0, 58),
+            new Patch(Material.GRAVEL, 8, -56, 58));
+
+    /**
+     * also paints the overlap from neighbouring chunks' patches, so none are cut off at borders
+     */
+    private void patches(ChunkData data, long seed, int chunkX, int chunkZ) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Random random = new Random(seed ^ ((chunkX + dx) * 341873128712L + (chunkZ + dz) * 132897987541L));
+                for (Patch patch : PATCHES) {
+                    for (int i = 0; i < patch.count(); i++) {
+                        int x = dx * 16 + random.nextInt(16), z = dz * 16 + random.nextInt(16);
+                        int y = patch.minY() + random.nextInt(patch.maxY() - patch.minY());
+                        double rx = 2 + random.nextDouble() * 2, ry = 1.5 + random.nextDouble(), rz = 2 + random.nextDouble() * 2;
+                        blob(data, patch.material(), x, y, z, rx, ry, rz);
+                    }
+                }
+            }
+        }
+    }
+
+    private void blob(ChunkData data, Material material, int x, int y, int z, double rx, double ry, double rz) {
+        for (int bx = Math.max(0, (int) (x - rx)); bx <= Math.min(15, (int) (x + rx)); bx++) {
+            for (int bz = Math.max(0, (int) (z - rz)); bz <= Math.min(15, (int) (z + rz)); bz++) {
+                for (int by = (int) Math.floor(y - ry); by <= y + ry; by++) {
+                    double a = (bx - x) / rx, b = (by - y) / ry, c = (bz - z) / rz;
+                    if (a * a + b * b + c * c > 1) {
+                        continue;
+                    }
+                    Material current = data.getType(bx, by, bz);
+                    if (current == Material.STONE || current == Material.DEEPSLATE) {
+                        data.setBlock(bx, by, bz, material);
+                    }
+                }
+            }
+        }
+    }
+
+    private void caves(LibraryPlan plan, ChunkData data, int chunkX, int chunkZ) {
+        int min = data.getMinHeight();
+        for (int cx = 0; cx < 16; cx++) {
+            for (int cz = 0; cz < 16; cz++) {
+                int x = (chunkX << 4) + cx - originX;
+                int z = (chunkZ << 4) + cz - originZ;
+                int ground = plan.height(x, z);
+                for (int y = min + 5; y < ground - 8; y++) {
+                    if (plan.cave(x, y, z)) {
+                        data.setBlock(cx, y, cz, y < -54 ? Material.LAVA : Material.CAVE_AIR);
+                    }
+                }
+            }
+        }
     }
 
     private static BlockData lectern(String facing) {
@@ -111,8 +170,13 @@ public class LibraryGenerator extends ChunkGenerator {
                 for (int i = 0; i < ore.size(); i++) {
                     if (x >= 0 && x < 16 && z >= 0 && z < 16) {
                         Material current = data.getType(x, y, z);
-                        if (current == Material.STONE) data.setBlock(x, y, z, ore.stone());
-                        if (current == Material.DEEPSLATE) data.setBlock(x, y, z, ore.deepslate());
+                        if (current == Material.STONE || current == Material.GRANITE || current == Material.DIORITE
+                                || current == Material.ANDESITE) {
+                            data.setBlock(x, y, z, ore.stone());
+                        }
+                        if (current == Material.DEEPSLATE) {
+                            data.setBlock(x, y, z, ore.deepslate());
+                        }
                     }
                     switch (random.nextInt(3)) {
                         case 0 -> x += random.nextBoolean() ? 1 : -1;
@@ -128,12 +192,24 @@ public class LibraryGenerator extends ChunkGenerator {
      * bookshelf faces framed by stone pillars, 7 high
      */
     private void wall(LibraryPlan plan, ChunkData data, int cx, int cz, int x, int z, int ground) {
-        boolean face = plan.type(x + 1, z) != LibraryPlan.WALL || plan.type(x - 1, z) != LibraryPlan.WALL
-                || plan.type(x, z + 1) != LibraryPlan.WALL || plan.type(x, z - 1) != LibraryPlan.WALL;
+        int openSides = 0;
+        if (plan.type(x + 1, z) != LibraryPlan.WALL) {
+            openSides++;
+        }
+        if (plan.type(x - 1, z) != LibraryPlan.WALL) {
+            openSides++;
+        }
+        if (plan.type(x, z + 1) != LibraryPlan.WALL) {
+            openSides++;
+        }
+        if (plan.type(x, z - 1) != LibraryPlan.WALL) {
+            openSides++;
+        }
+        boolean face = openSides > 0;
         boolean pillar = Math.floorMod(x + z, 5) == 0;
         for (int y = ground + 1; y <= ground + 7; y++) {
             boolean shelf = face && !pillar && y > ground + 1 && y < ground + 6;
-            if (shelf && hash(x, y, z) < 0.12) {
+            if (shelf && openSides == 1 && hash(x, y, z) < 0.12) { // corners have two open sides
                 data.setBlock(cx, y, cz, chiseled(plan, x, y, z));
             } else {
                 data.setBlock(cx, y, cz, shelf ? Material.BOOKSHELF : stone(plan, x, y, z));
