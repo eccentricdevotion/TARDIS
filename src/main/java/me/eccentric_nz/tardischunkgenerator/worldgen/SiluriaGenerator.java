@@ -40,7 +40,7 @@ public class SiluriaGenerator extends ChunkGenerator {
     }
 
     /**
-     * Generates an empty world!
+     * Generates a Silurian world!
      */
     @Override
     public boolean shouldGenerateNoise() {

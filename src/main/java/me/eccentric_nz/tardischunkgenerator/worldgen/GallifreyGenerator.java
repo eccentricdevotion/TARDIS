@@ -41,7 +41,7 @@ public class GallifreyGenerator extends ChunkGenerator {
     }
 
     /**
-     * Generates an empty world!
+     * Generates a Gallifreyan world!
      */
     @Override
     public boolean shouldGenerateNoise() {

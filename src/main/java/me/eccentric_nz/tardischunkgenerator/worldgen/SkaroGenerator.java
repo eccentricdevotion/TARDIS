@@ -43,7 +43,7 @@ public class SkaroGenerator extends ChunkGenerator {
     }
 
     /**
-     * Generates an empty world!
+     * Generates a Skaro world!
      */
     @Override
     public boolean shouldGenerateNoise() {

@@ -41,7 +41,7 @@ public class TelosGenerator extends ChunkGenerator {
     }
 
     /**
-     * Generates an empty world!
+     * Generates a Telos world!
      */
     @Override
     public boolean shouldGenerateNoise() {

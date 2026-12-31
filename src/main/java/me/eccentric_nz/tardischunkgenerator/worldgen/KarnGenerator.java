@@ -40,7 +40,7 @@ public class KarnGenerator extends ChunkGenerator {
     }
 
     /**
-     * Generates an empty world!
+     * Generates a Karn world!
      */
     @Override
     public boolean shouldGenerateNoise() {
@@ -86,7 +86,7 @@ public class KarnGenerator extends ChunkGenerator {
     @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
-        populators.add(new BlockSwapPopulator());
+        populators.add(new KarnBlockSwapPopulator());
         populators.add(new RidgePopulator());
         populators.add(new KarnSpaceWreckPopulator(plugin));
         populators.add(new KarnSisterhoodMazePopulator(plugin));

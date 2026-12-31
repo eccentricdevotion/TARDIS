@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.Random;
 
-public class BlockSwapPopulator extends BlockPopulator {
+public class KarnBlockSwapPopulator extends BlockPopulator {
 
     // map of sand* blocks -> red sand* blocks
     private static final Map<Material, Material> REPLACEMENTS = Map.of(
