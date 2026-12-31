@@ -20,6 +20,7 @@ public enum TARDISTree {
     GALLIFREY_SAND,
     GALLIFREY_TERRACOTTA,
     SKARO,
+    SYCORAX,
     RANDOM,
     ACACIA,
     CAVE,

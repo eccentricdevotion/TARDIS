@@ -36,6 +36,7 @@ public class CustomTree {
             case GALLIFREY_SAND -> data = TARDISFeatures.GALLIFREY_TREE_RED_SAND;
             case GALLIFREY_TERRACOTTA -> data = TARDISFeatures.GALLIFREY_TREE_TERRACOTTA;
             case SKARO -> data = TARDISFeatures.SKARO_TREE;
+            case SYCORAX -> data = TARDISFeatures.SYCORAX_TREE;
             default -> data = TARDISFeatures.RANDOM_TREE; // RANDOM
         }
         ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
@@ -50,6 +51,7 @@ public class CustomTree {
             case GALLIFREY_SAND -> data = TARDISFeatures.GALLIFREY_TREE_RED_SAND;
             case GALLIFREY_TERRACOTTA -> data = TARDISFeatures.GALLIFREY_TREE_TERRACOTTA;
             case SKARO -> data = TARDISFeatures.SKARO_TREE;
+            case SYCORAX -> data = TARDISFeatures.SYCORAX_TREE;
             default -> data = TARDISFeatures.RANDOM_TREE; // RANDOM
         }
         ChunkGenerator chunkGenerator = level.getMinecraftWorld().getChunkSource().getGenerator();
