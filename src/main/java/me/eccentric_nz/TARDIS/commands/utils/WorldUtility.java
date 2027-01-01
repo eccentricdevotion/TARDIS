@@ -98,6 +98,12 @@ public class WorldUtility {
                         plugin.getPM().registerEvents(new TARDISSkaroSpawnListener(plugin), plugin);
                     }
                 }
+                case "sycorax" -> {
+                    plugin.debug("Sycorax enabled, registering planet event listeners");
+                    if (plugin.getConfig().getBoolean("modules.weeping_angels")) {
+                        plugin.getPM().registerEvents(new TARDISSycoraxSpawnListener(plugin), plugin);
+                    }
+                }
                 default -> {
                     // telos
                     plugin.debug("Telos enabled, registering planet event listeners");

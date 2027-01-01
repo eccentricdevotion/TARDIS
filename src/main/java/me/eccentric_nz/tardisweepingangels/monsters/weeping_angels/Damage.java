@@ -91,16 +91,18 @@ public class Damage implements Listener {
                 if (e.getPersistentDataContainer().has(TARDISWeepingAngels.ANGEL, PersistentDataType.INTEGER)) {
                     Entity t = event.getEntity();
                     Player p = (Player) t;
-                    Location l;
-                    if (plugin.getMonstersConfig().getBoolean("angels.teleport_to_location")) {
-                        l = getSpecificLocation();
-                    } else {
-                        l = getRandomLocation(t.getWorld());
-                    }
-                    if (l != null) {
-                        plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> p.teleport(l), 1L);
-                    } else {
-                        plugin.getMessenger().message(p, TardisModule.MONSTERS, "NO_CONFIGURED_WORLDS");
+                    if (!e.getPersistentDataContainer().has(plugin.getBattleTag())) {
+                        Location l;
+                        if (plugin.getMonstersConfig().getBoolean("angels.teleport_to_location")) {
+                            l = getSpecificLocation();
+                        } else {
+                            l = getRandomLocation(t.getWorld());
+                        }
+                        if (l != null) {
+                            plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> p.teleport(l), 1L);
+                        } else {
+                            plugin.getMessenger().message(p, TardisModule.MONSTERS, "NO_CONFIGURED_WORLDS");
+                        }
                     }
                     p.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 300, 5, true, false));
                     if (TARDISWeepingAngels.angelsCanSteal()) {

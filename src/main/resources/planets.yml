@@ -138,6 +138,62 @@ planets:
     alias: Telos
     icon: PACKED_ICE
     helmic_regulator_order: -1
+  trenzalore:
+    enabled: false
+    resource_pack: default
+    gamemode: SURVIVAL
+    time_travel: true
+    world_type: NORMAL
+    environment: NORMAL
+    generator: TARDIS:trenzalore
+    spawn_other_mobs: true
+    gamerules:
+      spawn_wandering_traders: false
+      spawn_patrols: false
+    allow_portals: false
+    alias: Trenzalore
+    icon: SNOW_BLOCK
+    helmic_regulator_order: -1
+    battles:
+      enabled: false
+      monsters: [DALEK, CYBERMAN, WEEPING_ANGEL, SONTARAN]
+      # shuffle the wave order for each battle
+      random_order: true
+      # the monster list repeats if there are more waves
+      waves: 4
+      aliens_per_wave:
+        min: 10
+        max: 12
+      # seconds of warning before wave 1
+      initial_delay: 30
+      delay_between_waves: 45
+      # survivors are removed and the battle moves on
+      wave_timeout: 300
+      # per player, after a battle ends
+      cooldown: 900
+      spawn_distance:
+        min: 16
+        max: 32
+      # at least spawn_distance.max + 16
+      battle_radius: 64
+      boss_bar: true
+  sycorax:
+    enabled: true
+    resource_pack: default
+    gamemode: CREATIVE
+    time_travel: true
+    world_type: NORMAL
+    environment: NORMAL
+    generator: TARDIS:sycorax
+    spawn_other_mobs: true
+    gamerules:
+      spawn_wandering_traders: false
+      spawn_patrols: false
+    allow_portals: false
+    alias: TheLibrary
+    icon: CINNABAR
+    helmic_regulator_order: -1
+    difficulty: EASY
   rooms:
     enabled: false
     resource_pack: default

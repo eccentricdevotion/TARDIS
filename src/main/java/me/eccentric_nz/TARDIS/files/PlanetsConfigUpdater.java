@@ -204,6 +204,7 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.telos.alias", "Telos");
             planets_config.set("planets.telos.icon", "PACKED_ICE");
             planets_config.set("planets.telos.helmic_regulator_order", -1);
+            save++;
         }
         if (!planets_config.contains("planets.karn")) {
             // Karn
@@ -221,6 +222,83 @@ public class PlanetsConfigUpdater {
             planets_config.set("planets.karn.alias", "Karn");
             planets_config.set("planets.karn.icon", "TERRACOTTA");
             planets_config.set("planets.karn.helmic_regulator_order", -1);
+            save++;
+        }
+        /*
+        if (!planets_config.contains("planets.library")) {
+            // library
+            planets_config.set("planets.library.enabled", false);
+            planets_config.set("planets.library.resource_pack", "default");
+            planets_config.set("planets.library.gamemode", "SURVIVAL");
+            planets_config.set("planets.library.time_travel", true);
+            planets_config.set("planets.library.world_type", "NORMAL");
+            planets_config.set("planets.library.environment", "NORMAL");
+            planets_config.set("planets.library.generator", "TARDIS:library");
+            planets_config.set("planets.library.spawn_other_mobs", true);
+            planets_config.set("planets.library.gamerules.spawn_wandering_traders", false);
+            planets_config.set("planets.library.gamerules.spawn_patrols", false);
+            planets_config.set("planets.library.allow_portals", false);
+            planets_config.set("planets.library.alias", "library");
+            planets_config.set("planets.library.icon", "CHISELED_BOOKSHELF");
+            planets_config.set("planets.library.helmic_regulator_order", -1);
+            save++;
+        }
+         */
+        if (!planets_config.contains("planets.sycorax")) {
+            // sycorax
+            planets_config.set("planets.sycorax.enabled", false);
+            planets_config.set("planets.sycorax.resource_pack", "default");
+            planets_config.set("planets.sycorax.gamemode", "SURVIVAL");
+            planets_config.set("planets.sycorax.time_travel", true);
+            planets_config.set("planets.sycorax.world_type", "NORMAL");
+            planets_config.set("planets.sycorax.environment", "NORMAL");
+            planets_config.set("planets.sycorax.generator", "TARDIS:sycorax");
+            planets_config.set("planets.sycorax.spawn_other_mobs", true);
+            planets_config.set("planets.sycorax.gamerules.spawn_wandering_traders", false);
+            planets_config.set("planets.sycorax.gamerules.spawn_patrols", false);
+            planets_config.set("planets.sycorax.allow_portals", false);
+            planets_config.set("planets.sycorax.alias", "sycorax");
+            planets_config.set("planets.sycorax.icon", "CINNABAR");
+            planets_config.set("planets.sycorax.helmic_regulator_order", -1);
+            save++;
+        }
+        if (!planets_config.contains("planets.trenzalore")) {
+            // trenzalore
+            planets_config.set("planets.trenzalore.enabled", false);
+            planets_config.set("planets.trenzalore.resource_pack", "default");
+            planets_config.set("planets.trenzalore.gamemode", "SURVIVAL");
+            planets_config.set("planets.trenzalore.time_travel", true);
+            planets_config.set("planets.trenzalore.world_type", "NORMAL");
+            planets_config.set("planets.trenzalore.environment", "NORMAL");
+            planets_config.set("planets.trenzalore.generator", "TARDIS:trenzalore");
+            planets_config.set("planets.trenzalore.spawn_other_mobs", true);
+            planets_config.set("planets.trenzalore.gamerules.spawn_wandering_traders", false);
+            planets_config.set("planets.trenzalore.gamerules.spawn_patrols", false);
+            planets_config.set("planets.trenzalore.allow_portals", false);
+            planets_config.set("planets.trenzalore.alias", "trenzalore");
+            planets_config.set("planets.trenzalore.icon", "SNOW_BLOCK");
+            planets_config.set("planets.trenzalore.helmic_regulator_order", -1);
+            planets_config.set("planets.trenzalore.battles.enabled", false);
+            planets_config.set("planets.trenzalore.battles.monsters", List.of("DALEK", "CYBERMAN", "WEEPING_ANGEL", "SONTARAN"));
+            planets_config.set("planets.trenzalore.battles.random_order", true);
+            planets_config.setComments("planets.trenzalore.battles.random_order", List.of("shuffle the wave order for each battle"));
+            planets_config.set("planets.trenzalore.battles.waves", 4);
+            planets_config.setComments("planets.trenzalore.battles.waves", List.of("the monster list repeats if there are more waves"));
+            planets_config.set("planets.trenzalore.battles.aliens_per_wave.min", 10);
+            planets_config.set("planets.trenzalore.battles.aliens_per_wave.max", 12);
+            planets_config.set("planets.trenzalore.battles.initial_delay", 30);
+            planets_config.setComments("planets.trenzalore.battles.initial_delay", List.of("seconds of warning before wave 1"));
+            planets_config.set("planets.trenzalore.battles.delay_between_waves", 45);
+            planets_config.set("planets.trenzalore.battles.wave_timeout", 300);
+            planets_config.setComments("planets.trenzalore.battles.wave_timeout", List.of("survivors are removed and the battle moves on"));
+            planets_config.set("planets.trenzalore.battles.cooldown", 900);
+            planets_config.setComments("planets.trenzalore.battles.cooldown", List.of("per player, after a battle ends"));
+            planets_config.set("planets.trenzalore.battles.spawn_distance.min", 16);
+            planets_config.set("planets.trenzalore.battles.spawn_distance.max", 32);
+            planets_config.set("planets.trenzalore.battles.battle_radius", 64);
+            planets_config.setComments("planets.trenzalore.battles.battle_radius", List.of("at least spawn_distance.max + 16"));
+            planets_config.set("planets.trenzalore.battles.boss_bar", true);
+            save++;
         }
         if (!planets_config.contains("planets.rooms")) {
             planets_config.set("planets.rooms.enabled", false);

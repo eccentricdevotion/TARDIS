@@ -63,6 +63,7 @@ import me.eccentric_nz.tardisshop.ShopSettings;
 import me.eccentric_nz.tardissonicblaster.BlasterSettings;
 import me.eccentric_nz.tardissonicblaster.TARDISSonicBlaster;
 import me.eccentric_nz.tardisvortexmanipulator.TVMSettings;
+import me.eccentric_nz.tardisweepingangels.battles.TrenzaloreBattleManager;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -170,6 +171,7 @@ public class TARDIS extends JavaPlugin {
     private boolean tardisSpawn = false;
     private boolean worldGuardOnServer;
     private boolean voiceChatEnabled;
+    private TrenzaloreBattleManager battleManager;
     private InventoryManager invManager;
     private PluginManager pm;
     private TARDISGeneralInstanceKeeper generalKeeper;
@@ -196,6 +198,7 @@ public class TARDIS extends JavaPlugin {
     private NamespacedKey microscopeKey;
     private NamespacedKey snapshotKey;
     private NamespacedKey dalekaniumKey;
+    private NamespacedKey battleTag;
     private PersistentDataType<byte[], UUID> persistentDataTypeUUID;
     private QueryFactory queryFactory;
     private TARDISBlockLogger blockLogger;
@@ -245,6 +248,9 @@ public class TARDIS extends JavaPlugin {
             }
             if (voiceChatEnabled) {
                 new Voice().disable();
+            }
+            if (battleManager != null) {
+                battleManager.stop();
             }
             // only try to persist data if the plugin was enabled properly
             boolean hasDatabase = TARDISDatabaseConnection.getINSTANCE().connection != null;
@@ -296,6 +302,7 @@ public class TARDIS extends JavaPlugin {
         microscopeKey = new NamespacedKey(this, "microscope");
         snapshotKey = new NamespacedKey(this, "snapshot");
         dalekaniumKey = new NamespacedKey(this, "dalekanium");
+        battleTag = new NamespacedKey(this, "trenzalore_battle");
         persistentDataTypeUUID = new TARDISUUIDDataType();
         console = getServer().getConsoleSender();
         ModuleDescriptor.Version serverVersion = getServerVersion(getServer().getVersion());
@@ -471,6 +478,14 @@ public class TARDIS extends JavaPlugin {
                 debug("Registering expansion with PlaceholderAPI.");
                 new TARDISPlaceholderExpansion(this).register();
             }
+            // Trenzalore battles
+            if ((getPlanetsConfig().getBoolean("planets.trenzalore.enabled") || getPlanetsConfig().getBoolean("planets.whoniverse.enabled"))
+                    && getPlanetsConfig().getBoolean("planets.trenzalore.battles.enabled")
+                    && getConfig().getBoolean("modules.weeping_angels")) {
+                battleManager = new TrenzaloreBattleManager(this);
+                battleManager.start();
+                debug("Initiating battle manager for Trenzalore.");
+            }
             getServer().getScheduler().scheduleSyncDelayedTask(this, () -> {
                 // start bStats metrics delayed so citizens has a chance to load for the dependent plugins chart
                 new TARDISStats(this).startMetrics();
@@ -569,6 +584,7 @@ public class TARDIS extends JavaPlugin {
 
     /**
      * Gets the portals manager for opening and closing BOTI views
+     *
      * @return the portal manager
      */
     public PortalManager getPortalManager() {
@@ -1293,6 +1309,15 @@ public class TARDIS extends JavaPlugin {
      */
     public NamespacedKey getDalekaniumKey() {
         return dalekaniumKey;
+    }
+
+    /**
+     * Gets the Trenzalore battle tag NamespacedKey
+     *
+     * @return the Trenzalore battle tag NamespacedKey
+     */
+    public NamespacedKey getBattleTag() {
+        return battleTag;
     }
 
     /**

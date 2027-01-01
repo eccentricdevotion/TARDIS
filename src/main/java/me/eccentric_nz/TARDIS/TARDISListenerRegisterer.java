@@ -445,6 +445,12 @@ class TARDISListenerRegisterer {
             plugin.debug("Siluria enabled, registering planet event listeners");
             plugin.getPM().registerEvents(new TARDISSiluriaSpawnListener(plugin), plugin);
         }
+        if ((plugin.getPlanetsConfig().getBoolean("planets.sycorax.enabled")
+                || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled"))
+                && plugin.getConfig().getBoolean("modules.weeping_angels")) {
+            plugin.debug("Sycorax enabled, registering planet event listeners");
+            plugin.getPM().registerEvents(new TARDISSycoraxSpawnListener(plugin), plugin);
+        }
         boolean gallifrey = false;
         if (plugin.getPlanetsConfig().getBoolean("planets.gallifrey.enabled")
                 || plugin.getPlanetsConfig().getBoolean("planets.whoniverse.enabled")) {

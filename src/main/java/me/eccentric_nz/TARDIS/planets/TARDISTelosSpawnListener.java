@@ -44,7 +44,9 @@ public class TARDISTelosSpawnListener implements Listener {
         }
         CreatureSpawnEvent.SpawnReason spawnReason = event.getSpawnReason();
         // if configured prevent spawns (unless from spawners and plugins)
-        if (!plugin.getPlanetsConfig().getBoolean("planets.telos.spawn_other_mobs") && spawnReason != CreatureSpawnEvent.SpawnReason.SPAWNER && spawnReason != CreatureSpawnEvent.SpawnReason.CUSTOM) {
+        if (!plugin.getPlanetsConfig().getBoolean("planets.telos.spawn_other_mobs")
+                && spawnReason != CreatureSpawnEvent.SpawnReason.SPAWNER
+                && spawnReason != CreatureSpawnEvent.SpawnReason.CUSTOM) {
             event.setCancelled(true);
             return;
         }
