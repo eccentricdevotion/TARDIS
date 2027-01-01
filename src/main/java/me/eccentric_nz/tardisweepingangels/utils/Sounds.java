@@ -19,6 +19,7 @@ package me.eccentric_nz.tardisweepingangels.utils;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
 import me.eccentric_nz.tardisweepingangels.equip.MonsterEquipment;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Guardian;
@@ -170,7 +171,7 @@ public class Sounds implements Listener {
                 String sound = which;
                 // schedule delayed task
                 plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                    player.playSound(entity.getLocation(), sound, 1.0f, 1.0f);
+                    player.playSound(entity.getLocation(), sound, SoundCategory.HOSTILE, 1.0f, 1.0f);
                     tracker.remove(uuid);
                 }, delay);
             }

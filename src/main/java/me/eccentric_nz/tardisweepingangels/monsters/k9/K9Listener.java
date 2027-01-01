@@ -27,6 +27,7 @@ import me.eccentric_nz.tardisweepingangels.nms.MonsterSpawner;
 import me.eccentric_nz.tardisweepingangels.utils.Monster;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Husk;
 import org.bukkit.entity.LivingEntity;
@@ -66,7 +67,7 @@ public class K9Listener implements Listener {
             LivingEntity k9 = (LivingEntity) new MonsterSpawner().createFollower(location, new Follower(UUID.randomUUID(), player.getUniqueId(), Monster.K9)).getBukkitEntity();
             K9Equipment.set(player, k9, false);
             ent.remove();
-            player.playSound(k9.getLocation(), "k9", 1.0f, 1.0f);
+            player.playSound(k9.getLocation(), "k9", SoundCategory.NEUTRAL, 1.0f, 1.0f);
             plugin.getServer().getPluginManager().callEvent(new TARDISWeepingAngelSpawnEvent(k9, EntityType.HUSK, Monster.K9, location));
         }
     }
@@ -76,7 +77,7 @@ public class K9Listener implements Listener {
         if (event.getEntity() instanceof Husk k9 && event.getDamager() instanceof Player player) {
             if (k9.getPersistentDataContainer().has(TARDISWeepingAngels.OWNER_UUID, TARDISWeepingAngels.PersistentDataTypeUUID) && k9.getPersistentDataContainer().has(TARDISWeepingAngels.K9, TARDISWeepingAngels.PersistentDataTypeUUID)) {
                 event.setCancelled(true);
-                player.playSound(k9.getLocation(), "k9", 1.0f, 1.0f);
+                player.playSound(k9.getLocation(), "k9", SoundCategory.NEUTRAL, 1.0f, 1.0f);
                 UUID k9Id = k9.getPersistentDataContainer().get(TARDISWeepingAngels.OWNER_UUID, TARDISWeepingAngels.PersistentDataTypeUUID);
                 if (!TARDISPermission.hasPermission(player, "tardisweepingangels.k9")) {
                     return;
@@ -115,7 +116,7 @@ public class K9Listener implements Listener {
                 // spawn a K9 instead
                 LivingEntity k9 = (LivingEntity) new MonsterSpawner().createFollower(location, new Follower(UUID.randomUUID(), player.getUniqueId(), Monster.K9)).getBukkitEntity();
                 K9Equipment.set(player, k9, false);
-                player.playSound(k9.getLocation(), "k9", 1.0f, 1.0f);
+                player.playSound(k9.getLocation(), "k9", SoundCategory.NEUTRAL, 1.0f, 1.0f);
                 plugin.getServer().getPluginManager().callEvent(new TARDISWeepingAngelSpawnEvent(k9, EntityType.HUSK, Monster.K9, location));
             }
         }

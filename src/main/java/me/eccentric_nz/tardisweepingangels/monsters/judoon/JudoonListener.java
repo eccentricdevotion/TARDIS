@@ -30,6 +30,7 @@ import net.kyori.adventure.text.Component;
 import net.minecraft.world.entity.Entity;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.SoundCategory;
 import org.bukkit.Tag;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Husk;
@@ -60,7 +61,7 @@ public class JudoonListener implements Listener {
         if (event.getEntity() instanceof Husk husk && event.getDamager() instanceof Player player) {
             if (husk.getPersistentDataContainer().has(TARDISWeepingAngels.OWNER_UUID, TARDISWeepingAngels.PersistentDataTypeUUID) && husk.getPersistentDataContainer().has(TARDISWeepingAngels.JUDOON, TARDISWeepingAngels.PersistentDataTypeUUID)) {
                 event.setCancelled(true);
-                player.playSound(husk.getLocation(), "judoon", 1.0f, 1.0f);
+                player.playSound(husk.getLocation(), "judoon", SoundCategory.HOSTILE, 1.0f, 1.0f);
                 if (!TARDISPermission.hasPermission(player, "tardisweepingangels.judoon")) {
                     return;
                 }

@@ -24,10 +24,7 @@ import me.eccentric_nz.TARDIS.utility.TARDISNumberParsers;
 import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
 import me.eccentric_nz.tardisweepingangels.utils.MonsterTargetListener;
 import net.kyori.adventure.key.Key;
-import org.bukkit.Chunk;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -77,7 +74,7 @@ public class Damage implements Listener {
                 return;
             }
             if (entity.getPersistentDataContainer().has(TARDISWeepingAngels.DALEK, PersistentDataType.INTEGER) && (e instanceof Player player)) {
-                player.playSound(entity.getLocation(), "dalek_hit", 0.5f, 1.0f);
+                player.playSound(entity.getLocation(), "dalek_hit", SoundCategory.HOSTILE, 0.5f, 1.0f);
             }
         }
         if (et.equals(EntityType.PLAYER)) {

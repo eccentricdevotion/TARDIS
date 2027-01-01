@@ -37,10 +37,7 @@ import me.eccentric_nz.tardisweepingangels.monsters.toclafane.ToclafaneEquipment
 import me.eccentric_nz.tardisweepingangels.nms.MonsterSpawner;
 import me.eccentric_nz.tardisweepingangels.utils.Monster;
 import net.kyori.adventure.text.Component;
-import org.bukkit.DyeColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.LivingEntity;
@@ -180,7 +177,7 @@ public class SpawnCommand {
                 case WEEPING_ANGEL -> "blink";
                 default -> monster.getPermission();
             };
-            player.playSound(a.getLocation(), sound, 1.0f, 1.0f);
+            player.playSound(a.getLocation(), sound, SoundCategory.HOSTILE, 1.0f, 1.0f);
             plugin.getServer().getPluginManager().callEvent(new TARDISWeepingAngelSpawnEvent(a, monster.getEntityType(), monster, eyeLocation));
         } else {
             plugin.getMessenger().send(sender, TardisModule.MONSTERS, "CMD_PLAYER");

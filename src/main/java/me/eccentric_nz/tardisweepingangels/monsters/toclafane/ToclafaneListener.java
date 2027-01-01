@@ -25,6 +25,7 @@ import me.eccentric_nz.tardisweepingangels.nms.TWAFollower;
 import me.eccentric_nz.tardisweepingangels.utils.WorldGuardChecker;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.*;
@@ -73,7 +74,7 @@ public class ToclafaneListener implements Listener {
                         }
                         EntityEquipment ee = stand.getEquipment();
                         ItemStack head = ee.getHelmet();
-                        player.playSound(stand.getLocation(), "toclafane", 1.0f, 1.0f);
+                        player.playSound(stand.getLocation(), "toclafane", SoundCategory.HOSTILE, 1.0f, 1.0f);
                         head.setData(DataComponentTypes.ITEM_MODEL, ToclafaneVariant.TOCLAFANE_ATTACK.getKey());
                         ee.setHelmet(head);
                         bee.setHasStung(false);
@@ -83,7 +84,7 @@ public class ToclafaneListener implements Listener {
                         bee.setSilent(true);
                         stand.getPersistentDataContainer().set(TARDISWeepingAngels.TOCLAFANE, PersistentDataType.INTEGER, maxHealth - 1);
                     } else {
-                        player.playSound(stand.getLocation(), "dalek_hit", 1.0f, 1.0f);
+                        player.playSound(stand.getLocation(), "dalek_hit", SoundCategory.HOSTILE, 1.0f, 1.0f);
                         health--;
                         if (health == 0) {
                             Location location = stand.getLocation();

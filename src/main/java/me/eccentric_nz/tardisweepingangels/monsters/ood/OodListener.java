@@ -23,6 +23,7 @@ import me.eccentric_nz.tardisweepingangels.TARDISWeepingAngels;
 import me.eccentric_nz.tardisweepingangels.nms.TWAOod;
 import me.eccentric_nz.tardisweepingangels.utils.ResetMonster;
 import net.minecraft.world.entity.Entity;
+import org.bukkit.SoundCategory;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Husk;
 import org.bukkit.entity.Player;
@@ -46,7 +47,7 @@ public class OodListener implements Listener {
         if (event.getEntity() instanceof Husk husk && event.getDamager() instanceof Player player) {
             if (husk.getPersistentDataContainer().has(TARDISWeepingAngels.OOD, TARDISWeepingAngels.PersistentDataTypeUUID) && husk.getPersistentDataContainer().has(TARDISWeepingAngels.OWNER_UUID, TARDISWeepingAngels.PersistentDataTypeUUID)) {
                 event.setCancelled(true);
-                player.playSound(husk.getLocation(), "ood", 1.0f, 1.0f);
+                player.playSound(husk.getLocation(), "ood", SoundCategory.HOSTILE, 1.0f, 1.0f);
                 if (!TARDISPermission.hasPermission(player, "tardisweepingangels.ood")) {
                     return;
                 }
