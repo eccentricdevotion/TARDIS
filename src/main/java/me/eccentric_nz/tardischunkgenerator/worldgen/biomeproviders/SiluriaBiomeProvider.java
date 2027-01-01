@@ -27,17 +27,30 @@ import java.util.Random;
 
 public class SiluriaBiomeProvider extends BiomeProvider {
 
+    // created on first use, as the world seed isn't known before then
+    private volatile SimplexOctaveGenerator generator;
+
     @Override
     public @NotNull Biome getBiome(@NotNull WorldInfo worldInfo, int x, int y, int z) {
-        SimplexOctaveGenerator generator = new SimplexOctaveGenerator(new Random(worldInfo.getSeed()), 6);
-        generator.setScale(0.01);
         // get noise value between -1 and 1
-        double noise = generator.noise(x, z, 1, 1, true);
+        double noise = getGenerator(worldInfo).noise(x, z, 1, 1, true);
         if (noise < 0) {
             return Biome.BAMBOO_JUNGLE;
         } else {
             return Biome.SPARSE_JUNGLE;
         }
+    }
+
+    private SimplexOctaveGenerator getGenerator(WorldInfo worldInfo) {
+        SimplexOctaveGenerator result = generator;
+        if (result == null) {
+            // if two threads get here at once they build identical generators, so no lock is needed
+            result = new SimplexOctaveGenerator(new Random(worldInfo.getSeed()), 6);
+            result.setScale(0.01);
+            // publish only once it is fully configured
+            generator = result;
+        }
+        return result;
     }
 
     @Override
