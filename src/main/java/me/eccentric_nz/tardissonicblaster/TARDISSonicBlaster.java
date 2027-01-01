@@ -33,7 +33,7 @@ public class TARDISSonicBlaster {
     public void enable() {
         // order matters: keys -> settings -> store -> recipes (they mark items) -> listener
         TARDISSonicBlasterUtils.init(plugin);
-        BlasterSettings settings = new BlasterSettings(plugin.getBlasterConfig());
+        BlasterSettings settings = new BlasterSettings(plugin);
         plugin.setBlaster(this);
         if (settings.isPersistHistory()) {
             store = new BlasterCutStore(plugin);

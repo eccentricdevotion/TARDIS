@@ -44,11 +44,11 @@ public final class BlasterShape {
     }
 
     private static final List<List<Layer>> PROFILES = List.of(
-            List.of(new Layer(1, 2, 13)),                       // tier 1: 1x2x13 drill
-            List.of(new Layer(2, 2, 6)),                        // tier 2: 2x2x6
-            List.of(new Layer(3, 3, 3)),                        // tier 3: 3x3x3
-            List.of(new Layer(4, 4, 1), new Layer(3, 3, 1)),    // tier 4: 4x4 then 3x3
-            List.of(new Layer(5, 5, 1))                         // tier 5+: 5x5x1
+            List.of(new Layer(1, 2, 13)), // tier 1: 1x2x13 drill
+            List.of(new Layer(2, 2, 6)), // tier 2: 2x2x6
+            List.of(new Layer(3, 3, 3)), // tier 3: 3x3x3
+            List.of(new Layer(4, 4, 1), new Layer(3, 3, 1)), // tier 4: 4x4 then 3x3
+            List.of(new Layer(5, 5, 1)) // tier 5+: 5x5x1
     );
 
     public static final int TIERS = PROFILES.size();

@@ -16,6 +16,8 @@
  */
 package me.eccentric_nz.tardissonicblaster;
 
+import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -43,8 +45,12 @@ public class BlasterSettings {
     private final Set<Material> blockedMaterials = EnumSet.noneOf(Material.class);
     private final Map<UUID, Long> lastUse = new HashMap<>();
     private final BlasterHistory history;
+    private final ConfigurationSection config;
+    private final TARDIS plugin;
 
-    public BlasterSettings(ConfigurationSection config) {
+    public BlasterSettings(TARDIS plugin) {
+        this.plugin = plugin;
+        this.config = plugin.getBlasterConfig();
         maxDistance = config.getDouble("max_distance", 10.0d);
         tierStep = Math.max(0.5d, config.getDouble("tier_step", 2.0d));
         cooldown = config.getLong("cooldown", 2) * 1000L;
@@ -67,7 +73,7 @@ public class BlasterSettings {
                 Bukkit.getLogger().warning("[TARDISSonicBlaster] Unknown material in blocked_materials: " + name);
             }
         }
-        Bukkit.getLogger().info("[TARDISSonicBlaster] Loaded " + blockedMaterials.size() + " blocked materials: " + blockedMaterials);
+        plugin.getMessenger().message(plugin.getConsole(), TardisModule.BLASTER, "Loaded " + blockedMaterials.size() + " blocked materials: " + blockedMaterials);
         history = new BlasterHistory(config.getInt("history_size", 5), undoExpiry);
     }
 
@@ -110,12 +116,16 @@ public class BlasterSettings {
         return persistHistory;
     }
 
-    /** Play a chime when the cooldown finishes. */
+    /**
+     * Play a chime when the cooldown finishes.
+     */
     public boolean isReadyPing() {
         return readyPing;
     }
 
-    /** Milliseconds; 0 means never expire. */
+    /**
+     * Milliseconds; 0 means never expire.
+     */
     public long getUndoExpiry() {
         return undoExpiry;
     }
@@ -133,7 +143,9 @@ public class BlasterSettings {
         return last != null && System.currentTimeMillis() < last + cooldown;
     }
 
-    /** Milliseconds of cooldown left, 0 if ready. */
+    /**
+     * Milliseconds of cooldown left, 0 if ready.
+     */
     public long getRemaining(UUID uuid) {
         Long last = lastUse.get(uuid);
         if (last == null) {

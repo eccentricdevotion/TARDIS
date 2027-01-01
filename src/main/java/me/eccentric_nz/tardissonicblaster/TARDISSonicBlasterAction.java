@@ -172,7 +172,9 @@ public class TARDISSonicBlasterAction {
         return true;
     }
 
-    /** Tell the player how long until the blaster can be used again. */
+    /**
+     * Tell the player how long until the blaster can be used again.
+     */
     public void showCooldown(Player player) {
         double seconds = settings.getRemaining(player.getUniqueId()) / 1000.0d;
         actionBar(player, String.format("Blaster recharging... %.1fs", seconds), NamedTextColor.GRAY);
