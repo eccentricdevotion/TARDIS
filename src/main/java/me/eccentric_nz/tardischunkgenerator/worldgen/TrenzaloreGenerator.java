@@ -3,6 +3,10 @@ package me.eccentric_nz.tardischunkgenerator.worldgen;
 import me.eccentric_nz.TARDIS.TARDIS;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.TrenzaloreBiomeProvider;
 import me.eccentric_nz.tardischunkgenerator.worldgen.populators.CustomBiomeSetter;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TrenzaloreGraveyardPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TrenzaloreLavaRiverPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.populators.TrenzaloreTombPopulator;
+import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreTomb;
 import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
@@ -72,8 +76,11 @@ public class TrenzaloreGenerator extends ChunkGenerator {
 
     @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
+        TrenzaloreTomb tomb = world.getKey().getKey().contains("whoniverse") ? TrenzaloreTomb.region(world) : TrenzaloreTomb.standalone(world);
         List<BlockPopulator> populators = super.getDefaultPopulators(world);
-//        populators.add(new TrenzaloreStructurePopulator(plugin));
+        populators.add(new TrenzaloreLavaRiverPopulator(tomb));
+        populators.add(new TrenzaloreGraveyardPopulator(plugin, tomb));
+        populators.add(new TrenzaloreTombPopulator(plugin, tomb));
         populators.add(new CustomBiomeSetter("trenzalore_graveyard"));
         return populators;
     }
