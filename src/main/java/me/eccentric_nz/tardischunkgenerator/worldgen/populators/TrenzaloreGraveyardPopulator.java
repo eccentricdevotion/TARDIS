@@ -1,6 +1,7 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreLayout;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreSchematic;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreTomb;
@@ -78,12 +79,12 @@ public class TrenzaloreGraveyardPopulator extends BlockPopulator {
             String path = "schematics/" + name + ".tschm";
             try (InputStream stream = plugin.getResource(path)) {
                 if (stream == null) {
-                    plugin.getLogger().warning("Schematic not found in jar: " + path);
+                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Schematic not found in jar: " + path);
                     continue;
                 }
                 TrenzaloreSchematic s = TrenzaloreSchematic.load(stream);
                 if (s.width() > 16 || s.length() > 16) {
-                    plugin.getLogger().warning(name + " is wider than 16 blocks, skipping it");
+                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, name + " is wider than 16 blocks, skipping it");
                 } else {
                     mausoleums.add(s);
                 }

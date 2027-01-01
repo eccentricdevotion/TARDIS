@@ -1,6 +1,7 @@
 package me.eccentric_nz.tardisweepingangels.battles;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardisweepingangels.utils.Monster;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -28,7 +29,7 @@ record BattleConfig(List<Monster> monsters, boolean randomOrder, int waves, int 
             try {
                 monsters.add(Monster.valueOf(name.toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException e) {
-                plugin.getLogger().warning("Unknown monster in " + PATH + "monsters: " + name);
+                plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Unknown monster in " + PATH + "monsters: " + name);
             }
         }
         if (monsters.isEmpty()) {

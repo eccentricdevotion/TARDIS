@@ -17,6 +17,7 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardischunkgenerator.worldgen.biomeproviders.FlatBiomeProvider;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -31,7 +32,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 import java.util.Random;
-import java.util.logging.Level;
 
 public class PlotGenerator extends ChunkGenerator {
 
@@ -61,14 +61,12 @@ public class PlotGenerator extends ChunkGenerator {
             surface = Material.valueOf(plugin.getGeneratorConfig().getString("plot.surface", "GRASS_BLOCK").toUpperCase(Locale.ROOT));
             wall = Material.valueOf(plugin.getGeneratorConfig().getString("plot.wall", "RESIN_BLOCK_WALL").toUpperCase(Locale.ROOT));
             if (!(wall.createBlockData() instanceof Wall)) {
-                plugin.getLogger().log(Level.INFO, "Specified wall material is not a wall!");
-                plugin.getLogger().log(Level.INFO, "Using default wall.");
+                plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Specified wall material is not a wall!, using default wall!");
                 wall = Material.RESIN_BRICK_WALL;
             }
             gate = Material.valueOf(plugin.getGeneratorConfig().getString("plot.gate", "BAMBOO_FENCE_GATE").toUpperCase(Locale.ROOT));
             if (!(gate.createBlockData() instanceof Gate)) {
-                plugin.getLogger().log(Level.INFO, "Specified gate material is not a gate!");
-                plugin.getLogger().log(Level.INFO, "Using default gate.");
+                plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Specified gate material is not a gate, using default gate!");
                 gate = Material.BAMBOO_FENCE_GATE;
             }
             sign = Material.valueOf(plugin.getGeneratorConfig().getString("plot.sign", "BAMBOO_SIGN").toUpperCase(Locale.ROOT));
@@ -78,8 +76,7 @@ public class PlotGenerator extends ChunkGenerator {
             road_side = Material.valueOf(plugin.getGeneratorConfig().getString("plot.road_side", "GRAY_CONCRETE").toUpperCase(Locale.ROOT));
             road_line = Material.valueOf(plugin.getGeneratorConfig().getString("plot.road_line", "WHITE_CONCRETE").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            plugin.getLogger().log(Level.WARNING, "Invalid material specified! " + e.getMessage());
-            plugin.getLogger().log(Level.INFO, "Using default materials.");
+            plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Invalid material specified, using default materials!");
             rock = Material.STONE;
             middle = Material.DIRT;
             surface = Material.GRASS_BLOCK;

@@ -1,6 +1,7 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.whoniverse;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -81,7 +82,7 @@ public class RegionPreGenerator {
 
     public void start() {
         if (totalChunks == 0) {
-            plugin.getLogger().warning("No chunks queued for pre-generation.");
+            plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "No chunks queued for pre-generation.");
             return;
         }
         if (!running.compareAndSet(false, true)) {
@@ -91,7 +92,7 @@ public class RegionPreGenerator {
         skipped.set(0);
         inFlight.set(0);
         startTimeMillis = System.currentTimeMillis();
-        plugin.getLogger().info("Starting async pre-generation for [" + activeLabel + "] (" + totalChunks + " chunks)...");
+        plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Starting async pre-generation for [" + activeLabel + "] (" + totalChunks + " chunks)...");
         // log progress & save periodically every 5 seconds (100 ticks)
         progressTask = Bukkit.getScheduler().runTaskTimer(plugin, this::reportProgress, 100L, 100L);
         // kick off initial batch on main thread
@@ -106,7 +107,7 @@ public class RegionPreGenerator {
             progressTask = null;
         }
         int processed = generated.get() + skipped.get();
-        plugin.getLogger().info("Pre-generation stopped at " + processed + "/" + totalChunks + " chunks.");
+        plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Pre-generation stopped at " + processed + "/" + totalChunks + " chunks.");
     }
 
     private void pumpQueue() {
@@ -131,7 +132,7 @@ public class RegionPreGenerator {
                 inFlight.decrementAndGet();
                 generated.incrementAndGet();
                 if (throwable != null) {
-                    plugin.getLogger().warning("Failed generating chunk (" + chunkX + ", " + chunkZ + "): " + throwable.getMessage());
+                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Failed generating chunk (" + chunkX + ", " + chunkZ + "): " + throwable.getMessage());
                 }
                 // schedule next dispatch back on the main thread (chunkQueue is not thread-safe)
                 if (running.get()) {
@@ -149,7 +150,7 @@ public class RegionPreGenerator {
                     "Pre-generation complete [%s]! Generated: %d | Skipped: %d | Time: %ds",
                     activeLabel, generated.get(), skipped.get(), elapsedSec
             );
-            plugin.getLogger().info(doneMsg);
+            plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, doneMsg);
         }
     }
 
@@ -169,7 +170,7 @@ public class RegionPreGenerator {
                 "[PreGen:%s] %.1f%% (%d/%d) | New: %d | Skipped: %d | Speed: %.1f/s | ETA: %dm %ds",
                 activeLabel, percent, done, totalChunks, genCount, skipCount, chunksPerSec, etaSeconds / 60, etaSeconds % 60
         );
-        plugin.getLogger().info(status);
+        plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, status);
     }
 
     // bit-packing helpers to store (chunkX, chunkZ) in a primitive long without allocating objects
@@ -222,7 +223,7 @@ public class RegionPreGenerator {
                 }
             }
         }
-        plugin.getLogger().info("Unloaded " + unloaded + " chunks in " + region.id() + ". Deleting region files...");
+        plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Unloaded " + unloaded + " chunks in " + region.id() + ". Deleting region files...");
         // wait 20 ticks (1s) for Moonrise I/O workers to close open RegionFile handles, then delete .mca files async
         int minRegX = Math.floorDiv(minChunkX, 32);
         int maxRegX = Math.floorDiv(maxChunkX, 32);
@@ -248,7 +249,7 @@ public class RegionPreGenerator {
             }
             int finalDeleted = deletedCount;
             Bukkit.getScheduler().runTask(plugin, () -> {
-                plugin.getLogger().info("Reset complete for " + region.id() + " (" + finalDeleted + " .mca files deleted).");
+                plugin.getMessenger().message(plugin.getConsole(), TardisModule.TARDIS, "Reset complete for " + region.id() + " (" + finalDeleted + " .mca files deleted).");
                 if (onComplete != null) {
                     onComplete.run();
                 }

@@ -1,6 +1,7 @@
 package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreLayout;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreSchematic;
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TrenzaloreTomb;
@@ -24,21 +25,21 @@ import java.util.logging.Level;
  */
 public class TrenzaloreTombPopulator extends BlockPopulator {
 
-    private static final String PATH = "schematics/trenzalore_tardis.tschm";
+    private static final String path = "schematics/trenzalore_tardis.tschm";
 
     private final TrenzaloreTomb tomb;
     private TrenzaloreSchematic schematic;
 
     public TrenzaloreTombPopulator(TARDIS plugin, TrenzaloreTomb tomb) {
         this.tomb = tomb;
-        try (InputStream stream = plugin.getResource(PATH)) {
+        try (InputStream stream = plugin.getResource(path)) {
             if (stream == null) {
-                plugin.getLogger().warning("Schematic not found in jar: " + PATH);
+                plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Schematic not found in jar: " + path);
                 return;
             }
             schematic = TrenzaloreSchematic.load(stream);
         } catch (IOException | RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "Could not load " + PATH, e);
+            plugin.getLogger().log(Level.WARNING, "Could not load " + path, e);
         }
     }
 

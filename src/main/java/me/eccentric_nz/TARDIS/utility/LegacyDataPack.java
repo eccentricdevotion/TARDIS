@@ -18,6 +18,7 @@ package me.eccentric_nz.TARDIS.utility;
 
 import com.google.common.io.MoreFiles;
 import me.eccentric_nz.TARDIS.TARDIS;
+import me.eccentric_nz.TARDIS.enumeration.TardisModule;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
@@ -50,7 +51,7 @@ public class LegacyDataPack {
                 try {
                     MoreFiles.deleteRecursively(tardisOldDir.toPath());
                 } catch (IOException io) {
-                    plugin.getLogger().warning("Couldn't delete old datapacks directory " + io.getMessage());
+                    plugin.getMessenger().message(plugin.getConsole(), TardisModule.WARNING, "Couldn't delete old datapacks directory " + io.getMessage());
                 }
             }
         }
