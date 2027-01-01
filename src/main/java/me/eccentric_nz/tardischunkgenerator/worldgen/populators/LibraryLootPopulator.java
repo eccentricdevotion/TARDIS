@@ -2,13 +2,16 @@ package me.eccentric_nz.tardischunkgenerator.worldgen.populators;
 
 import me.eccentric_nz.tardischunkgenerator.worldgen.utils.LibraryPlan;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Chest;
 import org.bukkit.block.ChiseledBookshelf;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.Lectern;
+import org.bukkit.block.spawner.SpawnRule;
+import org.bukkit.block.spawner.SpawnerEntry;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.EntityType;
+import org.bukkit.entity.EntitySnapshot;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
@@ -59,7 +62,9 @@ public class LibraryLootPopulator extends BlockPopulator {
                     Material material = region.getType(wx, y, wz);
                     if (material == Material.SPAWNER) {
                         CreatureSpawner spawner = (CreatureSpawner) region.getBlockState(wx, y, wz);
-                        spawner.setSpawnedType(EntityType.ZOMBIE);
+                        EntitySnapshot zombie = Bukkit.getEntityFactory().createEntitySnapshot("{id:\"minecraft:zombie\"}");
+                        // block light min and max, then sky light min and max
+                        spawner.setSpawnedEntity(new SpawnerEntry(zombie, 1, new SpawnRule(0, 15, 0, 15)));
                         spawner.update(true, false);
                     } else if (material == Material.CHEST) {
                         Chest chest = (Chest) region.getBlockState(wx, y, wz);

@@ -26,11 +26,14 @@ import me.eccentric_nz.tardischunkgenerator.worldgen.utils.TARDISLootTables;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Chest;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.EntityType;
+import org.bukkit.block.spawner.SpawnRule;
+import org.bukkit.block.spawner.SpawnerEntry;
+import org.bukkit.entity.EntitySnapshot;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
@@ -149,7 +152,9 @@ public class SiluriaStructurePopulator extends BlockPopulator {
                             case SPAWNER -> {
                                 limitedRegion.setBlockData(x, y, z, data);
                                 CreatureSpawner cs = (CreatureSpawner) limitedRegion.getBlockState(x, y, z);
-                                cs.setSpawnedType(EntityType.SKELETON);
+                                EntitySnapshot skeleton = Bukkit.getEntityFactory().createEntitySnapshot("{id:\"minecraft:skeleton\"}");
+                                // block light min and max, then sky light min and max
+                                cs.setSpawnedEntity(new SpawnerEntry(skeleton, 1, new SpawnRule(0, 15, 0, 15)));
                                 cs.update();
                             }
                             default -> {
