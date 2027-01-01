@@ -25,19 +25,21 @@ import java.sql.SQLException;
 public class ResultSetArtronLevelID extends AbstractResultSet {
 
     private int artronLevel;
+    private boolean powered;
 
     public ResultSetArtronLevelID(TARDIS plugin) {
         super(plugin);
     }
 
     public boolean fromId(int id) {
-        String query = "SELECT artron_level FROM " + prefix + "tardis WHERE tardis_id = ?";
+        String query = "SELECT artron_level, powered_on FROM " + prefix + "tardis WHERE tardis_id = ?";
         try (PreparedStatement statement = prepare(query)) {
             statement.setInt(1, id);
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.isBeforeFirst()) {
                     rs.next();
                     artronLevel = rs.getInt("artron_level");
+                    powered = rs.getBoolean("powered_on");
                 } else {
                     return false;
                 }
@@ -51,5 +53,9 @@ public class ResultSetArtronLevelID extends AbstractResultSet {
 
     public int getArtronLevel() {
         return artronLevel;
+    }
+
+    public boolean isPowered() {
+        return powered;
     }
 }

@@ -59,12 +59,12 @@ public class SonicRecharge implements Runnable {
         Entity entity = plugin.getServer().getEntity(display_uuid);
         if (entity instanceof ItemDisplay display) {
             ItemStack is = display.getItemStack();
-            if (is == null) {
+            if (is.isEmpty()) {
                 cancel();
             }
             // check TARDIS has energy to recharge
             ResultSetArtronLevelID rsa = new ResultSetArtronLevelID(plugin);
-            if (!rsa.fromId(id) || rsa.getArtronLevel() < amount) {
+            if (!rsa.fromId(id) || rsa.getArtronLevel() < amount || !rsa.isPowered()) {
                 TARDISSounds.playTARDISSound(frame.getLocation(), "charge_fail");
                 plugin.getMessenger().send(player, TardisModule.TARDIS, "DOCK_ENERGY");
                 cancel();

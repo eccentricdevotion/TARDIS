@@ -49,7 +49,7 @@ public class TicketRunnable implements Runnable {
                     // check TARDIS has energy to recharge
                     ResultSetArtronLevelID rsa = new ResultSetArtronLevelID(plugin);
                     // must always have at least 500 Artron energy remaining
-                    if (!rsa.fromId(id) || rsa.getArtronLevel() < remove + 500) {
+                    if (!rsa.fromId(id) || rsa.getArtronLevel() < remove + 500 || !rsa.isPowered()) {
                         // remove chunk tickets
                         clearTickets(id);
                     } else {
